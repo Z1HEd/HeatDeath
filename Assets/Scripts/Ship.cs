@@ -38,6 +38,16 @@ public class Ship : MonoBehaviour, IHittable
     // Purple shields are up: no knockback, no on-hit effects.
     private bool BlocksControl => coreModule != null && coreModule.BlocksControl;
     public bool IsDead => dead;
+    // Events, for conditions and reactions: this ship's kills by any hit it dealt, and the hits it took, by the part
+    // they damaged. The counts let a reaction run once per event, however many land in one frame.
+    private const float KillMemory = 30f;
+    private readonly Queue<float> killTimes = new Queue<float>();
+    public int KillCount { get; private set; }
+    public float LastKillTime { get; private set; } = float.NegativeInfinity;
+    private readonly int[] hitCounts = new int[3];
+    private readonly float[] lastHitTimes = { float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity };
+    public int HitCount(DamagedPart part) => hitCounts[(int)part];
+    public float LastHitTime(DamagedPart part) => lastHitTimes[(int)part];
     public ShipCoreModule CoreModule => coreModule;
     public ShipAppearance Appearance { get; private set; }
     public ModuleManager ModuleManager { get; private set; }
@@ -94,8 +104,17 @@ public class Ship : MonoBehaviour, IHittable
             return default;
 
         DamageTaken taken = coreModule.ApplyDamage(hit);
+        if (taken.Shields > 0f)
+            RecordHit(DamagedPart.Shields);
+        if (taken.Hull > 0f)
+            RecordHit(DamagedPart.Hull);
+        if (taken.Shields > 0f || taken.Hull > 0f)
+            RecordHit(DamagedPart.Any);
         if (coreModule.CurrentHealth <= 0f)
         {
+            // The attacker may be gone by now (a shot still flying, damage over time).
+            if (taken.Killed && hit.Payload.Attacker != null)
+                hit.Payload.Attacker.RecordKill();
             Die();
             return taken;
         }
@@ -109,6 +128,31 @@ public class Ship : MonoBehaviour, IHittable
         ApplyHitEffects(hit.Effects);
         ApplyKnockback(hit.Push, hit.Payload.Knockback);
         return taken;
+    }
+
+    private void RecordHit(DamagedPart part)
+    {
+        hitCounts[(int)part]++;
+        lastHitTimes[(int)part] = Time.time;
+    }
+
+    private void RecordKill()
+    {
+        KillCount++;
+        LastKillTime = Time.time;
+        killTimes.Enqueue(Time.time);
+        while (killTimes.Peek() < Time.time - KillMemory)
+            killTimes.Dequeue();
+    }
+
+    // This ship's kills in the last few seconds; it remembers 30 s of them.
+    public int KillsWithin(float seconds)
+    {
+        int kills = 0;
+        foreach (float time in killTimes)
+            if (Time.time - time <= seconds)
+                kills++;
+        return kills;
     }
 
     private void ApplyKnockback(Vector2 push, float power)

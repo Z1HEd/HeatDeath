@@ -3,8 +3,8 @@ using UnityEngine;
 
 // What effects do to a ship's look and layer. EffectManager rebuilds it from every active effect on
 // each recalculation, like stats, so overlapping effects combine and none leaves a stale state behind.
-// Tints multiply together. The ship is on the Ghost layer while any effect makes it a ghost.
-// Thruster colours can't combine, so the newest active one wins.
+// Looks (VisualEffect) show one instance per prefab. Tints multiply together. The ship is on the Ghost layer while
+// any effect makes it a ghost. Thruster styles (colours, smoke) can't combine, so the newest look with one wins.
 public class ShipAppearance
 {
     private readonly Ship ship;
@@ -13,21 +13,22 @@ public class ShipAppearance
     // Each renderer's colour before any tint, recorded the first time it's rebuilt.
     private readonly Dictionary<SpriteRenderer, Color> baseColors = new Dictionary<SpriteRenderer, Color>();
 
-    private Color tint;
     private bool isGhost;
-    // One instance per distinct visual prefab the active effects reference.
-    private readonly HashSet<StatusVisual> wantedVisuals = new HashSet<StatusVisual>();
-    private readonly Dictionary<StatusVisual, StatusVisual> shownVisuals = new Dictionary<StatusVisual, StatusVisual>();
-    private readonly List<StatusVisual> endedVisuals = new List<StatusVisual>();
+    // The prefabs the active effects show, and the looks on the ship, oldest first: each prefab and its instance.
+    private readonly List<StatusVisual> wantedVisuals = new List<StatusVisual>();
+    private readonly List<(StatusVisual prefab, StatusVisual instance)> shownVisuals =
+        new List<(StatusVisual prefab, StatusVisual instance)>();
+    // The looks' tints, from when each look appears until it has faded out.
+    private readonly List<HullTint> tints = new List<HullTint>();
 
-    // The effect whose thruster colour wins, and the one whose colour is showing.
-    private object thrusterSource, shownThrusterSource;
-    private ParticleSystem.MinMaxGradient thrusterColor;
+    // The look whose thruster style wins and the one showing, each by its prefab, so a new instance of the same look
+    // (one coming back while it fades out) changes nothing.
+    private StatusVisual thrusterSource, shownThrusterSource;
+    private ThrusterStyle thrusterStyle;
     private List<ParticleSystem> thrusterOriginals;
     private readonly List<ParticleSystem> thrusterClones = new List<ParticleSystem>();
-    // The originals and the clones emitting now, and the original each clone was made from.
+    // The originals and the clones emitting now.
     private readonly List<ParticleSystem> thrusters = new List<ParticleSystem>();
-    private readonly Dictionary<ParticleSystem, ParticleSystem> cloneOriginals = new Dictionary<ParticleSystem, ParticleSystem>();
 
     public ShipAppearance(Ship ship)
     {
@@ -35,8 +36,8 @@ public class ShipAppearance
         baseLayer = ship.gameObject.layer;
     }
 
-    // The thruster particles that can emit: the originals, and the copies showing a colour while one is set. Looks
-    // that change the engine fire (ThrusterCut, ThrusterSmoke) work on these.
+    // The thruster particles that can emit: the originals, and the styled copies while a style is set. Looks that act
+    // on the engine fire (ThrusterCut) work on these.
     public IReadOnlyList<ParticleSystem> Thrusters
     {
         get
@@ -46,45 +47,65 @@ public class ShipAppearance
         }
     }
 
-    // The thruster a colour copy was made from, or the thruster itself.
-    public ParticleSystem OriginalOf(ParticleSystem thruster) =>
-        cloneOriginals.TryGetValue(thruster, out ParticleSystem original) ? original : thruster;
-
-    public void MultiplyTint(Color color) => tint *= color;
     public void MakeGhost() => isGhost = true;
 
-    public void SetThrusterColor(object source, ParticleSystem.MinMaxGradient color)
+    public void Show(StatusVisual prefab)
     {
-        thrusterSource = source;
-        thrusterColor = color;
+        if (prefab != null && !wantedVisuals.Contains(prefab))
+            wantedVisuals.Add(prefab);
+    }
+
+    public void AddTint(HullTint look)
+    {
+        tints.Add(look);
+        ApplyTints();
+    }
+
+    public void RemoveTint(HullTint look)
+    {
+        tints.Remove(look);
+        ApplyTints();
+    }
+
+    // Every tint multiplied, the looks' at their fades, on the hull and the weapons.
+    public void ApplyTints()
+    {
+        if (ship == null)
+            return;
+        Color total = Color.white;
+        foreach (var look in tints)
+            total *= look.Current;
+        Tint(ship.GetComponent<SpriteRenderer>(), total);
+        foreach (var weapon in ship.ModuleManager.WeaponModules)
+            if (weapon != null)
+                Tint(weapon.GetComponent<SpriteRenderer>(), total);
     }
 
     public void Rebuild(IEnumerable<Effect> effects)
     {
-        tint = Color.white;
         isGhost = false;
-        thrusterSource = null;
         wantedVisuals.Clear();
         foreach (var effect in effects)
-        {
             effect.ApplyToAppearance(this);
-            if (effect.Visual != null)
-                wantedVisuals.Add(effect.Visual);
-        }
         ShowVisuals();
+        // The newest look with a style wins. Read from the wanted looks only, so the style changes the moment its
+        // effect ends, while the look still fades out.
+        thrusterSource = null;
+        thrusterStyle = null;
+        foreach (var (prefab, instance) in shownVisuals)
+            if (instance != null && instance.TryGetComponent(out ThrusterStyle style))
+                (thrusterSource, thrusterStyle) = (prefab, style);
 
         ship.gameObject.layer = isGhost ? ghostLayer : baseLayer;
-        Tint(ship.GetComponent<SpriteRenderer>());
-        foreach (var weapon in ship.ModuleManager.WeaponModules)
-            Tint(weapon.GetComponent<SpriteRenderer>());
+        ApplyTints();
 
         if (thrusterSource != shownThrusterSource)
-            ShowThrusterColor();
+            ShowThrusterStyle();
     }
 
-    // Colours by emitting from clones of the thruster particles. The old clones stop emitting, and
-    // their particles fade out on their own; with no colour left, the originals emit again.
-    private void ShowThrusterColor()
+    // Styles by emitting from fresh clones of the original thrusters. The old clones stop emitting, and their
+    // particles fade out as they were; with no style left, the originals emit again.
+    private void ShowThrusterStyle()
     {
         shownThrusterSource = thrusterSource;
 
@@ -96,7 +117,6 @@ public class ShipAppearance
             Object.Destroy(clone.gameObject, clone.main.startLifetime.constantMax + clone.main.duration + 0.5f);
         }
         thrusterClones.Clear();
-        cloneOriginals.Clear();
         CollectThrusterOriginals();
 
         foreach (var original in thrusterOriginals)
@@ -110,14 +130,12 @@ public class ShipAppearance
             var clone = Object.Instantiate(original, original.transform.parent);
             clone.transform.SetLocalPositionAndRotation(original.transform.localPosition, original.transform.localRotation);
             clone.transform.localScale = original.transform.localScale;
-            var colorOverLifetime = clone.colorOverLifetime;
-            colorOverLifetime.color = thrusterColor;
+            thrusterStyle.Apply(clone);
 
             original.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             clone.Clear();
             clone.Play();
             thrusterClones.Add(clone);
-            cloneOriginals[clone] = original;
         }
 
         thrusters.Clear();
@@ -137,32 +155,30 @@ public class ShipAppearance
         thrusters.AddRange(thrusterOriginals);
     }
 
-    // A visual no effect references any more fades out and removes itself; a new one is added and fades in.
+    // A look no effect shows any more fades out and removes itself; a new one is added and fades in.
     private void ShowVisuals()
     {
-        endedVisuals.Clear();
-        foreach (var shown in shownVisuals)
-            if (!wantedVisuals.Contains(shown.Key))
-                endedVisuals.Add(shown.Key);
-        foreach (var prefab in endedVisuals)
+        for (int i = shownVisuals.Count - 1; i >= 0; i--)
         {
-            if (shownVisuals[prefab] != null)
-                shownVisuals[prefab].End();
-            shownVisuals.Remove(prefab);
+            if (wantedVisuals.Contains(shownVisuals[i].prefab))
+                continue;
+            if (shownVisuals[i].instance != null)
+                shownVisuals[i].instance.End();
+            shownVisuals.RemoveAt(i);
         }
 
         foreach (var prefab in wantedVisuals)
-            if (!shownVisuals.ContainsKey(prefab))
-                shownVisuals[prefab] = Object.Instantiate(prefab, ship.transform);
+            if (!shownVisuals.Exists(shown => shown.prefab == prefab))
+                shownVisuals.Add((prefab, Object.Instantiate(prefab, ship.transform)));
     }
 
-    private void Tint(SpriteRenderer spriteRenderer)
+    private void Tint(SpriteRenderer spriteRenderer, Color color)
     {
         if (spriteRenderer == null)
             return;
 
         if (!baseColors.TryGetValue(spriteRenderer, out Color baseColor))
             baseColors[spriteRenderer] = baseColor = spriteRenderer.color;
-        spriteRenderer.color = baseColor * tint;
+        spriteRenderer.color = baseColor * color;
     }
 }

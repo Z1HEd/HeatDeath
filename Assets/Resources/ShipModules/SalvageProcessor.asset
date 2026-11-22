@@ -16,6 +16,9 @@ MonoBehaviour:
   componentTypeName: ShipModule
   tags:
   - {fileID: 11400000, guid: a929081ecbf34c3b89c5dc4a25f18c02, type: 2}
+  evolutionPaths:
+  - {fileID: 11400000, guid: 081f371cf2cf45c097bc213abddedfa7, type: 2}
+  - {fileID: 11400000, guid: d064fd6c38954924885ab3f65367a28a, type: 2}
   key: shipmodule.salvageprocessor
-  description: +100 max shields. +25% scrap.
+  description: +30% scrap.
   modulePrefab: {fileID: 4793936374247436020, guid: 3edfd6207e434d08a3f504fcc55d22ba, type: 3}

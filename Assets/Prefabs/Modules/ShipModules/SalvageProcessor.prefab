@@ -45,10 +45,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: 446c967b237d4c06911932844c696883, type: 2}
-  effectMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
   features:
   - rid: 7115313473360391128
   references:
@@ -58,21 +54,7 @@ MonoBehaviour:
       type: {class: PassiveEffects, ns: , asm: Assembly-CSharp}
       data:
         effects:
-        - rid: 2158277719033851713
         - rid: 7799145646025577519
-    - rid: 2158277719033851713
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: Infinity
-          baseValue: Infinity
-          minValue: 0
-        stat: 2
-        statModifier:
-          Flat: 100
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
     - rid: 7799145646025577519
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -82,7 +64,7 @@ MonoBehaviour:
           minValue: 0
         stat: 27
         statModifier:
-          Flat: 0.25
+          Flat: 0.3
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}

@@ -16,6 +16,9 @@ MonoBehaviour:
   componentTypeName: ShipModule
   tags:
   - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
+  evolutionPaths:
+  - {fileID: 11400000, guid: 396aef29f9b241c9be735500f948411a, type: 2}
+  - {fileID: 11400000, guid: 9213cf7b55824117b0e9bdcf59217a2f, type: 2}
   key: shipmodule.phaseshroud
   description: "+100 max health. When the hull takes damage, phase out for 1.5s, untargetable and intangible. 10s cooldown."
   modulePrefab: {fileID: 4542216813068632564, guid: 8e0fbe6dd87c4d8487ed9203eca8050a, type: 3}

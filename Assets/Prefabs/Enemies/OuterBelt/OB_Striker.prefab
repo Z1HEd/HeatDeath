@@ -5168,8 +5168,8 @@ ParticleSystemRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 614429577
-  m_SortingLayer: -1
+  m_SortingLayerID: 1087405025
+  m_SortingLayer: 4
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_RenderMode: 0
@@ -5472,6 +5472,19 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 2
     minValue: 0
+  whileRecharging:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: Infinity
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: c8a398766b4d4a00a2d6c3550e2e2a78, type: 3}
 --- !u!1 &7622125486683924137
 GameObject:
   m_ObjectHideFlags: 0

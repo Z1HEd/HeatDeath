@@ -101,7 +101,7 @@ Implemented in block C, except core evolution (see ShipCore below).
 - **Ship modules** cover survival, mobility, and economy. Most are passive; some add a buff that triggers on its own, such as invisibility on taking damage or a rage mode after several quick kills. The player never activates them: the ship's ability stays the only active control. They aren't weapons, though a module may deal incidental damage, such as reflection or a burst on hit. That damage, like a triggered buff that raises offense, counts on the defense side, so offense stays the weapons' share. The draft wants a pool of about 8 ship modules for 4 slots, as weapons have 7 for 4, and at least 6 so the 4th draft still offers 3. The count is the length of the ship-module draft-level list. A health or shield bonus is optional, up to each module's design. Some modules are purely utility (economy, for example, costs only the slot it takes), some are situational, and their value comes from that.
 - **ShipCore** is everything the base ship comes with (hull, thruster, ability, and any ship part added later) as one module: one set of slots and one share of draft rolls. It follows the same slot rules. Each player ship has its own core definition, so its pool holds upgrades shared by every ship plus upgrades for that ship alone. It has no infinite upgrade. Its evolution will swap the whole ship for an evolved version (new ability, thruster, or look); until that exists, cores have no evolution paths.
 - **Slots:** 3 before evolution. Filling them with Commons takes 12 picks and gives ×2.5 the module's base value. Max stacks are set per upgrade by the module's design, not by rarity.
-- **Evolution:** possible once all 3 slots hold max-stack upgrades. It swaps the module for its evolved prefab, which keeps the module's definition, so slotted upgrades still apply. It opens a 4th slot drawing from a pool specific to that evolution path, and unlocks the module's infinite upgrade if it has one. Weapons have 2 paths. Paths differ in role, not only in size: one can be raw damage, the other utility that trades damage for control. Aim for an evolved prefab worth about ×1.6 in its role.
+- **Evolution:** possible once all 3 slots hold max-stack upgrades. It swaps the module for its evolved prefab, which keeps the module's definition, so slotted upgrades still apply. It opens a 4th slot drawing from a pool specific to that evolution path, and unlocks the module's infinite upgrade if it has one. Weapons have 2 paths. Paths differ in role, not only in size: one can be raw damage, the other utility that trades damage for control. Aim for an evolved prefab worth about ×1.6 in its role. Ship modules have 1-3 paths (at least 1, more where good ideas exist; user, block E): an evolved ship module has about ×1.5 its base values, for the power spike, plus a new mechanic that keeps its path distinct.
 - **Infinite upgrades:** exactly **one per weapon and per ship module**, on its primary output stat (weapon damage, a ship module's main defensive stat). The ShipCore has none. Stats with natural limits stay finite: cooldown, projectile count, range, speed. Infinite upgrades never take a slot, appear only for evolved modules, and never count toward evolution. Each stack adds +10% within the upgrade, so the relative gain falls from 10% toward ~3% after ~25 stacks.
 - **Draft rule:** each upgrade draft has 3 options in shuffled positions. Two are skewed: one stacks an owned upgrade 80% of the time, the other 20%, and each offers an evolution 20% of the time. The third is free: it stacks 50% of the time and offers an evolution 60% of the time. An option without candidates of its drawn kind takes the other kind. An upgrade option first picks a module uniformly among modules with a candidate, then rolls rarity (70/20/8/2) with the existing fallback. With 9 modules the ship side gets 5 of 9 rolls, so there is no separate side share.
 - **Evolutions are draft options and cost a level.** Evolution options appear only while a module is ready to evolve. Each names a ready module and one of its paths, picked at random; one draft never shows the same path twice, but can show both of a module's paths. With 3 options, at least one evolution appears in about 74% of drafts.
@@ -120,15 +120,7 @@ Shields are a barrier that recharges between fights. Hull is the budget for the 
 
 **Hull regen** (`HPRegen`) is constant, even under fire. Most ships have none or a slow trickle; a ship without shields can have more. At about 300 s per sector, 0.1/s heals about 30 HP per sector and 1/s about 300. Flat regen doesn't grow with enemy scaling, so its value falls in later sectors unless upgrades raise it.
 
-**Player ships** (placeholders; block E sets the ship base values):
-
-| Ship | Health | Shields | Delay | Recharge | Trickle | Hull regen | Why |
-|---|---|---|---|---|---|---|---|
-| Flash | 75 | 40 | 2 s | 5 s | 0 | 0 | Dodge and shields are back |
-| Bulwark | 225 | 0 | — | — | 0 | 1.0 | No shields: the hull is everything |
-| Yamato | 100 | 75 | 3 s | 8 s | 0 | 0.25 | Sturdy flagship |
-| Thunder | 75 | 100 | 2.5 s | 6 s | 2 | 0.1 | High-tech shield ship |
-| Reaper | 75 | 75 | 4 s | 8 s | 0 | 0 | Its ability heals: trickle +500%, recharge speed +100%, no delay |
+**Player ships:** their shields, hull, and regen are in "Ship base values".
 
 **Purple (hardened) shields** (`HardenedShields`): while they're up, the ship ignores knockback and every on-hit effect from every source. The hit that breaks them still pushes and applies its effects. Regular shields block nothing.
 - Enemies: elites and bosses only, never swarms. They can't be pushed or stunned until their shields break, which gives bosses a phase and prevents stun-locks. This replaces "knockback resistance by rank".
@@ -155,7 +147,7 @@ Shields are a barrier that recharges between fights. Hull is the budget for the 
 |---|---|
 | Exposed | `DamageTakenMultiplier` +X% (ShipCore) |
 | Disruptor | `ShieldsOffline` (ShipCore): the shields that are left absorb nothing, so all damage hits the hull, and they don't recharge. Strong against shield-heavy enemies, so it's rare and short: the Laser's Disruptor is an Epic, 20% per stack (2 stacks), 2.5 s. It costs an energy build its own damage (1.5× vs shields, 0.75× vs hull) and pays off kinetic and explosive weapons |
-| Jammed | weapon `TimeScale` −X% (Weapon) |
+| Jammed | weapon `TimeScale` −100% (Weapon): the weapons stop, briefly (0.3-0.5 s). The ship still moves |
 | Slow | `Thrust` and `MaxSpeed` −X% (Movement) |
 | Stun | `TimeScale` −100% (Weapon), `Thrust` −100% and `Drag` +1 (Movement), and the ship's velocity ×0.1 once; 0.3-0.5 s, Thunder's EMP 4 s |
 
@@ -163,7 +155,36 @@ A stun doesn't stop the ship dead (user): it keeps drifting with its inertia at 
 
 Size a debuff upgrade by the value it gives the whole build, not by its own damage. Support works best as control (Vacuum Cannon, debuffs), not only as stat buffs.
 
-A debuff must be noticeable when it lands (user): about 50% slow or jam, or a full shutdown, not 10%. Upgrades scale it with a chance per stack (Impact Shock, Flashbang) rather than a weak effect on every hit.
+A debuff must be noticeable when it lands (user): about a 50% slow, or a full shutdown, not 10%. Upgrades scale it with a chance per stack (Impact Shock, Flashbang) rather than a weak effect on every hit.
+
+Jams are full stops: short and rare rather than a partial slowdown (user, after Suppressive Fire's −25% fire rate kept the enemy shooting under the jam look). Suppressive Fire (Cannon): 15% per stack, 0.5 s. Short Circuit (Tesla) rolls its slow (34% per stack, −40% for 2 s) and its jam (15% per stack, 0.5 s) separately. Thunder Spear jams 0.3 s per hit.
+
+## Ship base values
+
+The 5 ships should be about equally strong at base, each in its own way. Yamato is the reference. It's the beginner-friendly ship: a full copy of its first weapon instead of an active ability. The other ships make up for that through their abilities and their ability upgrades, then through stat differences where needed (user decision). Each ship's traits follow its identity: Flash stays fragile and fast, so its ability never gives shields.
+
+| Ship | Hull | Shields | Delay | Recharge | Trickle | Hull regen | Built in | Ability |
+|---|---|---|---|---|---|---|---|---|
+| Yamato | 100 | 75 | 3 s | 8 s | 0 | 0.25 | a copy of the first weapon in a 5th mount | none |
+| Flash | 75 | 40 | 2 s | 5 s | 0 | 0 | weapon fire rate +40% | Overdrive: speed and fire rate ×2 for 5 s, cooldown 12 s |
+| Bulwark | 225 | 0 | — | — | 0 | 1.0 | ramming damage 20 (others 10) | invincible, ramming ×2, for 5 s, cooldown 20 s |
+| Thunder | 50 | 100 | 3 s | 8 s | 1 | 0.1 | electric weapons (Laser, Tesla) +33% damage | EMP: stuns everything within its blast for 4 s, cooldown 12 s |
+| Reaper | 75 | 75 | 4 s | 8 s | 0 | 0 | backstab ×2 for projectile and explosive weapons | Ghost for 1.5 s: no collisions, weapons off, speed −75%, hull +10/s, shields recharge at once ×2. Then weapon damage and fire rate +50% for 4 s. Cooldown 20 s |
+
+Built-in bonuses are effects in the player prefab's `EffectManager` list, which are active from the start.
+
+**Power estimate** (first pass, rough; block F's playtests replace it). Power = √(offense × defense ÷ 200).
+- **Offense:** 1 = the first weapon at base. Reaper's backstab counts as +25%, and Thunder's electric bonus in full, for an electric build.
+- **Defense:** effective HP over a hard wave of about 35 s with two 6 s breaks from damage: hull, shields, the shields recharged in the breaks, and regen over the wave.
+- **Defense factors:** an ability factor (Bulwark ×1.3; Thunder ×1.15, since its EMP reaches radius 3) and a mobility factor (Flash ×1.3, Reaper ×1.1, Yamato ×0.9). Both are judgement calls.
+
+| Ship | Before block E | Now |
+|---|---|---|
+| Yamato | 1.47 | 1.47 |
+| Flash | 1.16 | 1.45 |
+| Bulwark | 1.30 | 1.45 |
+| Thunder | ~1.7 | 1.46 (1.26 without an electric weapon) |
+| Reaper | 1.29 | 1.47 |
 
 ## Weapon base values
 
@@ -210,7 +231,19 @@ Percent of the targeted module's main output. Higher rarities fill a slot in few
 | Epic | 2 | +37% | +75% | A clear tradeoff or condition |
 | Legendary | 1 | ×2 or a mechanic | ×2 | Heavy tradeoff or very situational |
 
-Draft weights: Common 70, Rare 20, Epic 8, Legendary 2.
+Draft weights: Common 70, Rare 20, Epic 8, Legendary 2. The core's `UpgradeLuck` stat multiplies the Rare, Epic, and Legendary weights by (1 + luck ÷ 100).
+
+**Defense scales like offense** (user, block E). Enemy damage grows at the same pace as enemy durability, so weapons and their upgrades must not outgrow the core, ship modules, and their upgrades. Defensive upgrades therefore scale too:
+- percents of the whole hull or shield pool, which multiply every flat from the ship and its modules;
+- resistances (`DamageTakenMultiplier`, `ShieldDamageTaken`, `HullDamageTaken`), each of which multiplies effective HP;
+- percent-of-max regen (`HPRegenPercent`, `ShieldRegenPercent`), next to the flat `HPRegen` and `ShieldRegen`; each module or upgrade picks the one that fits;
+- level-scaled percents.
+
+Flats go only in module base values and small enablers (Shield Cells' +5 shields, so Bulwark gets some too).
+
+**Damage reduction** is allowed, preferably specific: damage to shields or to hull, or damage from one kind of source (a resistance with a hit condition, such as `Explosive` sources or rams). Stacking stays as for every stat: stacks of one upgrade add, separate effects multiply. No code limits these stats: upgrades simply never add up to −100% by design (user).
+
+**Ability upgrades don't scale drawbacks** (user). No ability-strength (`EffectMultiplier`) upgrades for abilities with a drawback, since Ghost's −75% speed at ×1.33 is a full stop. Upgrades add separate buffs to the ability instead (`BuffEffectsEffect`, during it or after it), or change its duration, cooldown, or size.
 
 **Level scaling as a tradeoff.** An Epic or Legendary effect can grow with the player's level through a stat effect's `perLevel` modifier, which is added once per level on top of its base value. It's weak when taken early, strong late, and it keeps growing in endless mode. Size it so it reaches the table's full-slot value around the level where such upgrades are usually taken, and stays below it before then.
 
@@ -258,19 +291,41 @@ A full pool is about 6 Common, 3 Rare, 2 Epic, and 1 Legendary per module. That 
 - Each weapon at base: about the same value as any other weapon, judged by role rather than equal DPS. Weapons that are harder to use (skill shots, close range, placement) may deal more; weapons that bring control or support deal less. See "Weapon base values" (block D).
 - Each ship module at base, counting its unique bonus: about the defensive value of the bare ShipCore, so one ship module roughly doubles a fresh ship's durability. Grant flat amounts where possible: percents from different modules multiply (+200% and +200% give ×9), while flats add up as the model assumes.
 - Fire-rate bonuses use `TimeScale`, not Cooldown reductions. DPS grows linearly with TimeScale (+36% gives +36%), while Cooldown −36% gives +56% and −100% fires every frame.
-- Effects scaled by a multiplier (a module's or ability's `EffectMultiplier`, enemy scaling) avoid negative percents unless the drawback should grow with it: −75% at ×1.33 is −100%. A percent below −100% counts as −100%.
+- Effects scaled by a multiplier (an ability's `EffectMultiplier`, enemy scaling) avoid negative percents unless the drawback should grow with it: −75% at ×1.33 is −100%. A percent below −100% counts as −100%. Ship modules have no multiplier (user, block E): every module upgrade is a concrete stat or a buff effect.
 
-**Ship modules, first pass** (*tunable*). Sized at about +175 effective HP each, about one fresh ship (today's ships have 115-225). These are placeholders until playtesting: some modules should give up the health or shield part in favour of their role. Shield Capacitor's "+4 shield regen" predates the recharge rework and is now an always-on trickle; block E revisits it.
+**Ship modules** (*tunable*). Sized at about +175 effective HP each, about one fresh ship, except where a module's role replaces that (block E, user): Repair Nanites gave more health than its role needs, and Salvage Processor's cost is only its slot. Regen is a share of max hull, so it grows with the hull.
 
 | Module | Passive (ShipCore) | Trigger → buff (duration / cooldown) |
 |---|---|---|
 | Armor Plating | +150 health, +10 ramming damage | none |
-| Shield Capacitor | +110 shields, +4 shield regen | none |
-| Repair Nanites | +100 health, +1.5 HP regen | none |
-| Salvage Processor | +100 shields, scrap gain +0.25 | none |
+| Shield Capacitor | +100 shields, shield recharge speed +25% | none |
+| Repair Nanites | hull regen 0.6% of max hull/s | none |
+| Salvage Processor | scrap gain +0.3 | none |
 | Phase Shroud | +100 health | Hull damage → Ghost, 1.5s / 10s |
 | Berserker Core | +100 shields | 5 kills in 4s → weapon TimeScale +33%, 5s / 5s |
-| Emergency Thrusters | +100 health | Shields broken → MaxSpeed and Thrust +50%, 3s / 12s |
+| Emergency Thrusters | +100 health | Hull damage → MaxSpeed and Thrust +50%, 3s / 12s (was shields broken, which never fired on Bulwark) |
+
+Each ship module has 6-7 base upgrades (concrete stats, its cooldown and duration, and buff effects added to its buff) and an infinite upgrade on its main output. Its evolution paths, each with one Common evolution upgrade for the 4th slot:
+
+| Module | Path | Evolved: ×1.5 base values, plus |
+|---|---|---|
+| Armor Plating | Ram Plating | rams stun 0.5 s |
+| | Spiked Armor | 40% of hull damage reflected to the attacker (`HullDamageReflection`) |
+| | Reactive Armor | hull damage → repairs 8% of max hull over 2 s, cooldown 6 s |
+| Shield Capacitor | Hardened Shields | purple shields |
+| | Shield Burst | shields broken → a blast that pushes, stuns 1 s, and deals 2% of max hull, cooldown 8 s |
+| | Charged Guns | weapon damage +15% while shields are up |
+| Repair Nanites | Shield Nanites | shield trickle 1% of max/s |
+| | Emergency Repair | regen ×3 below 40% hull |
+| Salvage Processor | Refinery | 5 kills in 4 s → scrap +100% for 5 s |
+| | Recycler | each kill repairs 1% of max hull |
+| Phase Shroud | Phase Walker | ghost 2 s, also when shields break |
+| | Ambush | ghosting also gives weapon damage +50% for 4 s |
+| Berserker Core | Rampage | rage adds damage +25% and speed +25%, 6 s |
+| | Unstoppable | purple shields during rage |
+| Emergency Thrusters | Phase Thrusters | boost +80% and a 1 s ghost |
+| | Battering Ram | during the boost, rams deal ×3 and stun 0.5 s |
+| | Shockwave | the boost releases a blast that pushes and deals 2% of max hull |
 
 ## Content ideas
 

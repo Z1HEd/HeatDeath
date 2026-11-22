@@ -9,10 +9,13 @@ public abstract class ModuleBase: MonoBehaviour
     public Ship Ship => ship;
     public ModuleDefinition ModuleDefinition => moduleDefinition;
     // The modifiers effects give this module's stats, rebuilt on every recalculation.
-    private readonly Dictionary<StatType, StatModifier> currentModifiers = new Dictionary<StatType, StatModifier>();
+    private readonly StatModifiers currentModifiers = new StatModifiers();
     // On-hit effects that effects (upgrades) give this module, rebuilt on every recalculation like the modifiers.
     private readonly List<HitEffectsEffect> grantedHitEffects = new List<HitEffectsEffect>();
+    // Effects that effects (upgrades) add to this module's buffs, rebuilt the same way.
+    private readonly List<BuffEffectsEffect> grantedBuffEffects = new List<BuffEffectsEffect>();
     private readonly List<IStat> collectedStats = new List<IStat>();
+    private readonly HashSet<StatType> warnedHitModifiers = new HashSet<StatType>();
 
     protected virtual void Awake()
     {
@@ -40,6 +43,7 @@ public abstract class ModuleBase: MonoBehaviour
     {
         currentModifiers.Clear();
         grantedHitEffects.Clear();
+        grantedBuffEffects.Clear();
         foreach (var effect in effects)
             if (effect.IsApplicableTo(moduleDefinition))
                 effect.ApplyToModule(this);
@@ -51,16 +55,21 @@ public abstract class ModuleBase: MonoBehaviour
     }
 
     // Combines with the stat's other modifiers: flats add, percents multiply.
-    public void AddModifier(StatType stat, StatModifier modifier)
+    public void AddModifier(StatType stat, StatModifier modifier) => currentModifiers.Add(stat, modifier);
+
+    // A modifier that counts only for hits that meet its condition. Only a HitStat reads it, so on any other stat it
+    // would do nothing: that's a content error, logged once per stat.
+    public void AddHitModifier(StatType stat, HitCondition condition, StatModifier modifier)
     {
-        currentModifiers.TryGetValue(stat, out StatModifier current);
-        currentModifiers[stat] = StatModifier.Combine(current, modifier);
+        if (!collectedStats.Exists(s => s is HitStat hitStat && hitStat.Type == stat) && warnedHitModifiers.Add(stat))
+            Debug.LogWarning($"{name}: {stat} isn't read per hit, so modifiers with a hit condition do nothing on it", this);
+        currentModifiers.AddForHits(stat, condition, modifier);
     }
 
     // Copies effects for this module to hand out. Its Duration modifier scales the copies' durations.
     protected List<Effect> EmitEffects(IReadOnlyList<Effect> templates, float times = 1f)
     {
-        currentModifiers.TryGetValue(StatType.Duration, out StatModifier durationModifier);
+        StatModifier durationModifier = currentModifiers.Get(StatType.Duration);
 
         var result = new List<Effect>(templates.Count);
         foreach (var template in templates)
@@ -86,6 +95,19 @@ public abstract class ModuleBase: MonoBehaviour
         foreach (var set in grantedHitEffects)
             granted.Add((set.Chance, EmitEffects(set.Effects)));
         return new HitEffects(EmitEffects(own, times), granted);
+    }
+
+    public void GrantBuffEffects(BuffEffectsEffect granted) => grantedBuffEffects.Add(granted);
+
+    // Copies for one buff: the module's own effects plus those upgrades add to this part of it, all at times the
+    // strength.
+    protected List<Effect> EmitBuffEffects(IReadOnlyList<Effect> own, float times, BuffPart part = BuffPart.During)
+    {
+        List<Effect> result = EmitEffects(own, times);
+        foreach (var granted in grantedBuffEffects)
+            if (granted.Part == part)
+                result.AddRange(EmitEffects(granted.Effects, times));
+        return result;
     }
 
     // Every stat that effects can change has to be added here.

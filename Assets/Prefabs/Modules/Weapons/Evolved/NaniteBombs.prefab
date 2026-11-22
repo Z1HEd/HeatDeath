@@ -129,6 +129,8 @@ MonoBehaviour:
   - rid: 7560140318346840603
   - rid: 7560140318346840604
   - rid: 7560140318346840605
+  - rid: 7560140318346840606
+  - rid: 7560140318346840607
   damage:
     currentValue: 0
     baseValue: 40
@@ -189,10 +191,17 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+    - rid: 7560140318346840606
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0.4
+          baseValue: 0.4
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
     - rid: 7560140318346840602
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
-        visual: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
         duration:
           currentValue: 0.4
           baseValue: 0.4
@@ -222,10 +231,17 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
+    - rid: 7560140318346840607
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 4
+          baseValue: 4
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: 8810de24d1a14e54b04dde9a9fdd8609, type: 3}
     - rid: 7560140318346840604
       type: {class: DamageOverTimeEffect, ns: , asm: Assembly-CSharp}
       data:
-        visual: {fileID: 6110000000000000003, guid: 8810de24d1a14e54b04dde9a9fdd8609, type: 3}
         duration:
           currentValue: 4
           baseValue: 4

@@ -16,6 +16,10 @@ MonoBehaviour:
   componentTypeName: ShipModule
   tags:
   - {fileID: 11400000, guid: 3b6c056f65df44baa5876f8d5b8edaf3, type: 2}
+  evolutionPaths:
+  - {fileID: 11400000, guid: 0506f4b08c7f4ad9b8c7acbb3f7e2f34, type: 2}
+  - {fileID: 11400000, guid: 67a32761ae69463e89ed8c7ee9e398c3, type: 2}
+  - {fileID: 11400000, guid: fc81990379ee4fe88588a25c35f3978d, type: 2}
   key: shipmodule.emergencythrusters
-  description: "+100 max health. When shields break, +50% speed and thrust for 3s. 12s cooldown."
+  description: "+100 max health. When the hull takes damage, +50% speed and thrust for 3s. 12s cooldown."
   modulePrefab: {fileID: 2082794998226745368, guid: 2bebf6ae890e422396a89e3367116f6c, type: 3}

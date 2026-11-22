@@ -12,6 +12,11 @@ public class TimedEffectAbility : AbilityModule
     [SerializeReference]
     [SubclassSelector]
     protected List<Effect> baseEffects = new();
+    [Tooltip("Given when the ability ends, as a buff after it (Reaper's, after Ghost). It lasts as long as these " +
+             "effects do, so give each a duration.")]
+    [SerializeReference, SubclassSelector] private List<Effect> afterEffects = new();
+    // The after-buff's owner in EffectManager, apart from the ability's own, so ending the ability doesn't clear it.
+    private readonly object afterBuff = new object();
     private bool isActive = false;
     public override bool IsActivatable => !isActive && cooldown.CurrentValue == 0f;
     public override bool IsActive => isActive;
@@ -36,7 +41,7 @@ public class TimedEffectAbility : AbilityModule
         if (!IsActivatable) return;
         isActive = true;
         duration.ResetToMax();
-        ship.EffectManager.SetEffects(this, EmitEffects(baseEffects, effectMultiplier));
+        ship.EffectManager.SetEffects(this, EmitBuffEffects(baseEffects, effectMultiplier));
         RaiseActivatableChanged();
     }
 
@@ -47,6 +52,12 @@ public class TimedEffectAbility : AbilityModule
         cooldown.ResetToMax();
         RaiseActivatableChanged();
         ship.EffectManager.ClearEffects(this);
+
+        List<Effect> after = EmitBuffEffects(afterEffects, effectMultiplier, BuffPart.After);
+        foreach (var effect in after)
+            if (float.IsPositiveInfinity(effect.Duration))
+                Debug.LogWarning($"{ModuleDefinition.DisplayName}: an after-ability effect has no duration, so it never ends", this);
+        ship.EffectManager.SetEffects(afterBuff, after);
     }
 
     protected override void CollectStats(List<IStat> stats)

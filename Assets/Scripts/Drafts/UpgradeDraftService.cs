@@ -65,6 +65,7 @@ public class UpgradeDraftService
             return result;
 
         UpgradeManager upgrades = player.UpgradeManager;
+        float luck = player.CoreModule.UpgradeLuck;
         List<UpgradeDefinition> candidates = definitions.FindAll(upgrades.CanTake);
         var evolutions = new List<UpgradeDraftOption>();
         foreach (var module in upgrades.GetGroupsReadyToEvolve())
@@ -90,7 +91,7 @@ public class UpgradeDraftService
             if (pool.Count == 0)
                 break;
 
-            UpgradeDefinition picked = PickFromRandomGroup(pool, upgrades);
+            UpgradeDefinition picked = PickFromRandomGroup(pool, upgrades, luck);
             result.Add(new UpgradeDraftOption(picked));
             candidates.Remove(picked);
         }
@@ -122,7 +123,7 @@ public class UpgradeDraftService
     }
 
     // A module first, uniformly among those in the pool, then a rarity among its upgrades.
-    private UpgradeDefinition PickFromRandomGroup(List<UpgradeDefinition> pool, UpgradeManager upgrades)
+    private UpgradeDefinition PickFromRandomGroup(List<UpgradeDefinition> pool, UpgradeManager upgrades, float luck)
     {
         var groups = new List<ModuleDefinition>();
         foreach (var upgrade in pool)
@@ -133,7 +134,7 @@ public class UpgradeDraftService
         }
 
         ModuleDefinition chosen = groups[random.Next(groups.Count)];
-        return PickWithRarityFallback(pool.FindAll(u => upgrades.GroupOf(u) == chosen), RollRarity());
+        return PickWithRarityFallback(pool.FindAll(u => upgrades.GroupOf(u) == chosen), RollRarity(luck));
     }
 
     private UpgradeDefinition PickWithRarityFallback(List<UpgradeDefinition> candidates, UpgradeRarity rolledRarity)
@@ -164,22 +165,20 @@ public class UpgradeDraftService
         return result;
     }
 
-    private UpgradeRarity RollRarity()
+    // Draft luck (the player's UpgradeLuck, in percent) multiplies the weights of Rare and rarer upgrades.
+    private UpgradeRarity RollRarity(float luck)
     {
-        int total = RarityWeights[UpgradeRarity.Common]
-                  + RarityWeights[UpgradeRarity.Rare]
-                  + RarityWeights[UpgradeRarity.Epic]
-                  + RarityWeights[UpgradeRarity.Legendary];
-        if (total <= 0)
-            return UpgradeRarity.Common;
+        float Weight(UpgradeRarity rarity) =>
+            RarityWeights[rarity] * (rarity == UpgradeRarity.Common ? 1f : 1f + luck / 100f);
 
-        int roll = random.Next(total);
-        int common = RarityWeights[UpgradeRarity.Common];
-        int rare   = RarityWeights[UpgradeRarity.Rare];
-        int epic   = RarityWeights[UpgradeRarity.Epic];
-        if (roll < common)               return UpgradeRarity.Common;
-        if (roll < common + rare)        return UpgradeRarity.Rare;
-        if (roll < common + rare + epic) return UpgradeRarity.Epic;
+        UpgradeRarity[] rarities = { UpgradeRarity.Common, UpgradeRarity.Rare, UpgradeRarity.Epic, UpgradeRarity.Legendary };
+        double roll = random.NextDouble() * rarities.Sum(Weight);
+        foreach (var rarity in rarities)
+        {
+            roll -= Weight(rarity);
+            if (roll < 0)
+                return rarity;
+        }
         return UpgradeRarity.Legendary;
     }
 

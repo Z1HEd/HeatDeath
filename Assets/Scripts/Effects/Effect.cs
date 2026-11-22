@@ -8,10 +8,6 @@ public abstract class Effect
 {
     [SerializeField]
     protected ResourceStat duration = new ResourceStat(StatType.Duration,float.PositiveInfinity,0f);
-    [Tooltip("Shown on the ship while this effect applies (a stun's sparks, a slow's smoke). Effects with the same " +
-             "prefab share one visual. For a debuff made of several effects, set it on the part that defines it: a " +
-             "stun's Thrust, since a full jam can match its weapon part and keep it waiting.")]
-    [SerializeField] private StatusVisual visual;
     // Time since it started, so an effect that wasn't copied (one saved in a prefab, or built in code) starts at its
     // full duration.
     [NonSerialized] private float elapsed;
@@ -20,7 +16,6 @@ public abstract class Effect
 
     public float Duration => duration.BaseValue;
     public float TimeLeft => Duration - elapsed;
-    public StatusVisual Visual => visual;
     public Effect Template => template ?? this;
 
     // Runs while the effect applies. Returns false once it has run out.
@@ -68,7 +63,7 @@ public abstract class Effect
     public virtual void ApplyToShip(Ship ship) {}
     public virtual void RemoveFromShip(Ship ship) {}
 
-    // Looks and ghosting: rebuilt from every active effect on each recalculation, like stats.
+    // Looks (VisualEffect) and ghosting: rebuilt from every active effect on each recalculation, like stats.
     public virtual void ApplyToAppearance(ShipAppearance appearance) {}
 
     // On-hit effects in the same slot don't stack: the strongest applies. See EffectManager.AddHitEffect.
@@ -80,6 +75,10 @@ public abstract class Effect
 
     // Called on each copy a module hands out (ModuleBase.EmitEffects), so an effect that deals damage can credit it.
     public virtual void OnEmittedBy(ModuleBase module) {}
+
+    // Asked every frame for each applied effect: whether something it depends on changed since it was last applied
+    // (a ship condition flipped), so the ship recalculates.
+    public virtual bool ConditionChanged(Ship ship) => false;
 
     // Only for fresh copies. Permanent effects stay permanent.
     public void ModifyDuration(StatModifier modifier)

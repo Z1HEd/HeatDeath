@@ -57,6 +57,15 @@ public enum StatType
     DischargeTargets = 50,
     ShieldsOffline = 51,
     Drag = 52,
+    HPRegenPercent = 53,
+    ShieldRegenPercent = 54,
+    UpgradeLuck = 55,
+    ShieldDamageTaken = 56,
+    HullDamageTaken = 57,
+    HullDamageReflection = 58,
+    ShieldDamageReflection = 59,
+    RepairHull = 60,
+    RepairShields = 61,
 }
 
 [Serializable]
@@ -83,12 +92,57 @@ public struct StatModifier
         float factor = Mathf.Max(0f, 1f + a.Percent / 100f) * Mathf.Max(0f, 1f + b.Percent / 100f);
         return new StatModifier(a.Flat + b.Flat, (factor - 1f) * 100f);
     }
+
+    // A stat's value with this modifier. Divide rather than multiply by 0.01f, which is inexact: -100% has to give
+    // exactly 0.
+    public float ApplyTo(float baseValue, float minValue) =>
+        Mathf.Max(minValue, (baseValue + Flat) * (1f + Percent / 100f));
+}
+
+// What effects give one module's stats, rebuilt on every recalculation: plain modifiers by stat, and modifiers with a
+// hit condition, which a HitStat checks for each hit (less damage from explosions, from rams).
+public sealed class StatModifiers
+{
+    private readonly Dictionary<StatType, StatModifier> plain = new Dictionary<StatType, StatModifier>();
+    private readonly List<(StatType stat, HitCondition condition, StatModifier modifier)> forHits =
+        new List<(StatType, HitCondition, StatModifier)>();
+
+    public void Clear()
+    {
+        plain.Clear();
+        forHits.Clear();
+    }
+
+    // Combines with the stat's other plain modifiers: flats add, percents multiply.
+    public void Add(StatType stat, StatModifier modifier)
+    {
+        plain.TryGetValue(stat, out StatModifier current);
+        plain[stat] = StatModifier.Combine(current, modifier);
+    }
+
+    public void AddForHits(StatType stat, HitCondition condition, StatModifier modifier) =>
+        forHits.Add((stat, condition, modifier));
+
+    public StatModifier Get(StatType stat)
+    {
+        plain.TryGetValue(stat, out StatModifier modifier);
+        return modifier;
+    }
+
+    // Fills result with the stat's modifiers that have a hit condition.
+    public void CollectForHits(StatType stat, List<(HitCondition condition, StatModifier modifier)> result)
+    {
+        result.Clear();
+        foreach (var entry in forHits)
+            if (entry.stat == stat)
+                result.Add((entry.condition, entry.modifier));
+    }
 }
 
 public interface IStat
 {
     void Initialize();
-    void Recalculate(IReadOnlyDictionary<StatType, StatModifier> modifiers);
+    void Recalculate(StatModifiers modifiers);
 }
 
 [Serializable]
@@ -109,16 +163,9 @@ public abstract class StatBase<T> : IStat
     }
 
     public abstract void Initialize();
-    public abstract void Recalculate(IReadOnlyDictionary<StatType, StatModifier> modifiers);
+    public abstract void Recalculate(StatModifiers modifiers);
 
-    protected StatModifier GetModifier(IReadOnlyDictionary<StatType, StatModifier> modifiers)
-    {
-        if (type == StatType.None)
-            return default;
-
-        modifiers.TryGetValue(type, out StatModifier modifier);
-        return modifier;
-    }
+    protected StatModifier GetModifier(StatModifiers modifiers) => type == StatType.None ? default : modifiers.Get(type);
 }
 
 [Serializable]
@@ -143,13 +190,7 @@ public abstract class FloatStat : StatBase<float>
         return stat != null ? stat.CurrentValue : 0f;
     }
 
-    protected float CalculateModifiedValue(IReadOnlyDictionary<StatType, StatModifier> modifiers)
-    {
-        StatModifier modifier = GetModifier(modifiers);
-
-        // Divide rather than multiply by 0.01f, which is inexact: -100% has to give exactly 0.
-        return Mathf.Max(minValue, (baseValue + modifier.Flat) * (1f + modifier.Percent / 100f));
-    }
+    protected float CalculateModifiedValue(StatModifiers modifiers) => GetModifier(modifiers).ApplyTo(baseValue, minValue);
 }
 
 // minValue is the floor for MaxValue only. CurrentValue always stays within 0..MaxValue.
@@ -173,7 +214,7 @@ public sealed class ResourceStat : FloatStat
     }
 
     // Keeps the current/max ratio, so a ship at half health stays at half when its max changes.
-    public override void Recalculate(IReadOnlyDictionary<StatType, StatModifier> modifiers)
+    public override void Recalculate(StatModifiers modifiers)
     {
         float ratio = maxValue > 0f ? currentValue / maxValue : 0f;
 
@@ -201,9 +242,14 @@ public sealed class ResourceStat : FloatStat
         return currentValue <= 0f;
     }
 
-    public float Consume(float value, float multiplier = 1f)
+    // Takes value × multiplier × taken and returns the part of value left over once it runs out. multiplier is how
+    // fast it drains: a cooldown's time scale, or a hit's damage type for shields or hull. 0 or less takes nothing and
+    // returns all of value, which is how a shield bypass skips shields. taken is the share of a hit a resource takes
+    // (resistances), kept apart so that a full resistance absorbs the hit instead of skipping the resource.
+    public float Consume(float value, float multiplier = 1f, float taken = 1f)
     {
-        if (multiplier<=0) return value;
+        if (multiplier <= 0f || currentValue <= 0f) return value;
+        multiplier *= taken;
 
         if (currentValue >= value * multiplier)
         {
@@ -229,9 +275,55 @@ public sealed class ScalarStat : FloatStat
         currentValue = Mathf.Max(minValue, baseValue);
     }
 
-    public override void Recalculate(IReadOnlyDictionary<StatType, StatModifier> modifiers)
+    public override void Recalculate(StatModifiers modifiers)
     {
         currentValue = CalculateModifiedValue(modifiers);
+    }
+}
+
+// A scalar read per hit, such as damage taken: modifiers with a hit condition count only for the hits that meet it.
+// Unlike FloatStat it doesn't convert to float, so a caller can't leave the hit out by accident. CurrentValue (the
+// inspector's) counts only the modifiers without a condition.
+[Serializable]
+public sealed class HitStat : StatBase<float>
+{
+    [SerializeField] private float baseValue;
+    [SerializeField] private float minValue;
+    [NonSerialized] private StatModifier modifier;
+    [NonSerialized] private List<(HitCondition condition, StatModifier modifier)> forHits;
+
+    public HitStat() { }
+
+    public HitStat(StatType type, float baseValue, float minValue) : base(type)
+    {
+        this.baseValue = baseValue;
+        this.minValue = minValue;
+    }
+
+    public override void Initialize()
+    {
+        currentValue = Mathf.Max(minValue, baseValue);
+    }
+
+    public override void Recalculate(StatModifiers modifiers)
+    {
+        modifier = GetModifier(modifiers);
+        currentValue = modifier.ApplyTo(baseValue, minValue);
+        forHits ??= new List<(HitCondition, StatModifier)>();
+        modifiers.CollectForHits(Type, forHits);
+    }
+
+    // The value for this hit: the stat's modifiers plus those whose hit condition it meets.
+    public float Against(in Hit hit)
+    {
+        if (forHits == null)
+            return currentValue;
+
+        StatModifier total = modifier;
+        foreach (var (condition, hitModifier) in forHits)
+            if (condition.Holds(hit))
+                total = StatModifier.Combine(total, hitModifier);
+        return total.ApplyTo(baseValue, minValue);
     }
 }
 
@@ -259,7 +351,7 @@ public sealed class BoolStat : StatBase<bool>
         currentValue = baseValue;
     }
 
-    public override void Recalculate(IReadOnlyDictionary<StatType,StatModifier> modifiers)
+    public override void Recalculate(StatModifiers modifiers)
     {
         StatModifier modifier = GetModifier(modifiers);
         currentValue = modifier.Flat > 0f ? true : (modifier.Flat < 0f ? false : baseValue);

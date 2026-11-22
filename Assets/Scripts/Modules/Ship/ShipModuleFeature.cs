@@ -9,8 +9,6 @@ public abstract class ShipModuleFeature
 {
     public virtual void OnStart(ShipModule module) {}
     public virtual void Tick(ShipModule module, float deltaTime) {}
-    // Also runs once when the module is first calculated.
-    public virtual void OnMultiplierChanged(ShipModule module) {}
     public virtual void OnDestroy(ShipModule module) {}
 
     // Stats that upgrades on the module's tag can change. Called before OnStart.

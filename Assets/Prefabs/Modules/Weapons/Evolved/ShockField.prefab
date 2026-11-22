@@ -128,6 +128,7 @@ MonoBehaviour:
   - rid: 7560140318346840902
   - rid: 7560140318346840903
   - rid: 7560140318346840904
+  - rid: 7560140318346840905
   damage:
     currentValue: 20
     baseValue: 20
@@ -238,10 +239,17 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+    - rid: 7560140318346840905
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0.5
+          baseValue: 0.5
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
     - rid: 7560140318346840902
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
-        visual: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
         duration:
           currentValue: 0.5
           baseValue: 0.5

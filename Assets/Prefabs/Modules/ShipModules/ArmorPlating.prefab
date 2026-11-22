@@ -45,10 +45,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
-  effectMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
   features:
   - rid: 4969173875565801123
   references:

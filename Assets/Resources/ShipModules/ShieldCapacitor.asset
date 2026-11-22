@@ -16,6 +16,10 @@ MonoBehaviour:
   componentTypeName: ShipModule
   tags:
   - {fileID: 11400000, guid: 149d36b7533442ae8e3658eb16699c77, type: 2}
+  evolutionPaths:
+  - {fileID: 11400000, guid: 3c4467420a5c4c46b1a662709e36e49e, type: 2}
+  - {fileID: 11400000, guid: 5268160ccd284b22b25613b748d5a8dd, type: 2}
+  - {fileID: 11400000, guid: 9b6de2214e8d4a32954b5e366558e90e, type: 2}
   key: shipmodule.shieldcapacitor
-  description: +110 max shields. +4 shield regen per second.
+  description: +100 max shields. Shields recharge 25% faster.
   modulePrefab: {fileID: 5608364200174055465, guid: 845eab24bfe8451e90d359cacd856d71, type: 3}

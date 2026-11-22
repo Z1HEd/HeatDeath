@@ -676,6 +676,7 @@ MonoBehaviour:
       currentValue: Infinity
       baseValue: Infinity
       minValue: 0
+    visual: {fileID: 0}
     stat: 1
     statModifier:
       Flat: 0
@@ -689,6 +690,7 @@ MonoBehaviour:
       currentValue: Infinity
       baseValue: Infinity
       minValue: 0
+    visual: {fileID: 0}
     stat: 2
     statModifier:
       Flat: 0
@@ -702,6 +704,7 @@ MonoBehaviour:
       currentValue: Infinity
       baseValue: Infinity
       minValue: 0
+    visual: {fileID: 0}
     stat: 3
     statModifier:
       Flat: 0
@@ -715,6 +718,7 @@ MonoBehaviour:
       currentValue: Infinity
       baseValue: Infinity
       minValue: 0
+    visual: {fileID: 0}
     stat: 6
     statModifier:
       Flat: 0
@@ -728,6 +732,7 @@ MonoBehaviour:
       currentValue: Infinity
       baseValue: Infinity
       minValue: 0
+    visual: {fileID: 0}
     stat: 6
     statModifier:
       Flat: 0

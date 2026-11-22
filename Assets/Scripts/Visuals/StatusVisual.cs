@@ -1,21 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A look shown on a ship while an effect referencing this prefab is on it (Effect.Visual): a stun's sparks, a slow's
-// streaks. ShipAppearance keeps one instance per prefab as a child of the ship and calls End once no effect references
-// it. It draws its material on sprites placed where the look belongs, fades in, and after End fades out and removes
-// itself. Its shader gets the fade as the sprite's alpha and the ship's velocity as _Velocity. Other components on the
-// prefab (ThrusterCut) act while it's there.
+// A look shown on a ship while a VisualEffect with this prefab is on it: a stun's sparks, a slow's streaks.
+// ShipAppearance keeps one instance per prefab as a child of the ship and calls End once no effect shows it. It draws
+// its material on sprites placed where the look belongs, fades in, and after End fades out and removes itself. Its
+// shader gets the fade as the sprite's alpha and the ship's velocity as _Velocity. Other components on the prefab
+// (ThrusterCut, HullTint, ThrusterColor) act while it's there.
 public class StatusVisual : MonoBehaviour
 {
-    public enum Placement { Hull, Weapons }
+    public enum Placement { Hull = 0, Weapons = 1, HullAndWeapons = 2 }
 
     private static readonly int VelocityId = Shader.PropertyToID("_Velocity");
 
     [Tooltip("Empty for a look drawn only by other components on the prefab (ShockSparks).")]
     [SerializeField] private Material material;
     [Tooltip("Hull: a copy of the ship's sprite. Weapons: a copy of each weapon's sprite, including weapons added " +
-             "later.")]
+             "later. Hull And Weapons: both, as one look (Bulwark's steel skin).")]
     [SerializeField] private Placement placement = Placement.Hull;
     [Tooltip("Hull: the copy's size relative to the ship's sprite (the shield is drawn at 1.12).")]
     [SerializeField] private float hullScale = 1f;
@@ -31,6 +31,9 @@ public class StatusVisual : MonoBehaviour
     private float shown;
     private bool ending;
 
+    // How far it has faded in, from 0 (hidden) to 1.
+    public float Shown => shown;
+
     public void End() => ending = true;
 
     private void Start()
@@ -45,7 +48,7 @@ public class StatusVisual : MonoBehaviour
 
         body = ship.GetComponent<Rigidbody2D>();
         block = new MaterialPropertyBlock();
-        if (material != null && placement == Placement.Hull)
+        if (material != null && placement != Placement.Weapons)
         {
             Cover(ship.GetComponent<SpriteRenderer>(), transform);
             transform.localScale = Vector3.one * hullScale;
@@ -60,7 +63,7 @@ public class StatusVisual : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        if (placement == Placement.Weapons && material != null)
+        if (placement != Placement.Hull && material != null)
             CoverNewWeapons();
 
         Vector2 velocity = body != null ? body.linearVelocity : Vector2.zero;

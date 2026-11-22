@@ -10,6 +10,12 @@ public class StatModifierEffect : Effect
     [Tooltip("Added once per player level on top of statModifier: weak early, strong late.")]
     [SerializeField] private StatModifier perLevel;
     [SerializeField] private List<TagDefinition> targetTags = new List<TagDefinition>();
+    [Tooltip("Applies only while this holds. None: always. A ship condition (shields up, hull below a share, ...) " +
+             "works on any stat. A hit condition (source tags) works only on a stat that is read per hit: the core's " +
+             "damage-taken stats.")]
+    [SerializeReference, SubclassSelector] private Condition condition;
+    // Whether the ship condition held when this copy was last applied or checked.
+    [NonSerialized] private bool conditionHeld;
 
     // The modifier at the player's current level. The player's effects are recalculated on each level-up.
     public StatModifier CurrentModifier
@@ -36,15 +42,42 @@ public class StatModifierEffect : Effect
         return moduleDefinition.MatchesAnyTag(targetTags);
     }
 
-    public override void ApplyToModule(ModuleBase module) => module.AddModifier(stat, CurrentModifier);
+    public override void ApplyToModule(ModuleBase module)
+    {
+        switch (condition)
+        {
+            case HitCondition hitCondition:
+                module.AddHitModifier(stat, hitCondition, CurrentModifier);
+                break;
+            case ShipCondition shipCondition:
+                conditionHeld = shipCondition.Holds(module.Ship);
+                if (conditionHeld)
+                    module.AddModifier(stat, CurrentModifier);
+                break;
+            default:
+                module.AddModifier(stat, CurrentModifier);
+                break;
+        }
+    }
 
-    // Same stat, same targets, same direction: a slow and a speed-up never share a slot.
+    public override bool ConditionChanged(Ship ship)
+    {
+        if (condition is not ShipCondition shipCondition || shipCondition.Holds(ship) == conditionHeld)
+            return false;
+
+        conditionHeld = !conditionHeld;
+        return true;
+    }
+
+    // Same stat, targets, and condition, same direction: a slow and a speed-up never share a slot. Conditions match
+    // by asset, so only copies of the same effect share one when it has a condition.
     public override bool SharesSlotWith(Effect other)
     {
         return other is StatModifierEffect o
             && o.stat == stat
             && Mathf.Sign(Direction) == Mathf.Sign(o.Direction)
-            && HasSameTags(o.targetTags);
+            && HasSameTags(o.targetTags)
+            && ReferenceEquals(condition, o.condition);
     }
 
     // Percent decides first, flat breaks ties, then the same for the per-level part.

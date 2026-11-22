@@ -4833,8 +4833,8 @@ ParticleSystemRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 614429577
-  m_SortingLayer: -1
+  m_SortingLayerID: 1087405025
+  m_SortingLayer: 4
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_RenderMode: 0
@@ -5166,6 +5166,10 @@ MonoBehaviour:
   - rid: 7560140318346838968
   - rid: 7560140318346838969
   - rid: 7682644111872491743
+  afterEffects:
+  - rid: 7682644111872491801
+  - rid: 7682644111872491802
+  - rid: 7682644111872491803
   references:
     version: 2
     RefIds:
@@ -5255,13 +5259,55 @@ MonoBehaviour:
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
     - rid: 7682644111872491743
-      type: {class: ChangeSpriteColorEffect, ns: , asm: Assembly-CSharp}
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
-        color: {r: 1, g: 1, b: 1, a: 0.11372549}
+        prefab: {fileID: 6110000000000000003, guid: 0ece53ef3c8a4858b77003c867d57bea, type: 3}
+    - rid: 7682644111872491801
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        visual: {fileID: 0}
+        duration:
+          currentValue: 0
+          baseValue: 4
+          minValue: 0
+        stat: 6
+        statModifier:
+          Flat: 0
+          Percent: 50
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+    - rid: 7682644111872491802
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        visual: {fileID: 0}
+        duration:
+          currentValue: 0
+          baseValue: 4
+          minValue: 0
+        stat: 22
+        statModifier:
+          Flat: 0
+          Percent: 50
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+    - rid: 7682644111872491803
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: 4
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: f9d2c54f1d944eae934eb1ad4d30c59d, type: 3}
 --- !u!1 &4005121729113178305
 GameObject:
   m_ObjectHideFlags: 0

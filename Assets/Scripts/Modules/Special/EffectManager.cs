@@ -41,6 +41,11 @@ public class EffectManager : MonoBehaviour
                 RemoveEffect(effect);
         }
 
+        // Every effect is asked, so each one notes its condition's new state.
+        foreach (var effect in appliedEffects)
+            if (effect.ConditionChanged(ship))
+                shouldRecalculate = true;
+
         if (shouldRecalculate)
         {
             // Cleared first: effects added while reapplying (a module granting effects) need another pass.

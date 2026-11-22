@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Suppressive Fire
   key: upgrade.cannon.suppressivefire
-  description: Hits have a 34% chance to jam the enemy's weapons, -25% fire rate for 2 s
+  description: Hits have a 15% chance to jam the enemy's weapons for 0.5 s
   boundModule: {fileID: 11400000, guid: 12025bb4045e8b446bf8bb38f7229639, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -35,23 +35,31 @@ MonoBehaviour:
           minValue: 0
         targetTags:
         - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}
-        chance: 0.34
+        chance: 0.15
         effects:
         - rid: 7560140318346840112
+        - rid: 7560140318346840113
         stacksRaiseStrength: 0
         stacksRaiseDuration: 0
+    - rid: 7560140318346840113
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0.5
+          baseValue: 0.5
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
     - rid: 7560140318346840112
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
-        visual: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
         duration:
-          currentValue: 2
-          baseValue: 2
+          currentValue: 0.5
+          baseValue: 0.5
           minValue: 0
         stat: 22
         statModifier:
           Flat: 0
-          Percent: -25
+          Percent: -100
         perLevel:
           Flat: 0
           Percent: 0

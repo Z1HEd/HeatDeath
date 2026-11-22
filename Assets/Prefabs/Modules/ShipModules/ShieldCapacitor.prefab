@@ -45,10 +45,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: d370143c156748f3a83651e4507ec588, type: 2}
-  effectMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
   features:
   - rid: 4576302291147452347
   references:
@@ -69,7 +65,7 @@ MonoBehaviour:
           minValue: 0
         stat: 2
         statModifier:
-          Flat: 110
+          Flat: 100
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
@@ -80,9 +76,9 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        stat: 3
+        stat: 30
         statModifier:
-          Flat: 4
-          Percent: 0
+          Flat: 0
+          Percent: 25
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}

@@ -16,6 +16,10 @@ MonoBehaviour:
   componentTypeName: ShipModule
   tags:
   - {fileID: 11400000, guid: 65a988759de74329b0350a185fa4cfb8, type: 2}
+  evolutionPaths:
+  - {fileID: 11400000, guid: 23f3380dd01941eda0a23910e09516e7, type: 2}
+  - {fileID: 11400000, guid: 807c29afd16846ee9f32127b1b997938, type: 2}
+  - {fileID: 11400000, guid: 8627efa8864a402e922bbc9e61d2d352, type: 2}
   key: shipmodule.armorplating
   description: +150 max health. +10 ramming damage.
   modulePrefab: {fileID: 8810421351343413019, guid: 0536e937d041479c8058d5426c56c850, type: 3}

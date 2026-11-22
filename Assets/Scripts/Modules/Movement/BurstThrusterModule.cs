@@ -8,6 +8,9 @@ public class BurstThrusterModule : MovementModule
 
     [Header("Burst Settings")]
     [SerializeField] private ScalarStat burstCooldown = new ScalarStat(StatType.Cooldown, 3f, 0f);
+    [Tooltip("Given while the burst recharges, and taken away when it's ready (Bulwark's engine smokes). They end " +
+             "with the recharge, so leave their durations infinite.")]
+    [SerializeReference, SubclassSelector] private List<Effect> whileRecharging = new();
 
     private const float ThrustScale        = 100.0f;
     private const float StopDistance       = 0.2f;
@@ -15,6 +18,7 @@ public class BurstThrusterModule : MovementModule
     private const float SteeringSpeedRatio = 0.25f;
 
     private float cooldownTimer = 0f;
+    private bool recharging;
 
     private void Update()
     {
@@ -22,6 +26,11 @@ public class BurstThrusterModule : MovementModule
             return;
 
         cooldownTimer -= Time.deltaTime;
+        if (recharging && cooldownTimer <= 0f)
+        {
+            recharging = false;
+            ship.EffectManager.ClearEffects(this);
+        }
 
         if (cooldownTimer > 0f || Time.timeScale <= 0f)
             return;
@@ -35,6 +44,8 @@ public class BurstThrusterModule : MovementModule
         {
             body.linearVelocity = toTarget.normalized * maxSpeed;
             cooldownTimer = burstCooldown;
+            recharging = true;
+            ship.EffectManager.SetEffects(this, EmitEffects(whileRecharging));
         }
     }
 

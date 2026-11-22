@@ -3,19 +3,21 @@ using UnityEngine;
 
 // A drafted module with one role, such as defense, mobility, or economy. It isn't a weapon, though a
 // feature may deal incidental damage (reflection, a burst on hit). Its features decide what it does;
-// it forwards its lifecycle and stats to them. EffectMultiplier scales what they grant, and upgrades
-// on the module's own tag raise it.
+// it forwards its lifecycle and stats to them. Its effects have the strength they're set to: upgrades on
+// its tag change its features' stats (duration, cooldown) or add effects to its buff, never scale it as a whole.
 public class ShipModule : ModuleBase
 {
-    [SerializeField] private ScalarStat effectMultiplier = new(StatType.EffectMultiplier, 1f, 0f);
-    [Tooltip("What the module does. Its effects must not target this module's own tag: they would feed its own multiplier.")]
+    [Tooltip("What the module does.")]
     [SerializeReference, SubclassSelector] private List<ShipModuleFeature> features = new();
 
-    // NaN, so the first recalculation counts as a change.
-    private float lastMultiplier = float.NaN;
+    // Copies with durations scaled by the module's Duration modifier.
+    public List<Effect> Emit(IReadOnlyList<Effect> templates) => EmitEffects(templates);
 
-    // Copies at the module's EffectMultiplier, with durations scaled by its Duration modifier.
-    public List<Effect> Emit(IReadOnlyList<Effect> templates) => EmitEffects(templates, effectMultiplier);
+    // The same for a triggered buff, with the effects upgrades add to it.
+    public List<Effect> EmitBuff(IReadOnlyList<Effect> templates) => EmitBuffEffects(templates, 1f);
+
+    // On-hit effects for something the module hits with (a blast), with those upgrades grant it.
+    public HitEffects EmitHits(IReadOnlyList<Effect> templates) => EmitHitEffects(templates);
 
     protected override void Start()
     {
@@ -30,19 +32,6 @@ public class ShipModule : ModuleBase
             feature?.Tick(this, Time.deltaTime);
     }
 
-    protected override void OnStatsChanged()
-    {
-        base.OnStatsChanged();
-
-        // Only on a change: features that apply effects make EffectManager recalculate again.
-        if (effectMultiplier.CurrentValue == lastMultiplier)
-            return;
-
-        lastMultiplier = effectMultiplier.CurrentValue;
-        foreach (var feature in features)
-            feature?.OnMultiplierChanged(this);
-    }
-
     protected override void OnDestroy()
     {
         foreach (var feature in features)
@@ -54,7 +43,6 @@ public class ShipModule : ModuleBase
     {
         base.CollectStats(stats);
 
-        stats.Add(effectMultiplier);
         foreach (var feature in features)
             feature?.CollectStats(stats);
     }

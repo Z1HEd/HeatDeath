@@ -1,11 +1,8 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-// On a StatusVisual prefab: while it's on a ship, its thrusters pour out plain grey smoke instead of fire: clouds
-// that billow out, darken, and thin away over their longer life. Copies ShipAppearance makes for thruster colours
-// take their size and life from their original, so nothing is changed twice, and everything returns to normal when
-// it's removed.
-public class ThrusterSmoke : MonoBehaviour
+// On a StatusVisual prefab: while it's on a ship, its thrusters pour out plain grey smoke instead of fire: clouds that
+// billow out, darken, and thin away over their longer life (see ThrusterStyle).
+public class ThrusterSmoke : ThrusterStyle
 {
     [Tooltip("The smoke's colour as it leaves the engine; alpha is how see-through it starts.")]
     [SerializeField] private Color color = new Color(0.5f, 0.5f, 0.52f, 0.75f);
@@ -17,70 +14,19 @@ public class ThrusterSmoke : MonoBehaviour
     [SerializeField] private float growth = 2.5f;
     [SerializeField] private float lifetimeMultiplier = 2f;
 
-    // A thruster's settings before the smoke, to put back.
-    private struct Saved
-    {
-        public ParticleSystem.MinMaxGradient StartColor;
-        public ParticleSystem.MinMaxGradient ColorOverLifetime;
-        public bool ColorOverLifetimeEnabled;
-        public ParticleSystem.MinMaxCurve SizeOverLifetime;
-        public bool SizeOverLifetimeEnabled;
-        public bool SizeSeparateAxes;
-        public float Size;
-        public float Lifetime;
-    }
-
-    private Ship ship;
-    private readonly Dictionary<ParticleSystem, Saved> saved = new Dictionary<ParticleSystem, Saved>();
-
-    private void Start() => ship = GetComponentInParent<Ship>();
-
-    // Every frame: a new thruster colour can add copies at any time.
-    private void Update()
-    {
-        if (ship == null)
-            return;
-        foreach (var thruster in ship.Appearance.Thrusters)
-            if (!saved.ContainsKey(thruster))
-                Apply(thruster);
-    }
-
-    private void Apply(ParticleSystem thruster)
+    public override void Apply(ParticleSystem thruster)
     {
         var main = thruster.main;
-        var overLifetime = thruster.colorOverLifetime;
-        var sizeOverLifetime = thruster.sizeOverLifetime;
-        var original = new Saved
-        {
-            StartColor = main.startColor,
-            ColorOverLifetime = overLifetime.color,
-            ColorOverLifetimeEnabled = overLifetime.enabled,
-            SizeOverLifetime = sizeOverLifetime.size,
-            SizeOverLifetimeEnabled = sizeOverLifetime.enabled,
-            SizeSeparateAxes = sizeOverLifetime.separateAxes,
-            Size = main.startSizeMultiplier,
-            Lifetime = main.startLifetimeMultiplier,
-        };
-        // A colour copy of a thruster already turned to smoke: take its size and life from that thruster's saved
-        // settings. Its colour over lifetime is its own (ShipAppearance just set it).
-        ParticleSystem source = ship.Appearance.OriginalOf(thruster);
-        if (source != thruster && saved.TryGetValue(source, out Saved sourceSaved))
-        {
-            original.StartColor = sourceSaved.StartColor;
-            original.SizeOverLifetime = sourceSaved.SizeOverLifetime;
-            original.SizeOverLifetimeEnabled = sourceSaved.SizeOverLifetimeEnabled;
-            original.SizeSeparateAxes = sourceSaved.SizeSeparateAxes;
-            original.Size = sourceSaved.Size;
-            original.Lifetime = sourceSaved.Lifetime;
-        }
-        saved[thruster] = original;
-
         main.startColor = new ParticleSystem.MinMaxGradient(Color.white);
-        main.startSizeMultiplier = original.Size * sizeMultiplier;
-        main.startLifetimeMultiplier = original.Lifetime * lifetimeMultiplier;
+        main.startSizeMultiplier *= sizeMultiplier;
+        main.startLifetimeMultiplier *= lifetimeMultiplier;
+
+        var overLifetime = thruster.colorOverLifetime;
         overLifetime.enabled = true;
         overLifetime.color = new ParticleSystem.MinMaxGradient(Darkening());
+
         // Grows from its start size to growth times it; the curve stays within 0-1 and the multiplier scales it.
+        var sizeOverLifetime = thruster.sizeOverLifetime;
         sizeOverLifetime.enabled = true;
         sizeOverLifetime.separateAxes = false;
         sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(growth, AnimationCurve.Linear(0f, 1f / growth, 1f, 1f));
@@ -94,25 +40,5 @@ public class ThrusterSmoke : MonoBehaviour
                          new[] { new GradientAlphaKey(color.a, 0f), new GradientAlphaKey(color.a * 0.5f, 0.5f),
                                  new GradientAlphaKey(0f, 1f) });
         return gradient;
-    }
-
-    private void OnDestroy()
-    {
-        foreach (var pair in saved)
-        {
-            if (pair.Key == null)
-                continue;
-            var main = pair.Key.main;
-            main.startColor = pair.Value.StartColor;
-            main.startSizeMultiplier = pair.Value.Size;
-            main.startLifetimeMultiplier = pair.Value.Lifetime;
-            var overLifetime = pair.Key.colorOverLifetime;
-            overLifetime.color = pair.Value.ColorOverLifetime;
-            overLifetime.enabled = pair.Value.ColorOverLifetimeEnabled;
-            var sizeOverLifetime = pair.Key.sizeOverLifetime;
-            sizeOverLifetime.size = pair.Value.SizeOverLifetime;
-            sizeOverLifetime.separateAxes = pair.Value.SizeSeparateAxes;
-            sizeOverLifetime.enabled = pair.Value.SizeOverLifetimeEnabled;
-        }
     }
 }
