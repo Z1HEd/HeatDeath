@@ -33,6 +33,6 @@ public class HealthShieldBar : MonoBehaviour
         shieldBar.localScale = new Vector3(Mathf.Clamp01(shipCore.ShieldFraction),
                 healthBar.localScale.y,healthBar.localScale.z);
         shieldRenderer.color = shipCore.HasHardenedShields
-            ? ShipCoreModule.WithAlpha(ShipCoreModule.HardenedShieldColor, defaultShieldColor.a) : defaultShieldColor;
+            ? ShipCoreModule.WithAlpha(ShipCoreModule.HardenedBarColor, defaultShieldColor.a) : defaultShieldColor;
     }
 }

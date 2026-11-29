@@ -29,6 +29,7 @@ public class ExplosionAbility : AbilityModule
         RaiseActivatableChanged();
 
         explosion.Release(this, transform.position, EmitHitEffects(baseEffects, effectMultiplier));
+        RaiseActivated();
     }
 
     protected override void CollectStats(List<IStat> stats)

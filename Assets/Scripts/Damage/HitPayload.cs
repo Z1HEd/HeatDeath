@@ -6,6 +6,8 @@ public readonly struct HitPayload
     public readonly float ShieldMultiplier;
     public readonly float HullMultiplier;
     public readonly float BackstabMultiplier;
+    // How far from straight behind the target a hit still counts as from behind, in degrees. 90: anywhere above it.
+    public readonly float BackstabAngle;
     public readonly float Knockback;
     public readonly DamageBonuses Bonuses;
     // The module the damage comes from, for statistics.
@@ -21,7 +23,7 @@ public readonly struct HitPayload
 
     public HitPayload(float damage, float shieldMultiplier, float hullMultiplier, float backstabMultiplier,
         float knockback, DamageBonuses bonuses, ModuleDefinition source, Ship attacker, WeaponModule weapon,
-        ShipCoreModule focusTarget = null, int focusStacks = 0)
+        ShipCoreModule focusTarget = null, int focusStacks = 0, float backstabAngle = 90f)
     {
         FocusTarget = focusTarget;
         FocusStacks = focusStacks;
@@ -29,6 +31,7 @@ public readonly struct HitPayload
         ShieldMultiplier = shieldMultiplier;
         HullMultiplier = hullMultiplier;
         BackstabMultiplier = backstabMultiplier;
+        BackstabAngle = backstabAngle;
         Knockback = knockback;
         Bonuses = bonuses;
         Source = source;

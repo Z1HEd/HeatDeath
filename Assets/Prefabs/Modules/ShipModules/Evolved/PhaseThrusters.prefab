@@ -98,6 +98,7 @@ MonoBehaviour:
         - rid: 1007
         - rid: 1008
         - rid: 1009
+        - rid: 1010
     - rid: 1005
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -153,3 +154,19 @@ MonoBehaviour:
           baseValue: 3
           minValue: 0
         prefab: {fileID: 6110000000000000003, guid: 3b4012ab344d43acbd477dd35186e258, type: 3}
+    - rid: 1010
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: 1
+          minValue: 0
+        stat: 22
+        statModifier:
+          Flat: 0
+          Percent: -100
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}

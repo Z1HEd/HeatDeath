@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e9ef6053a7977b4ead1d08050cd97c9, type: 3}
+  m_Name: SV_Lancers
+  m_EditorClassIdentifier: Assembly-CSharp::WaveDefinition
+  waveName: Lancers
+  enemyEntries:
+  - enemyPrefab: {fileID: 362748142000764873, guid: 46579fac71b84e0ab1113e2e8070d6c5, type: 3}
+    count: 3
+    isBoss: 0
+  - enemyPrefab: {fileID: 362748142000764873, guid: 5849b8b7a79a4ea6a3f0a37e2dcf5c01, type: 3}
+    count: 4
+    isBoss: 0
+  - enemyPrefab: {fileID: 362748142000764873, guid: a10808f19bf94371a996bd6c0a64f5c4, type: 3}
+    count: 3
+    isBoss: 0
+  - enemyPrefab: {fileID: 362748142000764873, guid: 50507fbcae3840dfaae0fd8f8bb9acc6, type: 3}
+    count: 3
+    isBoss: 0
+  - enemyPrefab: {fileID: 362748142000764873, guid: 9179b7b3192e45e6b43433597569d22a, type: 3}
+    count: 2
+    isBoss: 0
+  maxConcurrentEnemies: 3
+  spawnCooldown: 2
+  waveOrder: 4
+  cachedTotalXP: 80
+  cachedTotalEnemyCount: 15

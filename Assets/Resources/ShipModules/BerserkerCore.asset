@@ -20,5 +20,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 69b55abf8c2d4587a72d38a6710b6f24, type: 2}
   - {fileID: 11400000, guid: e74df7185dc542c68d442134f1c8592b, type: 2}
   key: shipmodule.berserkercore
-  description: "+100 max shields. Killing 5 enemies within 4s makes weapons fire 33% faster for 5s. 5s cooldown."
+  description: "+100 max shields. Killing 3 enemies within 4s makes weapons fire 33% faster for 5s. 15s cooldown."
   modulePrefab: {fileID: 3392776112716414923, guid: 9f6bf981635b497a8c786079630b13be, type: 3}

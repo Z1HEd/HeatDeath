@@ -43,6 +43,7 @@ public class TimedEffectAbility : AbilityModule
         duration.ResetToMax();
         ship.EffectManager.SetEffects(this, EmitBuffEffects(baseEffects, effectMultiplier));
         RaiseActivatableChanged();
+        RaiseActivated();
     }
 
     public override void Deactivate()

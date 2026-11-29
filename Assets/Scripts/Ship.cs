@@ -17,12 +17,12 @@ public class Ship : MonoBehaviour, IHittable
         Shader.PropertyToID("_FlashAmount");
     public event Action OnDeath;
 
-    [SerializeField] private float knockbackFreezeDuration = 0.15f;
+    [Tooltip("Pushes can raise the ship's knockback speed away from the hit up to this, in units per second.")]
+    [SerializeField] private float knockbackSpeedCap = 8f;
     [SerializeField] private List<ParticleSystem> deathParticles = new List<ParticleSystem>();
 
     private Rigidbody2D shipRigidbody;
     private ShipCoreModule coreModule;
-    private float knockbackTimeRemaining;
     private bool dead;
     // The hull's own copy of its material; the guns' copies are made from it.
     private Material hullMaterial;
@@ -32,16 +32,33 @@ public class Ship : MonoBehaviour, IHittable
     private Coroutine flashRoutine;
     private static readonly WaitForSeconds FlashWhiteTime = new WaitForSeconds(0.03f);
 
-    // Set by dev shortcuts only.
+    // Set by F4 on the player, and by ShipBounds on enemies flying in.
     public bool IgnoresKnockback { get; set; }
-    public bool IsKnockedBack => knockbackTimeRemaining > 0f;
+    // The part of the ship's velocity that comes from pushes. Thrusters steer only the rest, so they never cancel a
+    // push: it fades with drag, like any speed the ship doesn't thrust against.
+    public Vector2 KnockbackVelocity { get; private set; }
     // Purple shields are up: no knockback, no on-hit effects.
     private bool BlocksControl => coreModule != null && coreModule.BlocksControl;
     public bool IsDead => dead;
+    private static int ghostLayer = -1;
+    // On the Ghost layer (GhostEffect): it collides with nothing, and no weapon picks it as a target.
+    public bool IsGhost
+    {
+        get
+        {
+            if (ghostLayer < 0)
+                ghostLayer = LayerMask.NameToLayer("Ghost");
+            return gameObject.layer == ghostLayer;
+        }
+    }
+    // Weapons pick it as a target: not a ghost, and not untargetable (Reaper's ambush).
+    public bool IsTargetable => !IsGhost && (coreModule == null || !coreModule.Untargetable);
     // Events, for conditions and reactions: this ship's kills by any hit it dealt, and the hits it took, by the part
-    // they damaged. The counts let a reaction run once per event, however many land in one frame.
-    private const float KillMemory = 30f;
+    // they damaged. The counts let a reaction run once per event, however many land in one frame. The times of
+    // kills and of hits (any part) are kept for 30 s, for streaks.
+    private const float EventMemory = 30f;
     private readonly Queue<float> killTimes = new Queue<float>();
+    private readonly Queue<float> hitTimes = new Queue<float>();
     public int KillCount { get; private set; }
     public float LastKillTime { get; private set; } = float.NegativeInfinity;
     private readonly int[] hitCounts = new int[3];
@@ -53,9 +70,22 @@ public class Ship : MonoBehaviour, IHittable
     public ModuleManager ModuleManager { get; private set; }
     public EffectManager EffectManager { get; private set; }
     public UpgradeManager UpgradeManager { get; private set; }
+    // Each ship this one is in contact with after ramming it, and when its next clinch hit lands.
+    private readonly Dictionary<IHittable, float> clinches = new Dictionary<IHittable, float>();
+    // The prefab's name, for statistics. A plain field, so it stays readable after the ship is destroyed.
+    public string Kind { get; private set; }
+    // When the ship appeared, in game time, for timers.
+    public float SpawnTime { get; private set; }
+    // Roughly half the hull's size, from its solid colliders, for keeping ships apart.
+    public float HullRadius { get; private set; }
 
     protected virtual void Awake()
     {
+        Kind = name.Replace("(Clone)", "").Trim();
+        SpawnTime = Time.time;
+        foreach (Collider2D hull in GetComponentsInChildren<Collider2D>())
+            if (!hull.isTrigger)
+                HullRadius = Mathf.Max(HullRadius, hull.bounds.extents.x, hull.bounds.extents.y);
         ModuleManager = GetComponent<ModuleManager>();
         EffectManager = GetComponent<EffectManager>();
         UpgradeManager = GetComponent<UpgradeManager>();
@@ -88,12 +118,17 @@ public class Ship : MonoBehaviour, IHittable
         flashMaterials.Add(copy);
     }
 
-    protected virtual void Update()
+    protected virtual void Update() { }
+
+    // Drag slows the whole body, pushes included, so the knockback part fades at the same rate (the physics engine's
+    // damping: v / (1 + dt × damping) per step).
+    private void FixedUpdate()
     {
-        if (knockbackTimeRemaining > 0f)
-        {
-            knockbackTimeRemaining -= Time.deltaTime;
-        }
+        if (KnockbackVelocity == Vector2.zero)
+            return;
+
+        Vector2 faded = KnockbackVelocity / (1f + Time.fixedDeltaTime * shipRigidbody.linearDamping);
+        KnockbackVelocity = faded.sqrMagnitude > 0.0001f ? faded : Vector2.zero;
     }
 
     // One hit, always in this order: damage; death; flash; on-hit effects; knockback. Purple shields are checked
@@ -134,25 +169,47 @@ public class Ship : MonoBehaviour, IHittable
     {
         hitCounts[(int)part]++;
         lastHitTimes[(int)part] = Time.time;
+        if (part == DamagedPart.Any)
+            Remember(hitTimes);
     }
 
     private void RecordKill()
     {
         KillCount++;
         LastKillTime = Time.time;
-        killTimes.Enqueue(Time.time);
-        while (killTimes.Peek() < Time.time - KillMemory)
-            killTimes.Dequeue();
+        Remember(killTimes);
     }
 
-    // This ship's kills in the last few seconds; it remembers 30 s of them.
-    public int KillsWithin(float seconds)
+    // This ship's kills, and the hits it took, in the last few seconds (up to 30).
+    public int KillsWithin(float seconds) => CountWithin(killTimes, seconds);
+    public int HitsWithin(float seconds) => CountWithin(hitTimes, seconds);
+
+    private static void Remember(Queue<float> times)
     {
-        int kills = 0;
-        foreach (float time in killTimes)
+        times.Enqueue(Time.time);
+        while (times.Peek() < Time.time - EventMemory)
+            times.Dequeue();
+    }
+
+    private static int CountWithin(Queue<float> times, float seconds)
+    {
+        int count = 0;
+        foreach (float time in times)
             if (Time.time - time <= seconds)
-                kills++;
-        return kills;
+                count++;
+        return count;
+    }
+
+    // In contact with a ship it rammed. A destroyed ship may still be listed until contact ends.
+    public bool IsClinching
+    {
+        get
+        {
+            foreach (IHittable target in clinches.Keys)
+                if (target is UnityEngine.Object unityObject && unityObject != null)
+                    return true;
+            return false;
+        }
     }
 
     private void ApplyKnockback(Vector2 push, float power)
@@ -164,8 +221,38 @@ public class Ship : MonoBehaviour, IHittable
         if (push.sqrMagnitude <= 0f)
             push = Vector2.down;
 
-        shipRigidbody.AddForce(push * power, ForceMode2D.Impulse);
-        knockbackTimeRemaining = Mathf.Max(knockbackTimeRemaining, knockbackFreezeDuration);
+        // Pushes add up, but only to the cap: the knockback speed along the push rises by the push, at most to the
+        // cap, and never falls. Knockback across the push is untouched.
+        Vector2 change = push * (power * coreModule.KnockbackTaken / shipRigidbody.mass);
+        float strength = change.magnitude;
+        if (strength <= 0f)
+            return;
+        Vector2 direction = change / strength;
+        float along = Vector2.Dot(KnockbackVelocity, direction);
+        float newAlong = Mathf.Max(along, Mathf.Min(along + strength, knockbackSpeedCap));
+        Vector2 added = direction * (newAlong - along);
+        KnockbackVelocity += added;
+        shipRigidbody.linearVelocity += added;
+    }
+
+    // Scales the ship's whole velocity, its pushes included (a stun's sudden stop).
+    public void ScaleVelocity(float factor)
+    {
+        shipRigidbody.linearVelocity *= factor;
+        KnockbackVelocity *= factor;
+    }
+
+    // A wall or a ship the push runs into stops that part of it, as the collision stops the body.
+    private void StopKnockbackAgainst(Collision2D collision)
+    {
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            // The normal points away from what was hit, so a push into it runs against the normal.
+            Vector2 normal = collision.GetContact(i).normal;
+            float into = Vector2.Dot(KnockbackVelocity, normal);
+            if (into < 0f)
+                KnockbackVelocity -= normal * into;
+        }
     }
 
     // Rolled for this hit, and each ship gets its own copies: one explosion can hit several ships with the same effects.
@@ -226,15 +313,46 @@ public class Ship : MonoBehaviour, IHittable
     }
 
 
+    // A ram on contact, pushing the other ship away; its damage scales with how fast the ships closed in.
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.layer == gameObject.layer || coreModule == null)
+        StopKnockbackAgainst(collision);
+        if (!TryGetRamTarget(collision, out IHittable target))
             return;
 
-        // Pushes the other ship away from the contact.
-        var hittable = collision.gameObject.GetComponent<IHittable>();
-        if (hittable != null)
-            hittable.TakeHit(coreModule.RamHit(-collision.GetContact(0).normal));
+        ContactPoint2D contact = collision.GetContact(0);
+        float closingSpeed = Mathf.Abs(Vector2.Dot(collision.relativeVelocity, contact.normal));
+        target.TakeHit(coreModule.RamHit(-contact.normal, closingSpeed));
+        clinches[target] = Time.time + coreModule.ClinchInterval;
+    }
+
+    // A clinch: while the ships stay in contact, a weaker hit at a steady pace.
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        StopKnockbackAgainst(collision);
+        if (!TryGetRamTarget(collision, out IHittable target)
+            || !clinches.TryGetValue(target, out float nextHit) || Time.time < nextHit)
+            return;
+
+        clinches[target] = nextHit + coreModule.ClinchInterval;
+        target.TakeHit(coreModule.ClinchHit());
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        var target = collision.gameObject.GetComponent<IHittable>();
+        if (target != null)
+            clinches.Remove(target);
+    }
+
+    // Ships on the same layer (allies) don't ram each other.
+    private bool TryGetRamTarget(Collision2D collision, out IHittable target)
+    {
+        target = null;
+        if (collision.gameObject.layer == gameObject.layer || coreModule == null)
+            return false;
+        target = collision.gameObject.GetComponent<IHittable>();
+        return target != null;
     }
 
 

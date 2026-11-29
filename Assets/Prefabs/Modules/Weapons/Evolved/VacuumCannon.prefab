@@ -170,7 +170,7 @@ MonoBehaviour:
     minValue: 0
   knockback:
     currentValue: 0
-    baseValue: 10
+    baseValue: 8
     minValue: 0
   projectilePiercing:
     currentValue: 0

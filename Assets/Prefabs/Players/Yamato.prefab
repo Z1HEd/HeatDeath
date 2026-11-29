@@ -5073,7 +5073,6 @@ MonoBehaviour:
   moduleManager: {fileID: 0}
   upgradeManager: {fileID: 0}
   effectManager: {fileID: 0}
-  knockbackFreezeDuration: 0.15
   deathParticles: []
 --- !u!114 &1683226674827135924
 MonoBehaviour:
@@ -5124,12 +5123,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0218620d8b9dcdd4eb062618f82253fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectManager
-  activeEffects: []
+  activeEffects:
+  - rid: 7682644111872493001
   ship: {fileID: 0}
   shouldRecalculate: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 7682644111872493001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: Infinity
+          minValue: 0
+        stat: 10
+        statModifier:
+          Flat: 0
+          Percent: 50
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: e7f46ea9b622afa45bbdae890f8c5508, type: 2}
+        - {fileID: 11400000, guid: 65c2c2d09c4c8984097657f3721a900c, type: 2}
 --- !u!1 &6853425191156878356
 GameObject:
   m_ObjectHideFlags: 0
@@ -5484,5 +5501,5 @@ MonoBehaviour:
   body: {fileID: 0}
   thrust:
     currentValue: 0
-    baseValue: 0.2
+    baseValue: 0.32
     minValue: 0

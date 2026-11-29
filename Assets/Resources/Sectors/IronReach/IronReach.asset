@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acfe8d7f07050f943b55291df7f89584, type: 3}
+  m_Name: IronReach
+  m_EditorClassIdentifier: Assembly-CSharp::SectorDefinition
+  sectorName: Iron Reach
+  waves:
+  - {fileID: 11400000, guid: a71c2b956bc34a5c9e244ce0ceccea6e, type: 2}
+  - {fileID: 11400000, guid: 9343cef231b5404dabaa4f3f161f04bc, type: 2}
+  - {fileID: 11400000, guid: b49d3acb4bb34c4d9ae127c7b84ab9cc, type: 2}
+  - {fileID: 11400000, guid: bb81608528004aefa67fc33964f2cada, type: 2}
+  - {fileID: 11400000, guid: 9c3ad79ccf0d47d6a2f08e6525d5da57, type: 2}
+  - {fileID: 11400000, guid: 27eabd1f005f450ca8b8644b151d1689, type: 2}
+  - {fileID: 11400000, guid: f7ad3f894c6940b38137e43b3312497e, type: 2}
+  - {fileID: 11400000, guid: 8eb650ef7517420596c5f48798bdb693, type: 2}
+  - {fileID: 11400000, guid: 93153667b3864550b0296da33ae8dc55, type: 2}
+  cachedTotalXP: 599
+  cachedTotalEnemyCount: 142

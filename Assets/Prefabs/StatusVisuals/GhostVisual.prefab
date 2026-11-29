@@ -45,8 +45,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b7743e7c1c04da79b6bdbda7f187c0b, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::StatusVisual
-  material: {fileID: 0}
-  placement: 0
+  material: {fileID: 2100000, guid: f88163ff5f424b82a95bcadec397aa89, type: 2}
+  placement: 2
   hullScale: 1
   fadeTime: 0.15
   sortingOffset: 5

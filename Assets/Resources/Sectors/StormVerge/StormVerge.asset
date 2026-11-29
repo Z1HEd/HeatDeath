@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acfe8d7f07050f943b55291df7f89584, type: 3}
+  m_Name: StormVerge
+  m_EditorClassIdentifier: Assembly-CSharp::SectorDefinition
+  sectorName: Storm Verge
+  waves:
+  - {fileID: 11400000, guid: 67cd059167c74867b52c87203a77a746, type: 2}
+  - {fileID: 11400000, guid: ccd39b41cac345799ce0d9921c40f226, type: 2}
+  - {fileID: 11400000, guid: 05484fc28b164b1aaecd8e704f684dbc, type: 2}
+  - {fileID: 11400000, guid: 73da3280488149518668082ac087ce3e, type: 2}
+  - {fileID: 11400000, guid: bbf3b12eb12f4515ba71dd87b71f183f, type: 2}
+  - {fileID: 11400000, guid: 3a28e02c93a64d5085dbfda039ad90c6, type: 2}
+  - {fileID: 11400000, guid: 017f7e8d59d8423784bbce0ebdddd70b, type: 2}
+  - {fileID: 11400000, guid: 9536598068c94d6981c033e4da87b2f9, type: 2}
+  - {fileID: 11400000, guid: 67f44aaa24c340008f59238087a957cb, type: 2}
+  cachedTotalXP: 610
+  cachedTotalEnemyCount: 113

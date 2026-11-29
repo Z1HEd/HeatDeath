@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Long Phase
   key: upgrade.phaseshroud.longphase
-  description: Phasing out lasts 12% longer
+  description: Phasing out lasts 15% longer
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -36,7 +36,7 @@ MonoBehaviour:
         stat: 24
         statModifier:
           Flat: 0
-          Percent: 12
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0

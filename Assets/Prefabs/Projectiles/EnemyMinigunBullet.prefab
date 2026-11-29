@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8166791943106460315
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4716188513788233987, guid: 32fde49ac5ad8ea49a2d1db61f4fb5d4, type: 3}
+      propertyPath: m_Name
+      value: EnemyMinigunBullet
+      objectReference: {fileID: 0}
+    - target: {fileID: 8440399078109587810, guid: 32fde49ac5ad8ea49a2d1db61f4fb5d4, type: 3}
+      propertyPath: m_Time
+      value: 0.133
+      objectReference: {fileID: 0}
+    - target: {fileID: 8440399078109587810, guid: 32fde49ac5ad8ea49a2d1db61f4fb5d4, type: 3}
+      propertyPath: m_Parameters.widthMultiplier
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1489146417152250968, guid: 32fde49ac5ad8ea49a2d1db61f4fb5d4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 1489146417152250968, guid: 32fde49ac5ad8ea49a2d1db61f4fb5d4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.06
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 32fde49ac5ad8ea49a2d1db61f4fb5d4, type: 3}

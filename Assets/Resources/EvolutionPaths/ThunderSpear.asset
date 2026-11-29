@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: ThunderSpear
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Thunder Spear
-  description: Locks onto the enemy with the strongest shields and strikes it rapidly, stunning it with every hit.
+  description: Locks onto the enemy with the strongest shields and strikes it rapidly, jamming its weapons with every hit.
   evolvedPrefab: {fileID: 2658622645487082905, guid: 10f5e071e3e6473eacda34772443b162, type: 3}

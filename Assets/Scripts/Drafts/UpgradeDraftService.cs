@@ -10,6 +10,8 @@ public class UpgradeDraftOption
     public ModuleDefinition Module { get; }
     public EvolutionPathDefinition Path { get; }
     public bool IsEvolution => Path != null;
+    // Asset names, as run records name an option.
+    public string RecordName => IsEvolution ? $"{Module.name}>{Path.name}" : Upgrade.name;
 
     public UpgradeDraftOption(UpgradeDefinition upgrade) => Upgrade = upgrade;
 

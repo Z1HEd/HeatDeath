@@ -104,6 +104,9 @@ public class UpgradeManager : MonoBehaviour
         return stackCounts.TryGetValue(upgrade, out int count) ? count : 0;
     }
 
+    // Every owned upgrade and its stacks.
+    public IReadOnlyDictionary<UpgradeDefinition, int> Stacks => stackCounts;
+
     public bool HasUpgrade(UpgradeDefinition upgrade)
     {
         return GetStackCount(upgrade) > 0;

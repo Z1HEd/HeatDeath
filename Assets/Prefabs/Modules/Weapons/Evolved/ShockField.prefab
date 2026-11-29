@@ -121,8 +121,8 @@ MonoBehaviour:
     baseValue: 5
     minValue: 0
   canAim:
-    currentValue: 1
-    baseValue: 1
+    currentValue: 0
+    baseValue: 0
   appliesEffects:
   - rid: 7560140318346840901
   - rid: 7560140318346840902

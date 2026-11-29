@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Rage Armor
   key: upgrade.berserkercore.ragearmor
-  description: During the rage, take 8% less damage
+  description: During the rage, take 8% less damage and 30% less knockback
   boundModule: {fileID: 11400000, guid: c4c1407ce1744159a3459f96892d2867, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -38,6 +38,7 @@ MonoBehaviour:
         part: 0
         effects:
         - rid: 1001
+        - rid: 1002
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -49,6 +50,22 @@ MonoBehaviour:
         statModifier:
           Flat: 0
           Percent: -8
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+    - rid: 1002
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        stat: 62
+        statModifier:
+          Flat: 30
+          Percent: 0
         perLevel:
           Flat: 0
           Percent: 0

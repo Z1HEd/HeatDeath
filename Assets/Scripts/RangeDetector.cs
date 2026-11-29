@@ -8,6 +8,9 @@ public class RangeDetector : MonoBehaviour
     private CircleCollider2D circleCollider;
     // Serialized to show in the inspector.
     [SerializeField] private List<Ship> trackedShips = new List<Ship>();
+    // The tracked ships that can be targeted now: a ship that turns into a ghost (or untargetable) inside the circle
+    // stays tracked, so it counts again once it's back, but no weapon picks it meanwhile.
+    private readonly List<Ship> targets = new List<Ship>();
 
     public event System.Action<Ship> OnShipExitedRange;
 
@@ -50,13 +53,18 @@ public class RangeDetector : MonoBehaviour
         return closest;
     }
 
-    // Every ship in range, destroyed ones dropped. Copy it before hitting them: a kill can change it.
+    // Every ship in range that can be targeted: destroyed, ghost, and untargetable ones left out. Copy it before hitting them: a kill
+    // can change it.
     public IReadOnlyList<Ship> Targets
     {
         get
         {
             CleanupTargets();
-            return trackedShips;
+            targets.Clear();
+            foreach (var ship in trackedShips)
+                if (ship.IsTargetable)
+                    targets.Add(ship);
+            return targets;
         }
     }
 

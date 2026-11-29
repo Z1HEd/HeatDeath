@@ -8,6 +8,9 @@ public class BurstThrusterModule : MovementModule
 
     [Header("Burst Settings")]
     [SerializeField] private ScalarStat burstCooldown = new ScalarStat(StatType.Cooldown, 3f, 0f);
+    [Tooltip("Drag while a burst coasts, until it slows to steering speed (normal drag after). Lower travels farther: " +
+             "at 1, Bulwark's 15 burst covers about 5 units.")]
+    [SerializeField] private float coastingDrag = 1f;
     [Tooltip("Given while the burst recharges, and taken away when it's ready (Bulwark's engine smokes). They end " +
              "with the recharge, so leave their durations infinite.")]
     [SerializeReference, SubclassSelector] private List<Effect> whileRecharging = new();
@@ -19,6 +22,8 @@ public class BurstThrusterModule : MovementModule
 
     private float cooldownTimer = 0f;
     private bool recharging;
+    // After a burst, until the ship slows to steering speed.
+    private bool coasting;
 
     private void Update()
     {
@@ -42,7 +47,9 @@ public class BurstThrusterModule : MovementModule
         Vector2 toTarget = target - body.position;
         if (toTarget.magnitude > StopDistance*maxSpeed)
         {
-            body.linearVelocity = toTarget.normalized * maxSpeed;
+            // The burst sets its own velocity; a push the ship is carrying stays on top of it.
+            body.linearVelocity = Knockback + toTarget.normalized * maxSpeed;
+            coasting = true;
             cooldownTimer = burstCooldown;
             recharging = true;
             ship.EffectManager.SetEffects(this, EmitEffects(whileRecharging));
@@ -64,17 +71,22 @@ public class BurstThrusterModule : MovementModule
 
     private void FixedUpdate()
     {
-        if (ship != null && ship.IsKnockedBack)
-            return;
+        // A burst coasts: lighter drag, and braking only with the steering thrust that isn't there to fly against drag.
+        float steeringMaxSpeed = maxSpeed * SteeringSpeedRatio;
+        // A stun (thrust cut) ends it too, so a stunned ship drifts with drag as it should.
+        if (coasting && (OwnVelocity.magnitude <= steeringMaxSpeed || steeringThrust <= 0f))
+            coasting = false;
+        body.linearDamping = coasting ? coastingDrag : Drag;
+        float thrust = coasting ? Mathf.Max(steeringThrust - Drag * steeringMaxSpeed / ThrustScale, 0f) : steeringThrust;
 
+        // Steering, like the burst, acts on the ship's own velocity only.
         Vector2 toTarget         = targetPosition - body.position;
         float   dist             = toTarget.magnitude;
-        float   steeringMaxSpeed = maxSpeed * SteeringSpeedRatio;
-        float   maxAccel         = (steeringThrust * ThrustScale) / Mathf.Max(body.mass, 0.0001f);
+        float   maxAccel         = (thrust * ThrustScale) / Mathf.Max(body.mass, 0.0001f);
 
         if (dist <= StopDistance)
         {
-            Vector2 stopAccel = -body.linearVelocity / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+            Vector2 stopAccel = -OwnVelocity / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
             if (stopAccel.magnitude > maxAccel)
                 stopAccel = stopAccel.normalized * maxAccel;
 
@@ -85,7 +97,7 @@ public class BurstThrusterModule : MovementModule
         float   allowedSpeed  = Mathf.Sqrt(2.0f * maxAccel * dist) * BrakingSafety;
         float   desiredSpeed  = Mathf.Min(steeringMaxSpeed, allowedSpeed);
         Vector2 desiredVel    = toTarget.normalized * desiredSpeed;
-        Vector2 requiredAccel = (desiredVel - body.linearVelocity) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+        Vector2 requiredAccel = (desiredVel - OwnVelocity) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
 
         if (requiredAccel.magnitude > maxAccel)
             requiredAccel = requiredAccel.normalized * maxAccel;

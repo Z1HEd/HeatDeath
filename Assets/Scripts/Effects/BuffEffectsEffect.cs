@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Which buff of a module added effects join. Only a timed ability has an after-buff (Reaper's, after Ghost).
+// Which buff of a module added effects join.
 public enum BuffPart
 {
     During = 0, // An ability while it's active, or a ship module's triggered buff.
-    After = 1   // What a timed ability gives when it ends.
+    After = 1   // What a timed ability (Reaper's, after Ghost) or a ship module's buff (Phase Shroud's) gives when it ends.
 }
 
 // Adds effects to the buffs of the modules it targets, an ability's or a triggered ship module's. For upgrades: they

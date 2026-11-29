@@ -150,7 +150,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 8872413515496322224, guid: 975c65d3b963455d9b9954c884328c9e, type: 3}
   projectileSpeed:
     currentValue: 0
-    baseValue: 8
+    baseValue: 12
     minValue: 0
   damage:
     currentValue: 0

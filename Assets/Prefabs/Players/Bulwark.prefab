@@ -5073,7 +5073,6 @@ MonoBehaviour:
   moduleManager: {fileID: 0}
   upgradeManager: {fileID: 0}
   effectManager: {fileID: 0}
-  knockbackFreezeDuration: 0.15
   deathParticles: []
 --- !u!114 &1683226674827135924
 MonoBehaviour:
@@ -5111,12 +5110,71 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0218620d8b9dcdd4eb062618f82253fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectManager
-  activeEffects: []
+  activeEffects:
+  - rid: 7682644111872492001
+  - rid: 7682644111872492003
+  - rid: 7682644111872493001
   ship: {fileID: 0}
   shouldRecalculate: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 7682644111872493001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: Infinity
+          minValue: 0
+        stat: 10
+        statModifier:
+          Flat: 0
+          Percent: 50
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: e7f46ea9b622afa45bbdae890f8c5508, type: 2}
+        - {fileID: 11400000, guid: 65c2c2d09c4c8984097657f3721a900c, type: 2}
+    - rid: 7682644111872492001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: Infinity
+          minValue: 0
+        stat: 62
+        statModifier:
+          Flat: 40
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+    - rid: 7682644111872492003
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: Infinity
+          minValue: 0
+        stat: 32
+        statModifier:
+          Flat: 0
+          Percent: -25
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        condition:
+          rid: 7682644111872492004
+    - rid: 7682644111872492004
+      type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
+      data:
+        tags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
 --- !u!114 &628116781386659854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5146,6 +5204,7 @@ MonoBehaviour:
   - rid: 7560140318346838959
   - rid: 7560140318346838960
   - rid: 7682644111872491742
+  - rid: 7682644111872492002
   references:
     version: 2
     RefIds:
@@ -5183,6 +5242,22 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         prefab: {fileID: 6110000000000000003, guid: cc3d8d3bd7554346b6fb928c04db940e, type: 3}
+    - rid: 7682644111872492002
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0
+          baseValue: Infinity
+          minValue: 0
+        stat: 62
+        statModifier:
+          Flat: 100
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
 --- !u!1 &6853425191156878356
 GameObject:
   m_ObjectHideFlags: 0
@@ -5505,7 +5580,7 @@ MonoBehaviour:
   body: {fileID: 0}
   steeringThrust:
     currentValue: 0
-    baseValue: 0.1
+    baseValue: 0.175
     minValue: 0
   burstCooldown:
     currentValue: 0

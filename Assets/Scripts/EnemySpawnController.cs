@@ -65,6 +65,16 @@ public class EnemySpawnController : MonoBehaviour
 
     private int waveCounter;
     public int WaveCounter => waveCounter;
+    // The enemies the spawner spawned that are still alive, for crowd tactics.
+    public IReadOnlyList<Enemy> AliveEnemies => aliveEnemies;
+
+    // The current or upcoming wave, for run records.
+    public int SectorsStarted => sectorsStarted;
+    public int CurrentWaveIndex => currentWaveIndex;
+    public WaveDefinition CurrentWave => currentWave;
+    public bool IsEndless => endlessMode;
+    public float WaveProgress { get; private set; }
+    public float WaveEnemyMultiplier => waveEnemyMultiplier;
 
     public event Action<WaveDefinition, int> OnWaveChanged;
     public String CurrentSectorName => currentSector.SectorName;
@@ -186,6 +196,7 @@ public class EnemySpawnController : MonoBehaviour
         lowestBossFraction = 1f;
 
         float progress = sectorsStarted - 1 + (float)currentWaveIndex / currentWaveOrder.Count;
+        WaveProgress = progress;
         waveEnemyMultiplier = EnemyMultiplier(progress, enemyMultiplierAtSectorStart, endlessMultiplierGrowth);
         waveXPMultiplier = XPRewardMultiplier(progress, xpRewardGrowthPerSector);
 
@@ -194,7 +205,7 @@ public class EnemySpawnController : MonoBehaviour
             remainingCounts.Add(Mathf.Max(0, entry.count));
 
         waveCounter++;
-        // A skipped wave never ends, so the next one simply replaces its statistics.
+        // A wave still running when the next begins ends as skipped.
         if (GameController.Instance != null)
             GameController.Instance.Statistics.BeginWave();
         OnWaveChanged?.Invoke(currentWave, waveCounter);
@@ -226,7 +237,7 @@ public class EnemySpawnController : MonoBehaviour
     private void OnWaveCleared()
     {
         if (GameController.Instance != null)
-            GameController.Instance.Statistics.EndWave();
+            GameController.Instance.Statistics.EndWave(WaveResult.Cleared);
 
         currentWaveIndex++;
         if (currentWaveIndex < currentWaveOrder.Count)
@@ -271,6 +282,8 @@ public class EnemySpawnController : MonoBehaviour
         StopAllCoroutines();
         ClearEnemiesWithoutRewards();
         currentWave = null;
+        if (GameController.Instance != null)
+            GameController.Instance.Statistics.EndWave(WaveResult.Skipped);
 
         sectorsStarted = sector - 1;
         endlessMode = sector > sectors.Count;
@@ -382,6 +395,9 @@ public class EnemySpawnController : MonoBehaviour
     {
         Vector2 spawnPosition = GetRandomSpawnPosition();
         Enemy enemy = Instantiate(prefab, spawnPosition, Quaternion.identity);
+        // Spawned outside: it flies in through the walls.
+        if (ShipBounds.Instance != null)
+            ShipBounds.Instance.LetIn(enemy);
 
         // The spawner owns each enemy's scaling.
         float scalingFraction = waveEnemyMultiplier - 1f;

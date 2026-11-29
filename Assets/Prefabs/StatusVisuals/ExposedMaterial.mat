@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CrackShare: 0.5
+    - _CrackShare: 0.4
     - _CrackWidth: 0.05
     - _FlowScale: 1.5
     - _FlowSpeed: 0.8

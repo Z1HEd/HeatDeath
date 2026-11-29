@@ -11,7 +11,7 @@ public class MultiplyRigidbodyVelocityEffect : Effect
 
     public override void ApplyToShip(Ship ship)
     {
-        ship.GetComponent<Rigidbody2D>().linearVelocity *= multiplier;
+        ship.ScaleVelocity(multiplier);
     }
 
     public override bool Update(float delta) => false;

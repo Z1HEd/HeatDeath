@@ -14,6 +14,8 @@ public readonly struct DamageTaken
     public readonly bool ShieldsBroken;
     // This hit took the hull to 0.
     public readonly bool Killed;
+    // The attacker's prefab name, for statistics; readable even once it's destroyed.
+    public string AttackerKind => (object)Attacker != null ? Attacker.Kind : null;
 
     public DamageTaken(ModuleDefinition source, Ship attacker, float shields, float hull, bool shieldsBroken, bool killed)
     {
@@ -36,8 +38,10 @@ public class ShipCoreModule : ModuleBase
     private static readonly int RimColorId = Shader.PropertyToID("_RimColor");
     private static readonly int FillColorId = Shader.PropertyToID("_FillColor");
     private static readonly int CoverId = Shader.PropertyToID("_Cover");
-    // Purple shields: shield bars and the shield's dark fill take this colour.
+    // Purple shields: the player's HUD bar and the shield's dark fill take this colour.
     public static readonly Color HardenedShieldColor = new Color(0.32f, 0.02f, 0.55f);
+    // An enemy's thin bar over its hull: the dark fill colour barely shows there, so a brighter violet.
+    public static readonly Color HardenedBarColor = new Color(0.75f, 0.35f, 1f);
     // Purple shields stand out more than blue ones: a dark shroud that covers the hull, a stronger flash, and a
     // bright rim. The ripples take the rim colour and glow like blue ones, transparent.
     private static readonly Color HardenedRimColor = new Color(0.85f, 0.4f, 1f);
@@ -62,6 +66,9 @@ public class ShipCoreModule : ModuleBase
     [SerializeField] private BoolStat hardenedShields = new BoolStat(StatType.HardenedShields, false);
     [Tooltip("Disrupted: the shields that are left absorb nothing (all damage goes to the hull) and don't recharge.")]
     [SerializeField] private BoolStat shieldsOffline = new BoolStat(StatType.ShieldsOffline, false);
+    [Tooltip("No weapon picks the ship as a target, but it stays solid: shots already flying still hit it (Reaper's " +
+             "ambush, right after its Ghost ends).")]
+    [SerializeField] private BoolStat untargetable = new BoolStat(StatType.Untargetable, false);
     [SerializeField] private ScalarStat hpRegen = new ScalarStat(StatType.HPRegen, 0f, 0f);
     [Tooltip("Hull regen as a percent of max hull per second, on top of the flat regen, so it grows with the hull.")]
     [SerializeField] private ScalarStat hpRegenPercent = new ScalarStat(StatType.HPRegenPercent, 0f, 0f);
@@ -77,6 +84,11 @@ public class ShipCoreModule : ModuleBase
     [SerializeField] private ScalarStat hullDamageReflection = new ScalarStat(StatType.HullDamageReflection, 0f, 0f);
     [Tooltip("Percent of the shield damage each hit takes that's dealt back to its attacker.")]
     [SerializeField] private ScalarStat shieldDamageReflection = new ScalarStat(StatType.ShieldDamageReflection, 0f, 0f);
+    [Tooltip("Percent of the damage this ship's hits deal (shields and hull) that it repairs as hull. Upgrades pick " +
+             "which hits with a hit condition: a ShipCore source tag for rams and clinches.")]
+    [SerializeField] private HitStat lifesteal = new HitStat(StatType.Lifesteal, 0f, 0f);
+    [Tooltip("Percent less knockback from every push (Flat 50 = half). 100 or more ignores knockback.")]
+    [SerializeField] private ScalarStat knockbackResistance = new ScalarStat(StatType.KnockbackResistance, 0f, 0f);
     [Tooltip("Multiplies all scrap the player gains. Unused on enemies.")]
     [SerializeField] private ScalarStat xpGain = new ScalarStat(StatType.XPGain, 1f, 0f);
     [Tooltip("Raises the weights of Rare and rarer upgrades in drafts, in percent. Unused on enemies.")]
@@ -89,6 +101,13 @@ public class ShipCoreModule : ModuleBase
     [SerializeField] private ScalarStat knockbackPower = new ScalarStat(StatType.Knockback, 1f, 0f);
     [SerializeField] private ScalarStat backstabMultiplier = new ScalarStat(StatType.BackstabMultiplier, 1f, 0f);
     [SerializeReference, SubclassSelector] private List<Effect> appliesEffects = new();
+    [Tooltip("Closing speed at which a ram deals its full damage. Damage scales linearly with the speed, with no " +
+             "cap and no minimum; the push and on-hit effects don't scale.")]
+    [SerializeField] private float ramFullDamageSpeed = 6f;
+    [Tooltip("While the ships stay in contact after a ram (a clinch), each hits the other this often, in seconds.")]
+    [SerializeField] private float clinchInterval = 0.2f;
+    [Tooltip("Share of a ram's full damage each clinch hit deals. Clinch hits don't push or apply on-hit effects.")]
+    [SerializeField] private float clinchDamage = 0.1f;
 
     [Header("Shield Visual")]
     [Tooltip("Size of the shield overlay relative to the ship's sprite.")]
@@ -120,6 +139,7 @@ public class ShipCoreModule : ModuleBase
     public bool IsDebuffed => ship.EffectManager.HasHitEffects;
     public float ShieldFraction => shields.Fraction;
     public bool HasHardenedShields => hardenedShields;
+    public bool Untargetable => untargetable;
     // Purple shields that are up: Ship ignores knockback and on-hit effects.
     public bool BlocksControl => hardenedShields && ActiveShields > 0f;
     // Shields per second right now: the trickle always, plus the recharge once the delay has passed.
@@ -136,6 +156,8 @@ public class ShipCoreModule : ModuleBase
         }
     }
     public float CurrentHPRegen => hpRegen + hpRegenPercent / 100f * health.MaxValue;
+    // The share of each push that still reaches the ship.
+    public float KnockbackTaken => Mathf.Clamp01(1f - knockbackResistance / 100f);
     public float XPGain => xpGain;
     public float UpgradeLuck => upgradeLuck;
     public bool IsFull => health.CurrentValue >= health.MaxValue && shields.CurrentValue >= shields.MaxValue;
@@ -148,11 +170,20 @@ public class ShipCoreModule : ModuleBase
         OnHPShieldsChanged?.Invoke();
     }
 
+    public float ClinchInterval => clinchInterval;
+
     // Ramming: this core hits whatever its ship runs into. No damage types, no weapon; percent max hull is its only bonus.
-    public Hit RamHit(Vector2 push) => new Hit(
-        new HitPayload(damage, 1f, 1f, backstabMultiplier, knockbackPower,
+    // The damage scales with the closing speed; a slow contact still pushes and applies the on-hit effects in full.
+    public Hit RamHit(Vector2 push, float closingSpeed) =>
+        BuildRamHit(push, knockbackPower, EmitHitEffects(appliesEffects), closingSpeed / Mathf.Max(ramFullDamageSpeed, 0.01f));
+
+    // A clinch hit, while the ships stay in contact: a share of a ram's damage, with no push and no on-hit effects.
+    public Hit ClinchHit() => BuildRamHit(Vector2.zero, 0f, null, clinchDamage);
+
+    private Hit BuildRamHit(Vector2 push, float knockback, HitEffects effects, float damageScale) => new Hit(
+        new HitPayload(damage, 1f, 1f, backstabMultiplier, knockback,
             new DamageBonuses { PercentMaxHull = percentMaxHullDamage }, ModuleDefinition, ship, null),
-        transform.position, transform.position, push, 0, EmitHitEffects(appliesEffects));
+        transform.position, transform.position, push, 0, effects, damageScale);
 
     protected override void Awake()
     {
@@ -189,22 +220,30 @@ public class ShipCoreModule : ModuleBase
             OnHPShieldsChanged?.Invoke();
     }
 
+    // Backstab: the hit comes from within the angle of straight above the ship, its back (enemies face down). A hit
+    // from the ship's own position (damage over time) never does.
+    private bool IsFromBehind(Vector2 from, float angle)
+    {
+        Vector2 offset = from - (Vector2)transform.position;
+        return offset.sqrMagnitude > 0.0001f && Vector2.Angle(Vector2.up, offset) < angle;
+    }
+
     // Takes the hit's damage from shields, then hull. Returns what it took (nothing while invincible).
     public DamageTaken ApplyDamage(in Hit hit)
     {
         if (invincibility) return default;
 
         HitPayload payload = hit.Payload;
-        float amount = payload.Bonuses.Apply(hit, this) * damageTakenMultiplier.Against(hit);
-        if (hit.From.y > transform.position.y)
+        float amount = payload.Bonuses.Apply(hit, this) * damageTakenMultiplier.Against(hit, ship);
+        if (IsFromBehind(hit.From, payload.BackstabAngle))
             amount *= payload.BackstabMultiplier;
 
         float shieldsBefore = shields.CurrentValue, healthBefore = health.CurrentValue;
         bool hadShields = shieldsBefore > 0f;
         if (!shieldsOffline)
-            amount = shields.Consume(amount, payload.ShieldMultiplier, shieldDamageTaken.Against(hit));
+            amount = shields.Consume(amount, payload.ShieldMultiplier, shieldDamageTaken.Against(hit, ship));
         if (amount > 0f)
-            health.Consume(amount, payload.HullMultiplier, hullDamageTaken.Against(hit));
+            health.Consume(amount, payload.HullMultiplier, hullDamageTaken.Against(hit, ship));
 
         bool shieldsGone = shields.CurrentValue <= 0f;
         if (shieldsGone)
@@ -224,9 +263,23 @@ public class ShipCoreModule : ModuleBase
             OnDamageTaken?.Invoke(taken);
             OnAnyDamageTaken?.Invoke(ship, taken);
             Reflect(taken);
+            // Reflected damage doesn't feed the reflecting ship's lifesteal.
+            Ship attacker = payload.Attacker;
+            if (!reflecting && attacker != null && attacker != ship && !attacker.IsDead && attacker.CoreModule != null)
+                attacker.CoreModule.Leech(hit, taken);
         }
         OnHPShieldsChanged?.Invoke();
         return taken;
+    }
+
+    // A hit this ship dealt took shields or hull: lifesteal repairs its share as hull.
+    private void Leech(in Hit hit, in DamageTaken taken)
+    {
+        float share = lifesteal.Against(hit, ship) / 100f;
+        if (share <= 0f)
+            return;
+        health.AddCurrent((taken.Shields + taken.Hull) * share);
+        OnHPShieldsChanged?.Invoke();
     }
 
     // Set while a reflected hit lands, so two reflecting ships don't send damage back and forth.
@@ -319,6 +372,7 @@ public class ShipCoreModule : ModuleBase
         stats.Add(shieldRechargeSpeed);
         stats.Add(hardenedShields);
         stats.Add(shieldsOffline);
+        stats.Add(untargetable);
         stats.Add(hpRegen);
         stats.Add(hpRegenPercent);
         stats.Add(invincibility);
@@ -327,6 +381,8 @@ public class ShipCoreModule : ModuleBase
         stats.Add(hullDamageTaken);
         stats.Add(hullDamageReflection);
         stats.Add(shieldDamageReflection);
+        stats.Add(knockbackResistance);
+        stats.Add(lifesteal);
         stats.Add(xpGain);
         stats.Add(upgradeLuck);
         stats.Add(damage);

@@ -52,6 +52,33 @@ public class KillStreakCondition : ShipCondition
     public override bool Holds(Ship ship) => ship.KillsWithin(seconds) >= kills;
 }
 
+// The ship has existed for a while. With ReactionMode.WhileHolds and a cooldown, a timer: the reaction first runs this
+// long after the ship appears, then every cooldown (an enemy's Overdrive, Cloak, or Jammer).
+[Serializable]
+public class AliveForCondition : ShipCondition
+{
+    [SerializeField, Min(0f)] private float seconds = 5f;
+
+    public override bool Holds(Ship ship) => Time.time - ship.SpawnTime >= seconds;
+}
+
+// The ship took enough hits (any part) within a few seconds: under continuous fire.
+[Serializable]
+public class UnderFireCondition : ShipCondition
+{
+    [SerializeField, Min(1)] private int hits = 5;
+    [SerializeField, Range(0f, 30f)] private float seconds = 3f;
+
+    public override bool Holds(Ship ship) => ship.HitsWithin(seconds) >= hits;
+}
+
+// The ship is in contact with a ship it rammed (a clinch).
+[Serializable]
+public class ClinchingCondition : ShipCondition
+{
+    public override bool Holds(Ship ship) => ship.IsClinching;
+}
+
 // The part of a ship a hit took damage from.
 public enum DamagedPart
 {

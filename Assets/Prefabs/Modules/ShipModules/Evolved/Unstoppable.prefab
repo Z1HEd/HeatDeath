@@ -80,14 +80,14 @@ MonoBehaviour:
         mode: 1
         cooldown:
           currentValue: 0
-          baseValue: 5
+          baseValue: 15
           minValue: 0
         responses:
         - rid: 1004
     - rid: 1003
       type: {class: KillStreakCondition, ns: , asm: Assembly-CSharp}
       data:
-        kills: 5
+        kills: 3
         seconds: 4
     - rid: 1004
       type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}

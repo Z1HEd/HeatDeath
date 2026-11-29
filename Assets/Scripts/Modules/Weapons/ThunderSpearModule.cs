@@ -19,7 +19,7 @@ public class ThunderSpearModule : TeslaModule
 
     protected override Ship PickTarget()
     {
-        if (lockedTarget == null || lockedTarget.IsDead)
+        if (lockedTarget == null || lockedTarget.IsDead || !lockedTarget.IsTargetable)
             lockedTarget = MostShieldedInRange();
         return lockedTarget;
     }

@@ -97,6 +97,16 @@ public abstract class ModuleBase: MonoBehaviour
         return new HitEffects(EmitEffects(own, times), granted);
     }
 
+    // The same, plus one more set rolled at its own chance: a weapon's built-in chance effect (Ball Lightning's slow).
+    protected HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float extraChance, IReadOnlyList<Effect> extra)
+    {
+        var granted = new List<(float chance, List<Effect> effects)>(grantedHitEffects.Count + 1)
+            { (extraChance, EmitEffects(extra)) };
+        foreach (var set in grantedHitEffects)
+            granted.Add((set.Chance, EmitEffects(set.Effects)));
+        return new HitEffects(EmitEffects(own), granted);
+    }
+
     public void GrantBuffEffects(BuffEffectsEffect granted) => grantedBuffEffects.Add(granted);
 
     // Copies for one buff: the module's own effects plus those upgrades add to this part of it, all at times the

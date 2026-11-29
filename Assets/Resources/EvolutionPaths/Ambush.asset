@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Ambush
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Ambush
-  description: +150 max hull. Phasing out also gives weapons +50% damage for 4 s.
+  description: +150 max hull. After phasing out, weapons deal +50% damage for 4 s.
   evolvedPrefab: {fileID: 1100000000000000001, guid: c5f8ac8087ae424f96f5665970b9279b, type: 3}

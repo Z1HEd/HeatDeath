@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Impact Frame
   key: upgrade.armorplating.impactframe
-  description: 15% less damage from rams
+  description: 15% less damage from rams, 25% less knockback
   boundModule: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -23,6 +23,7 @@ MonoBehaviour:
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
+  - rid: 1002
   references:
     version: 2
     RefIds:
@@ -48,4 +49,20 @@ MonoBehaviour:
       type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
       data:
         tags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+    - rid: 1002
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stat: 62
+        statModifier:
+          Flat: 25
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}

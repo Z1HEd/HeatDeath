@@ -21,6 +21,7 @@ MonoBehaviour:
   evolutionPaths:
   - {fileID: 11400000, guid: 1d40999549514c8f83da0d88072de658, type: 2}
   - {fileID: 11400000, guid: 49b7f145072d4160a64f9a026a58262e, type: 2}
+  - {fileID: 11400000, guid: b281fc9e53e04b889e7eb5df7b1df119, type: 2}
   baseDefinition: {fileID: 0}
   key: weapon.tesla
   description: Lightning that never misses and jumps between up to 3 enemies. Strong

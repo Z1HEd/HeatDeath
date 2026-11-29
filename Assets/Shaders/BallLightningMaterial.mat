@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BallLightningMaterial
+  m_Shader: {fileID: 4800000, guid: 33900806b88a43e5aded746cee6a84bc, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Amplitude: 0.12
+    - _BoltChance: 0.3
+    - _BoltGlow: 0.1
+    - _BoltJitter: 0.04
+    - _BoltWander: 0.25
+    - _BoltWidth: 0.03
+    - _Bolts: 1
+    - _CrackChance: 0.3
+    - _CrackFade: 0.3
+    - _CrackGlow: 0.05
+    - _CrackInterval: 0.5
+    - _CrackKinkSize: 0.05
+    - _CrackKinks: 5
+    - _CrackMaxDepth: 0.4
+    - _CrackMinDepth: 0.06
+    - _CrackSpan: 0.8
+    - _CrackStrength: 0
+    - _CrackWidth: 0.016
+    - _Cracks: 3
+    - _Frequency: 3
+    - _GlowNoise: 0.35
+    - _GlowNoiseSpeed: 1.5
+    - _Margin: 0.1
+    - _PixelsPerUnit: 50
+    - _RimDepth: 0.35
+    - _RimDrift: 0.25
+    - _RimSoftness: 0.33
+    - _RimStrength: 0.101
+    - _RimVariation: 0.656
+    - _ShockChance: 0.5
+    - _ShockGlow: 0.04
+    - _ShockInterval: 0.07
+    - _ShockMax: 0.55
+    - _ShockMin: 0.2
+    - _ShockWidth: 0.012
+    - _Shocks: 5
+    - _Taper: 0.08
+    - _TongueCoverage: 1
+    - _TongueGlowWidth: 0.2
+    - _TongueJitter: 0.04
+    - _TongueKinks: 40
+    - _TongueMaxHeight: 0.25
+    - _TongueMinHeight: 0.2
+    - _TongueRoot: 0
+    - _TongueWidth: 0.025
+    - _TongueWobble: 0.025
+    - _Tongues: 32
+    m_Colors:
+    - _CoreColor: {r: 0.9, g: 0.97, b: 1, a: 1}
+    - _GlowColor: {r: 0.3, g: 0.75, b: 1, a: 0.9}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

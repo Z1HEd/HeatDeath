@@ -30,7 +30,7 @@ public class ProjectileModule : WeaponModule
     {
         base.Update();
 
-        if (currentTarget == null)
+        if (currentTarget == null || !currentTarget.IsTargetable)
             currentTarget = rangeDetector.GetClosestTarget();
 
         if (currentTarget == null)

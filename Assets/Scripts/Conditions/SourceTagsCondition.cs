@@ -8,5 +8,5 @@ public class SourceTagsCondition : HitCondition
 {
     [SerializeField] private List<TagDefinition> tags = new List<TagDefinition>();
 
-    public override bool Holds(in Hit hit) => hit.Payload.Source != null && hit.Payload.Source.MatchesAnyTag(tags);
+    public override bool Holds(in Hit hit, Ship owner) => hit.Payload.Source != null && hit.Payload.Source.MatchesAnyTag(tags);
 }

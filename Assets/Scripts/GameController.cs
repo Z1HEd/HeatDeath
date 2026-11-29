@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System;
 using System.Collections.Generic;
 
@@ -31,9 +32,13 @@ public class GameController : MonoBehaviour
     
     public Action OnXPChanged;
     public Action<int> OnLevelChanged;
+    // The player died. The run is already saved.
+    public event Action OnRunEnded;
     
     public int CurrentLevel => currentLevel;
     public float CurrentXP => currentXP;
+    // All scrap gained this run, after scrap gain. Dev levels add none.
+    public float TotalScrap { get; private set; }
 
     public float XPRequiredForNextLevel =>
         Mathf.Round(baseXPPerLevel + xpIncreasePerLevel * (Mathf.Max(currentLevel, 1) - 1));
@@ -44,6 +49,7 @@ public class GameController : MonoBehaviour
     private Player player;
 
     public RunStatistics Statistics { get; private set; }
+    public RunRecorder Recorder { get; private set; }
 
     public static GameController Instance => instance;
 
@@ -76,6 +82,7 @@ public class GameController : MonoBehaviour
         }
         instance = this;
         Statistics = new RunStatistics();
+        Recorder = new RunRecorder(Statistics);
     }
 
     private void Start()
@@ -97,6 +104,9 @@ public class GameController : MonoBehaviour
 
         GameObject playerObject = Instantiate(shipDefinition.ShipPrefab, spawnPos, spawnRot);
         player = playerObject.GetComponent<Player>();
+        player.OnDeath += EndRun;
+        Statistics.TrackPlayer(player);
+        Recorder.SetShip(shipDefinition);
         return playerObject;
     }
 
@@ -107,7 +117,8 @@ public class GameController : MonoBehaviour
             xpAmount *= player.CoreModule.XPGain;
 
         currentXP += xpAmount;
-        
+        TotalScrap += xpAmount;
+
         ProcessLevelUpsFromCurrentXP();
         OnXPChanged?.Invoke();
     }
@@ -146,6 +157,20 @@ public class GameController : MonoBehaviour
             return;
 
         RaiseLevelChanged(levelsGained);
+    }
+
+    private void EndRun()
+    {
+        Statistics.EndWave(WaveResult.Died);
+        Recorder.Save(RunRecorder.Outcome.Died, currentLevel);
+        OnRunEnded?.Invoke();
+    }
+
+    // A fresh run from the ship draft. Stopgap until the run end screen exists.
+    public void RestartRun()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void OnDestroy()

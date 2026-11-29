@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Phase Strike
   key: upgrade.phaseshroud.phasestrike
-  description: While phased out, weapon damage +10%
+  description: For 3 s after phasing out, weapon damage +10%
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -35,15 +35,15 @@ MonoBehaviour:
           minValue: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
-        part: 0
+        part: 1
         effects:
         - rid: 1001
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 1.5
-          baseValue: 1.5
+          currentValue: 3
+          baseValue: 3
           minValue: 0
         stat: 6
         statModifier:

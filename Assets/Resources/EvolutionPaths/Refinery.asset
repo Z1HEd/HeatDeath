@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Refinery
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Refinery
-  description: +50% scrap. Killing 5 enemies within 4 s gives another +100% scrap for 5 s.
+  description: +50% scrap. Killing 3 enemies within 4 s gives another +100% scrap for 5 s.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 9410b9d3c5c24affb7f7ca61b80b71b8, type: 3}

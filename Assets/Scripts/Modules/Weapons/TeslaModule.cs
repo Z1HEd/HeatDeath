@@ -4,7 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Lightning that never misses: a bolt to the closest enemy that jumps on to the closest ship not yet hit. Evolutions
-// that strike differently (ShockFieldModule, ThunderSpearModule) override PickTarget and Strike.
+// that strike differently (ShockFieldModule, ThunderSpearModule) override PickTarget and Strike; one that fires
+// differently (BallLightningModule) overrides Operate.
 public class TeslaModule : WeaponModule
 {
     // Damage, the multipliers, and knockback (0: the bolt doesn't push) come from WeaponModule.
@@ -41,7 +42,12 @@ public class TeslaModule : WeaponModule
     protected override void Update()
     {
         base.Update();
+        Operate();
+    }
 
+    // Each frame after the cooldown: aims at its target and strikes when ready.
+    protected virtual void Operate()
+    {
         Ship target = PickTarget();
         if (target == null)
             return;
@@ -88,18 +94,28 @@ public class TeslaModule : WeaponModule
             Discharge(target.Ship);
     }
 
+    // The layers of the ships it targets: enemies for the player's weapons, the player for enemies'.
+    protected int TargetMask => 1 << (DetectLayer - 2);
+
+    // The living ships on the target layers within the radius of a point, closest first.
+    public static List<Ship> ShipsAround(Vector2 at, float radius, int targetMask)
+    {
+        var ships = new List<Ship>();
+        foreach (Collider2D col in Physics2D.OverlapCircleAll(at, radius, targetMask))
+        {
+            Ship ship = col.GetComponent<Ship>();
+            if (ship != null && !ship.IsDead && !ships.Contains(ship))
+                ships.Add(ship);
+        }
+        ships.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
+            .CompareTo(((Vector2)b.transform.position - at).sqrMagnitude));
+        return ships;
+    }
+
     private void Discharge(Ship killed)
     {
         Vector2 at = killed.transform.position;
-        var targets = new List<Ship>();
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(at, range * chainJumpRange, 1 << (DetectLayer - 2)))
-        {
-            Ship ship = col.GetComponent<Ship>();
-            if (ship != null && !ship.IsDead && !targets.Contains(ship))
-                targets.Add(ship);
-        }
-        targets.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
-            .CompareTo(((Vector2)b.transform.position - at).sqrMagnitude));
+        List<Ship> targets = ShipsAround(at, range * chainJumpRange, TargetMask);
 
         HitPayload payload = CreatePayload();
         int count = Mathf.Min(targets.Count, Mathf.FloorToInt(dischargeTargets));
@@ -126,7 +142,7 @@ public class TeslaModule : WeaponModule
         while (chain.Count < maxTargets)
         {
             Vector3 lastPosition = chain[chain.Count - 1].transform.position;
-            var hits = new List<Collider2D>(Physics2D.OverlapCircleAll(lastPosition, curRange, 1 << (DetectLayer - 2)));
+            var hits = new List<Collider2D>(Physics2D.OverlapCircleAll(lastPosition, curRange, TargetMask));
             hits.RemoveAll(col =>
             {
                 Ship ship = col.GetComponent<Ship>();
@@ -164,32 +180,57 @@ public class TeslaModule : WeaponModule
         }
     }
 
+    // How its bolts look, fixed when it's built: a Ball Lightning orb keeps striking with it after its weapon is gone.
+    public readonly struct BoltLook
+    {
+        private readonly Material bolt, overHull;
+        private readonly float duration, jitterInterval;
+        private readonly int sortingLayerID, sortingOrder;
+
+        public BoltLook(Material bolt, Material overHull, float duration, float jitterInterval, int sortingLayerID,
+            int sortingOrder)
+        {
+            this.bolt = bolt;
+            this.overHull = overHull;
+            this.duration = duration;
+            this.jitterInterval = jitterInterval;
+            this.sortingLayerID = sortingLayerID;
+            this.sortingOrder = sortingOrder;
+        }
+
+        // A bolt from a point to the target, and lightning over its hull.
+        public void Show(Transform from, Ship target)
+        {
+            if (bolt == null || target == null)
+                return;
+            LightningBolt.Spawn(from, from.position, target.transform, duration, jitterInterval, bolt, sortingLayerID,
+                sortingOrder);
+            if (overHull != null && !target.IsDead)
+                ShipLightningOverlay.Spawn(target, duration, jitterInterval, overHull, sortingLayerID, sortingOrder);
+        }
+    }
+
+    // Its bolts in the given material or the normal lightning, drawn above ships on the weapon's own sorting layer.
+    protected BoltLook Look(Material material = null)
+    {
+        var sprite = GetComponent<SpriteRenderer>();
+        int sortingLayerID = sprite != null ? sprite.sortingLayerID : 0;
+        int sortingOrder = (sprite != null ? sprite.sortingOrder : 0) + 10;
+        return new BoltLook(material != null ? material : lightningMaterial, shipLightningMaterial, lightningDuration,
+            jitterInterval, sortingLayerID, sortingOrder);
+    }
+
     // One bolt per hop: start (the fire point by default) -> chain[0] -> chain[1] -> ..., in the given material or
     // the normal lightning.
     protected void ShowLightning(List<Ship> chain, Transform start = null, Material material = null)
     {
-        Material boltMaterial = material != null ? material : lightningMaterial;
-        if (boltMaterial == null)
-            return;
-
-        // Draw above ships, on the weapon's own sorting layer.
-        var sprite = GetComponent<SpriteRenderer>();
-        int sortingLayerID = sprite != null ? sprite.sortingLayerID : 0;
-        int sortingOrder = (sprite != null ? sprite.sortingOrder : 0) + 10;
-
+        BoltLook look = Look(material);
         Transform from = start != null ? start : firePoint;
         foreach (Ship target in chain)
         {
             if (target == null)
                 continue;
-
-            LightningBolt.Spawn(from, from.position, target.transform, lightningDuration, jitterInterval,
-                boltMaterial, sortingLayerID, sortingOrder);
-
-            if (shipLightningMaterial != null && !target.IsDead)
-                ShipLightningOverlay.Spawn(target, lightningDuration, jitterInterval,
-                    shipLightningMaterial, sortingLayerID, sortingOrder);
-
+            look.Show(from, target);
             from = target.transform;
         }
     }

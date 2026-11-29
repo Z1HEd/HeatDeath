@@ -37,6 +37,8 @@ public class Reaction : ShipModuleFeature
     public override void Tick(ShipModule module, float deltaTime)
     {
         cooldown.Consume(deltaTime);
+        foreach (var response in responses)
+            response?.Tick(module);
         if (condition == null)
             return;
 

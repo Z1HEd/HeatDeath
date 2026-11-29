@@ -66,6 +66,10 @@ public enum StatType
     ShieldDamageReflection = 59,
     RepairHull = 60,
     RepairShields = 61,
+    KnockbackResistance = 62,
+    Lifesteal = 63,
+    Untargetable = 64,
+    BackstabAngle = 65,
 }
 
 [Serializable]
@@ -313,15 +317,16 @@ public sealed class HitStat : StatBase<float>
         modifiers.CollectForHits(Type, forHits);
     }
 
-    // The value for this hit: the stat's modifiers plus those whose hit condition it meets.
-    public float Against(in Hit hit)
+    // The value for this hit: the stat's modifiers plus those whose hit condition it meets. The owner is the ship
+    // the stat belongs to.
+    public float Against(in Hit hit, Ship owner)
     {
         if (forHits == null)
             return currentValue;
 
         StatModifier total = modifier;
         foreach (var (condition, hitModifier) in forHits)
-            if (condition.Holds(hit))
+            if (condition.Holds(hit, owner))
                 total = StatModifier.Combine(total, hitModifier);
         return total.ApplyTo(baseValue, minValue);
     }

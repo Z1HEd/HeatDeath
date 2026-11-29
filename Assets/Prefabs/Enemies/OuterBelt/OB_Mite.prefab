@@ -176,8 +176,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 4
-    baseValue: 4
+    currentValue: 6
+    baseValue: 6
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -474,7 +474,7 @@ MonoBehaviour:
   body: {fileID: 0}
   thrust:
     currentValue: 0
-    baseValue: 0.05
+    baseValue: 0.11
     minValue: 0
 --- !u!1 &7622125486683924137
 GameObject:
@@ -493,6 +493,7 @@ GameObject:
   - component: {fileID: 928230739474773828}
   - component: {fileID: 7315353507716852863}
   - component: {fileID: 7033119405330998455}
+  - component: {fileID: 7060800824993844288}
   m_Layer: 7
   m_Name: OB_Mite
   m_TagString: Untagged
@@ -684,11 +685,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 7622125486683924137}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: daa934fd608485845832ae467d3d34ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 9504c516deba4d6d96d3a10a918b71e4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeepDistanceModule
-  distanceMin: 4
-  distanceMax: 10
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPilotBehaviour
+  minDistance: 7
+  maxDistance: 9
+  attitude: 0
+  side: 1
+  aboveSpread: 25
+  lungeReach: 4
+  lungeCooldown: 4
+  lungeOvershoot: 1.5
+  lungeDuration: 1
+  cycle: 0
+  cycleMinDistance: 2
+  cycleMaxDistance: 3.5
+  cycleInterval: 4
+  wanderDistance: 0.4
+  wanderPeriod: 3
 --- !u!114 &7315353507716852863
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5630,3 +5644,20 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6958907345209941135, guid: 8fd61ee24841816438af458b94e878d1, type: 3}
   m_PrefabInstance: {fileID: 8572060677602993169}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7060800824993844288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7622125486683924137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec0cc958cc643c9a70ba188e71a75c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrowdBehaviour
+  tactic: 2
+  radius: 3
+  strength: 1.5
+  spacing: 0.5
+  sameKindOnly: 0

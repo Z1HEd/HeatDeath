@@ -111,3 +111,5 @@ InitTestScene*.unity*
 # Personal roadmap
 /Assets/ToDo.md
 /Assets/ToDo.md.meta
+# Run records saved by the editor (RunRecorder)
+/Runs/

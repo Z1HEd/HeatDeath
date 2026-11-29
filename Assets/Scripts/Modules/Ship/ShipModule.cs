@@ -13,8 +13,9 @@ public class ShipModule : ModuleBase
     // Copies with durations scaled by the module's Duration modifier.
     public List<Effect> Emit(IReadOnlyList<Effect> templates) => EmitEffects(templates);
 
-    // The same for a triggered buff, with the effects upgrades add to it.
-    public List<Effect> EmitBuff(IReadOnlyList<Effect> templates) => EmitBuffEffects(templates, 1f);
+    // The same for a triggered buff or its after phase, with the effects upgrades add to that part.
+    public List<Effect> EmitBuff(IReadOnlyList<Effect> templates, BuffPart part = BuffPart.During) =>
+        EmitBuffEffects(templates, 1f, part);
 
     // On-hit effects for something the module hits with (a blast), with those upgrades grant it.
     public HitEffects EmitHits(IReadOnlyList<Effect> templates) => EmitHitEffects(templates);

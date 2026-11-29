@@ -12,20 +12,40 @@ public class SourceStatistics
     public float Damage => ShieldDamage + HullDamage;
 }
 
+// What the player took from one enemy kind's source (a weapon, or its core for ramming) in a period.
+public class AttackerStatistics
+{
+    public float ShieldDamage;
+    public float HullDamage;
+    public int Hits;
+}
+
+public enum WaveResult { Cleared, Skipped, Died, Quit }
+
 // Counts for one stretch of a run: the whole run, or one wave.
 public class StatisticsPeriod
 {
     private readonly Dictionary<ModuleDefinition, SourceStatistics> dealtBySource = new();
+    private readonly Dictionary<(string Enemy, ModuleDefinition Source), AttackerStatistics> takenByAttacker = new();
     private readonly float startTime = Time.time;
     private float endTime = -1f;
 
     public IReadOnlyDictionary<ModuleDefinition, SourceStatistics> DealtBySource => dealtBySource;
+    public IReadOnlyDictionary<(string Enemy, ModuleDefinition Source), AttackerStatistics> TakenByAttacker => takenByAttacker;
     public float ShieldDamageTaken { get; private set; }
     public float HullDamageTaken { get; private set; }
+    // The player's hull after the worst hit; infinite while nothing hit it.
+    public float LowestHull { get; private set; } = float.PositiveInfinity;
+    public WaveResult Result { get; private set; }
+    public int AbilityUses { get; private set; }
     // In game time, so drafts and pause don't count. Runs on until the period is closed.
     public float Duration => (endTime >= 0f ? endTime : Time.time) - startTime;
 
-    public void Close() => endTime = Time.time;
+    public void Close(WaveResult result)
+    {
+        endTime = Time.time;
+        Result = result;
+    }
 
     // Damage the player's side dealt. Hits without a source aren't attributed.
     public void RecordDealt(DamageTaken damage)
@@ -42,10 +62,20 @@ public class StatisticsPeriod
             stats.Kills++;
     }
 
-    public void RecordTaken(DamageTaken damage)
+    public void RecordAbilityUse() => AbilityUses++;
+
+    public void RecordTaken(DamageTaken damage, float hullAfter)
     {
         ShieldDamageTaken += damage.Shields;
         HullDamageTaken += damage.Hull;
+        LowestHull = Mathf.Min(LowestHull, hullAfter);
+
+        var key = (damage.AttackerKind, damage.Source);
+        if (!takenByAttacker.TryGetValue(key, out AttackerStatistics stats))
+            takenByAttacker[key] = stats = new AttackerStatistics();
+        stats.ShieldDamage += damage.Shields;
+        stats.HullDamage += damage.Hull;
+        stats.Hits++;
     }
 }
 
@@ -57,6 +87,11 @@ public class RunStatistics : IDisposable
     // Null between waves.
     public StatisticsPeriod CurrentWave { get; private set; }
 
+    // The hit that killed the player; Killed is false while it lives.
+    public DamageTaken PlayerKiller { get; private set; }
+
+    public event Action<StatisticsPeriod> OnWaveBegan;
+    // Every wave ends once, with its result.
     public event Action<StatisticsPeriod> OnWaveEnded;
 
     public RunStatistics()
@@ -69,24 +104,41 @@ public class RunStatistics : IDisposable
         ShipCoreModule.OnAnyDamageTaken -= OnDamageTaken;
     }
 
-    public void BeginWave()
+    // The player's own events. Its ship is destroyed with its subscriptions.
+    public void TrackPlayer(Player player)
     {
-        CurrentWave = new StatisticsPeriod();
+        player.Ability.OnActivated += OnAbilityUsed;
     }
 
-    public void EndWave()
+    private void OnAbilityUsed()
+    {
+        Run.RecordAbilityUse();
+        CurrentWave?.RecordAbilityUse();
+    }
+
+    public void BeginWave()
+    {
+        // A wave still running was skipped (F3).
+        EndWave(WaveResult.Skipped);
+        CurrentWave = new StatisticsPeriod();
+        OnWaveBegan?.Invoke(CurrentWave);
+    }
+
+    public void EndWave(WaveResult result)
     {
         if (CurrentWave == null)
             return;
 
         StatisticsPeriod ended = CurrentWave;
-        ended.Close();
+        ended.Close(result);
         CurrentWave = null;
         OnWaveEnded?.Invoke(ended);
     }
 
     private void OnDamageTaken(Ship ship, DamageTaken damage)
     {
+        if (ship is Player && damage.Killed)
+            PlayerKiller = damage;
         Record(Run, ship, damage);
         if (CurrentWave != null)
             Record(CurrentWave, ship, damage);
@@ -95,7 +147,7 @@ public class RunStatistics : IDisposable
     private static void Record(StatisticsPeriod period, Ship ship, DamageTaken damage)
     {
         if (ship is Player)
-            period.RecordTaken(damage);
+            period.RecordTaken(damage, ship.CoreModule.CurrentHealth);
         else
             period.RecordDealt(damage);
     }

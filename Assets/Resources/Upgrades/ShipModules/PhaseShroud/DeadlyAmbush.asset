@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Deadly Ambush
   key: upgrade.phaseshroud.deadlyambush
-  description: During the ambush, weapon damage +12%
+  description: During the ambush (the 4 s after phasing out), weapon damage +12%
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 9213cf7b55824117b0e9bdcf59217a2f, type: 2}
@@ -35,7 +35,7 @@ MonoBehaviour:
           minValue: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
-        part: 0
+        part: 1
         effects:
         - rid: 1001
     - rid: 1001

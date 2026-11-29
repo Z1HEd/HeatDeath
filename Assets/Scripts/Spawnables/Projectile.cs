@@ -8,6 +8,11 @@ public class Projectile : MonoBehaviour
     [SerializeField] private GameObject sparksPrefab;
     [Tooltip("Explosive shots only: left where the shot explodes, sized by its blast. Leave empty for none.")]
     [SerializeField] private HazardZone hazardPrefab;
+    [Tooltip("Electric shots: lightning over the hull of each ship hit, as after a Tesla strike. Leave empty for none.")]
+    [SerializeField] private Material shockMaterial;
+    [SerializeField, Min(0f)] private float shockDuration = 0.2f;
+    [Tooltip("How often the shock's strands re-roll, in seconds.")]
+    [SerializeField, Min(0.01f)] private float shockJitter = 0.03f;
 
     [SerializeField, Range(0f, 1f)]
     [Tooltip("How much the spark direction leans toward the surface normal vs. continuing along the bullet's travel direction. 0 = pure travel direction, 1 = pure normal.")]
@@ -82,10 +87,21 @@ public class Projectile : MonoBehaviour
         DamageTaken taken = hittable.TakeHit(new Hit(Payload, FiredFrom, transform.position,
             rb.linearVelocity.normalized, enemiesHit, HitEffects));
         if (hittable is Ship ship)
+        {
             Payload.ReportHit(ship.CoreModule, taken);
+            SpawnShock(ship);
+        }
         enemiesHit++;
 
         SpawnSparks(collision);
+    }
+
+    private void SpawnShock(Ship ship)
+    {
+        if (shockMaterial == null || ship.IsDead)
+            return;
+        ShipLightningOverlay.Spawn(ship, shockDuration, shockJitter, shockMaterial,
+            spriteRenderer.sortingLayerID, spriteRenderer.sortingOrder - 1);
     }
 
     // After an explosion: leaves the shot's hazard zone, if it has one, over the blast.

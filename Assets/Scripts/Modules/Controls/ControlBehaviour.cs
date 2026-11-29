@@ -9,8 +9,15 @@ public abstract class ControlBehaviour : MonoBehaviour
         ship = GetComponent<Ship>();
     }
 
-    public Vector3 ClampPositionToCameraBounds(Vector3 targetPosition)
+    // Inside the ship bounds, so no ship steers into a wall or under the HUD. Without them, inside the camera's view.
+    public Vector3 ClampToPlayArea(Vector3 targetPosition)
     {
+        if (ShipBounds.Instance != null)
+        {
+            Vector2 clamped = ShipBounds.Instance.Clamp(targetPosition);
+            return new Vector3(clamped.x, clamped.y, targetPosition.z);
+        }
+
         Camera cam = Camera.main;
 
         float screenHeight = cam.orthographicSize;

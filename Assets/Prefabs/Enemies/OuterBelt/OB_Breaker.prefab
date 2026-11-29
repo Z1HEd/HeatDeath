@@ -117,8 +117,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 2
-    baseValue: 2
+    currentValue: 3
+    baseValue: 3
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -5209,8 +5209,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 1
-    baseValue: 1
+    currentValue: 1.5
+    baseValue: 1.5
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -5351,6 +5351,10 @@ MonoBehaviour:
   damage:
     currentValue: 0
     baseValue: 10
+    minValue: 0
+  knockbackResistance:
+    currentValue: 0
+    baseValue: 40
     minValue: 0
   knockbackPower:
     currentValue: 0
@@ -5535,7 +5539,7 @@ MonoBehaviour:
   body: {fileID: 0}
   thrust:
     currentValue: 0
-    baseValue: 0.04
+    baseValue: 0.09
     minValue: 0
 --- !u!1 &7019393143883378080
 GameObject:
@@ -5789,8 +5793,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 2
-    baseValue: 2
+    currentValue: 3
+    baseValue: 3
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -5880,6 +5884,7 @@ GameObject:
   - component: {fileID: 928230739474773828}
   - component: {fileID: 7315353507716852863}
   - component: {fileID: 7033119405330998455}
+  - component: {fileID: 7839621368034815805}
   m_Layer: 7
   m_Name: OB_Breaker
   m_TagString: Untagged
@@ -6073,11 +6078,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 7622125486683924137}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: daa934fd608485845832ae467d3d34ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 9504c516deba4d6d96d3a10a918b71e4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeepDistanceModule
-  distanceMin: 4
-  distanceMax: 6
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPilotBehaviour
+  minDistance: 3.5
+  maxDistance: 5.5
+  attitude: 1
+  side: 0
+  aboveSpread: 25
+  lungeReach: 4
+  lungeCooldown: 4
+  lungeOvershoot: 1.5
+  lungeDuration: 1
+  cycle: 0
+  cycleMinDistance: 2
+  cycleMaxDistance: 3.5
+  cycleInterval: 4
+  wanderDistance: 0.3
+  wanderPeriod: 3
 --- !u!114 &7315353507716852863
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6170,3 +6188,20 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6958907345209941135, guid: cc4e4aea99e9ac145b036f4aa082a0ce, type: 3}
   m_PrefabInstance: {fileID: 470930467456269240}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7839621368034815805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7622125486683924137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec0cc958cc643c9a70ba188e71a75c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrowdBehaviour
+  tactic: 0
+  radius: 3
+  strength: 1.5
+  spacing: 0.5
+  sameKindOnly: 0

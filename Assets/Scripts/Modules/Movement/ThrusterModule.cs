@@ -1,5 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
+
+// Steers the ship toward its target at up to its max speed, braking in time to stop there. It controls only the
+// ship's own velocity: a push rides on top until drag fades it (MovementModule.Knockback).
 public class ThrusterModule : MovementModule
 {
     [Header("Thruster Settings")]
@@ -11,47 +14,27 @@ public class ThrusterModule : MovementModule
 
     private void FixedUpdate()
     {
-        if (ship != null && ship.IsKnockedBack)
-            return;
-
         Vector2 toTarget = targetPosition - body.position;
         float dist = toTarget.magnitude;
-
         float maxAccel = (thrust * ThrustScale) / Mathf.Max(body.mass, 0.0001f);
+
+        // Close enough: stop. Otherwise fly at the speed that still lets it brake before the target.
         Vector2 desiredVelocity = Vector2.zero;
-        Vector2 requiredAccel;
-
-        // If basically already there, do a soft stop.
-        if (dist <= StopDistance)
+        if (dist > StopDistance)
         {
-            requiredAccel = (desiredVelocity - body.linearVelocity) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
-
-            if (requiredAccel.magnitude > maxAccel)
-                requiredAccel = requiredAccel.normalized * maxAccel;
-
-            body.AddForce(requiredAccel * body.mass, ForceMode2D.Force);
-            return;
+            float allowedSpeed = Mathf.Sqrt(2.0f * maxAccel * dist) * BrakingSafety;
+            desiredVelocity = toTarget / dist * Mathf.Min(maxSpeed, allowedSpeed);
         }
 
-        float allowedSpeed = 0.0f;
-        if (dist > 0.0f)
-        {
-            allowedSpeed = Mathf.Sqrt(2.0f * maxAccel * dist) * BrakingSafety;
-        }
-
-        float desiredSpeed = Mathf.Min(maxSpeed, allowedSpeed);
-        desiredVelocity = toTarget.normalized * desiredSpeed;
-
-        Vector2 v = body.linearVelocity;
-        requiredAccel = (desiredVelocity - v) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
-
+        Vector2 requiredAccel = (desiredVelocity - OwnVelocity) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
         if (requiredAccel.magnitude > maxAccel)
             requiredAccel = requiredAccel.normalized * maxAccel;
-
         body.AddForce(requiredAccel * body.mass, ForceMode2D.Force);
 
-        if (body.linearVelocity.magnitude > maxSpeed)
-            body.linearVelocity = body.linearVelocity.normalized * maxSpeed;
+        // Its own speed stays within its max; a push may carry it faster.
+        Vector2 own = OwnVelocity;
+        if (own.magnitude > maxSpeed)
+            body.linearVelocity = Knockback + own.normalized * maxSpeed;
     }
 
     protected override void CollectStats(List<IStat> stats)

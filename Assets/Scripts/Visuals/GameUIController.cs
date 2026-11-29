@@ -48,6 +48,12 @@ public class GameUIController : MonoBehaviour
     private int pendingUpgradeDrafts;
     private int pendingWeaponDrafts;
     private int pendingShipModuleDrafts;
+    private bool runOver;
+
+    // The share of the game area the HUD leaves free for ships, like a camera viewport: (0, 0) is the bottom left.
+    // Only the bottom HUD counts: the top one (wave, level, pause) is see-through.
+    public Rect FreeArea { get; private set; } = new Rect(0f, 0f, 1f, 1f);
+    private VisualElement bottomHud;
 
     private void Awake()
     {
@@ -73,6 +79,7 @@ public class GameUIController : MonoBehaviour
         GameController.Instance.OnXPChanged += UpdateXPBar;
         GameController.Instance.OnLevelChanged += UpdateLevelText;
         GameController.Instance.OnLevelChanged += StartDraftSequence;
+        GameController.Instance.OnRunEnded += ShowRunOver;
         EnemySpawnController.Instance.OnWaveChanged += UpdateWaveText;
 
         UpdateXPBar();
@@ -126,6 +133,22 @@ public class GameUIController : MonoBehaviour
         };
         abilityButtonOverlay = new UICooldownDurationOverlay(root.Q<Button>("Ability1"));
         boundWeapons = new WeaponModule[weaponButtonOverlays.Length];
+
+        bottomHud = root.Q<VisualElement>("HudPanel");
+        root.RegisterCallback<GeometryChangedEvent>(_ => UpdateFreeArea());
+        bottomHud.RegisterCallback<GeometryChangedEvent>(_ => UpdateFreeArea());
+    }
+
+    // The root fills the game area, so the HUD's edge as a share of the root is a share of the camera's view.
+    private void UpdateFreeArea()
+    {
+        Rect area = uiDocument.rootVisualElement.worldBound;
+        if (area.height <= 0f)
+            return;
+
+        // Panel y runs down, viewport y up.
+        float hudShare = (area.yMax - bottomHud.worldBound.yMin) / area.height;
+        FreeArea = new Rect(0f, hudShare, 1f, 1f - hudShare);
     }
     public void BindWeaponButton(GameObject weapon, int index){
         if (boundWeapons[index] != null)
@@ -160,8 +183,31 @@ public class GameUIController : MonoBehaviour
         player.Ability.OnActivatableChanged += abilityButtonOverlay.SetClickable;
         abilityButtonOverlay.SetClickable(player.Ability.IsActivatable);
     }
+    // Stopgap run end: the game freezes until a tap restarts it. The death animation and run end screen
+    // come with the UI pass.
+    private void ShowRunOver()
+    {
+        runOver = true;
+        SetUpgradeOverlayVisible(false);
+        Time.timeScale = 0f;
+        pausedText.text = "Run over\nTap to restart";
+        pausedText.visible = true;
+    }
+
+    // Runs at time scale 0 too. A press held from before the death doesn't count.
+    private void Update()
+    {
+        // Mouse or touch. Named in full: UIElements has pointer types of its own.
+        var pointer = UnityEngine.InputSystem.Pointer.current;
+        if (runOver && pointer != null && pointer.press.wasPressedThisFrame)
+            GameController.Instance.RestartRun();
+    }
+
     private void PauseUnpause()
     {
+        if (runOver)
+            return;
+
         Time.timeScale = Time.timeScale == 0f?1f:0f;
         pausedText.visible = Time.timeScale == 0f;
     }
@@ -355,6 +401,7 @@ public class GameUIController : MonoBehaviour
             if (index < 0 || index >= currentShipOptions.Count)
                 return;
 
+            RecordDraft("Ship", currentShipOptions, index, ship => ship.name);
             GameObject playerObject = GameController.Instance.SpawnPlayer(currentShipOptions[index]);
             if (playerObject != null)
             {
@@ -369,6 +416,7 @@ public class GameUIController : MonoBehaviour
             if (index < 0 || index >= currentWeaponOptions.Count)
                 return;
 
+            RecordDraft("Weapon", currentWeaponOptions, index, weapon => weapon.name);
             player.ModuleManager.AddWeapon(currentWeaponOptions[index]);
             pendingWeaponDrafts--;
         }
@@ -377,6 +425,7 @@ public class GameUIController : MonoBehaviour
             if (index < 0 || index >= currentShipModuleOptions.Count)
                 return;
 
+            RecordDraft("ShipModule", currentShipModuleOptions, index, module => module.name);
             player.ModuleManager.AddShipModule(currentShipModuleOptions[index]);
             pendingShipModuleDrafts--;
         }
@@ -386,6 +435,7 @@ public class GameUIController : MonoBehaviour
                 return;
 
             UpgradeDraftOption picked = currentOptions[index];
+            RecordDraft("Upgrade", currentOptions, index, option => option.RecordName);
             if (picked.IsEvolution)
                 player.UpgradeManager.Evolve(picked.Module, picked.Path);
             else
@@ -394,6 +444,12 @@ public class GameUIController : MonoBehaviour
         }
 
         ShowNextDraftOrResume();
+    }
+
+    private static void RecordDraft<T>(string kind, List<T> options, int picked, Func<T, string> recordName)
+    {
+        GameController.Instance.Recorder.RecordDraft(kind, options.ConvertAll(option => recordName(option)),
+            recordName(options[picked]));
     }
 
     private void QueueDraftPicks(int levelsGained)

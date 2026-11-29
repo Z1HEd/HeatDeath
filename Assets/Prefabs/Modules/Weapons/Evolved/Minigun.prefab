@@ -134,7 +134,7 @@ MonoBehaviour:
   firePoint: {fileID: 6463813337267142307}
   fireCooldown:
     currentValue: 0
-    baseValue: 0.18
+    baseValue: 0.09
     minValue: 0
   timeScale:
     currentValue: 0
@@ -154,7 +154,7 @@ MonoBehaviour:
     minValue: 0
   damage:
     currentValue: 0
-    baseValue: 6
+    baseValue: 3
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 0

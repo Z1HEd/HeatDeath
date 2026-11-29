@@ -30,7 +30,7 @@ public class FollowCursorBehaviour : ControlBehaviour
         var mousePosition = Event.current.mousePosition;
         mousePosition.y = Screen.height - mousePosition.y; // GUI y runs top-down, screen y bottom-up
         var worldPosition = Camera.main.ScreenToWorldPoint(mousePosition);
-        var clampedPosition = ClampPositionToCameraBounds(worldPosition);
+        var clampedPosition = ClampToPlayArea(worldPosition);
         ship.SetTargetPosition(clampedPosition);
     }
 }

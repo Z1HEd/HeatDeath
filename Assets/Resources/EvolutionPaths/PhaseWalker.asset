@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PhaseWalker
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Phase Walker
-  description: +150 max hull. Phases out for 2 s when the hull is hit, and also when shields go down. Each has a 10 s cooldown.
+  description: +150 max hull. Phases out for 4 s (weapons off) when the hull is hit, and also when shields go down. Each has a 15 s cooldown.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 9a9ad72f61f14921bafa30f55a60e595, type: 3}

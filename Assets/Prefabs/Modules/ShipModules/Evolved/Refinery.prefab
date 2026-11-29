@@ -87,7 +87,7 @@ MonoBehaviour:
     - rid: 1003
       type: {class: KillStreakCondition, ns: , asm: Assembly-CSharp}
       data:
-        kills: 5
+        kills: 3
         seconds: 4
     - rid: 1004
       type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}

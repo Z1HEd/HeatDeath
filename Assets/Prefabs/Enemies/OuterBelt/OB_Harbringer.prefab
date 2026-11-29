@@ -87,8 +87,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 2
-    baseValue: 2
+    currentValue: 3
+    baseValue: 3
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -5268,8 +5268,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 2
-    baseValue: 2
+    currentValue: 3
+    baseValue: 3
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -5515,8 +5515,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 2
-    baseValue: 2
+    currentValue: 3
+    baseValue: 3
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -5738,8 +5738,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   knockback:
-    currentValue: 4
-    baseValue: 4
+    currentValue: 6
+    baseValue: 6
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -5888,6 +5888,10 @@ MonoBehaviour:
   damage:
     currentValue: 0
     baseValue: 10
+    minValue: 0
+  knockbackResistance:
+    currentValue: 0
+    baseValue: 50
     minValue: 0
   knockbackPower:
     currentValue: 0
@@ -6077,7 +6081,7 @@ MonoBehaviour:
   body: {fileID: 0}
   thrust:
     currentValue: 0
-    baseValue: 0.04
+    baseValue: 0.9
     minValue: 0
 --- !u!1 &7622125486683924137
 GameObject:
@@ -6096,6 +6100,8 @@ GameObject:
   - component: {fileID: 928230739474773828}
   - component: {fileID: 7315353507716852863}
   - component: {fileID: 7033119405330998455}
+  - component: {fileID: 5455832606073429847}
+  - component: {fileID: 554738261953543306}
   m_Layer: 7
   m_Name: OB_Harbringer
   m_TagString: Untagged
@@ -6196,7 +6202,7 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 1
+  m_Mass: 10
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_GravityScale: 0
@@ -6290,11 +6296,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 7622125486683924137}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: daa934fd608485845832ae467d3d34ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 9504c516deba4d6d96d3a10a918b71e4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeepDistanceModule
-  distanceMin: 4
-  distanceMax: 8
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPilotBehaviour
+  minDistance: 6
+  maxDistance: 8
+  attitude: 1
+  side: 1
+  aboveSpread: 25
+  lungeReach: 4
+  lungeCooldown: 4
+  lungeOvershoot: 1.5
+  lungeDuration: 1
+  cycle: 0
+  cycleMinDistance: 2
+  cycleMaxDistance: 3.5
+  cycleInterval: 4
+  wanderDistance: 0.3
+  wanderPeriod: 3
 --- !u!114 &7315353507716852863
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6499,3 +6518,189 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6958907345209941135, guid: 384858e65b4f7c245879bdc6d28ae585, type: 3}
   m_PrefabInstance: {fileID: 4417972512685778940}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5455832606073429847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7622125486683924137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec0cc958cc643c9a70ba188e71a75c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrowdBehaviour
+  tactic: 0
+  radius: 3
+  strength: 0
+  spacing: 0.5
+  sameKindOnly: 0
+--- !u!114 &554738261953543306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7622125486683924137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cce6a178c1d4055a7de3c7423a5ee51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipModule
+  moduleDefinition: {fileID: 11400000, guid: e65e43174169450f8ddad58692589d91, type: 2}
+  features:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: Reaction, ns: , asm: Assembly-CSharp}
+      data:
+        condition:
+          rid: 1001
+        mode: 1
+        cooldown:
+          currentValue: 0
+          baseValue: 15
+          minValue: 0
+        responses:
+        - rid: 1002
+    - rid: 1001
+      type: {class: AliveForCondition, ns: , asm: Assembly-CSharp}
+      data:
+        seconds: 8
+    - rid: 1002
+      type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}
+      data:
+        effects:
+        - rid: 1010
+        - rid: 1011
+        - rid: 1012
+        - rid: 1013
+        - rid: 1014
+        afterEffects:
+        - rid: 1020
+        - rid: 1021
+        - rid: 1022
+        - rid: 1023
+        - rid: 1024
+    - rid: 1010
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        stat: 22
+        statModifier:
+          Flat: 0
+          Percent: 50
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+    - rid: 1011
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        stat: 4
+        statModifier:
+          Flat: 0
+          Percent: 30
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
+    - rid: 1012
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        stat: 5
+        statModifier:
+          Flat: 0
+          Percent: 30
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
+    - rid: 1013
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: 7b12364721314512a2fbb5d04e185b57, type: 3}
+    - rid: 1020
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        stat: 22
+        statModifier:
+          Flat: 0
+          Percent: -100
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+    - rid: 1021
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
+    - rid: 1022
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: 3a9a32ccc996481da081359fffbc0253, type: 3}
+    - rid: 1023
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        stat: 32
+        statModifier:
+          Flat: 0
+          Percent: 30
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+    - rid: 1024
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: 7644bce36dd2442187c606b088fcd43c, type: 3}
+    - rid: 1014
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        prefab: {fileID: 6110000000000000003, guid: f34a39a55dc5400a83de3a1fd2b8fb7a, type: 3}

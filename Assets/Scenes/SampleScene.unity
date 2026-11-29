@@ -419,6 +419,7 @@ GameObject:
   - component: {fileID: 1222245866}
   - component: {fileID: 1222245865}
   - component: {fileID: 1222245864}
+  - component: {fileID: 1222245869}
   m_Layer: 0
   m_Name: Ship Bounds
   m_TagString: Untagged
@@ -610,6 +611,19 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 18.5}
   m_EdgeRadius: 0
+--- !u!114 &1222245869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222245863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd96584fd07446299fc315249014a232, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  overhang: 0.3
 --- !u!4 &1222245868
 Transform:
   m_ObjectHideFlags: 0
@@ -659,6 +673,8 @@ MonoBehaviour:
   sectorEntryDelay: 3
   sectors:
   - {fileID: 11400000, guid: cae10b8d41c13734ebfe4adaf80de7b6, type: 2}
+  - {fileID: 11400000, guid: df4cda684a414f7d8336b4ad77bbbef7, type: 2}
+  - {fileID: 11400000, guid: f5d91d284e8c48a9bcbf91f38862e051, type: 2}
   randomizeSectorOrder: 1
   randomizeEndlessOrder: 1
   randomizeWaveOrder: 1

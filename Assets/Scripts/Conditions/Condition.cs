@@ -5,11 +5,12 @@ using System;
 [Serializable]
 public abstract class Condition {}
 
-// Checked only when a hit lands, against that hit. Only a HitStat can use a modifier with one.
+// Checked only when a hit lands, against that hit. Only a HitStat can use a modifier with one. The owner is the ship
+// whose stat is being resolved: the target for a resistance, the attacker for lifesteal.
 [Serializable]
 public abstract class HitCondition : Condition
 {
-    public abstract bool Holds(in Hit hit);
+    public abstract bool Holds(in Hit hit, Ship owner);
 }
 
 // Checked against the ship that has the effect: when its effects are recalculated, and every frame by EffectManager,

@@ -6,6 +6,8 @@ public abstract class WeaponModule : ModuleBase
 {
     // The weapon's first child: where its shots start.
     protected Transform firePoint;
+    // Where its shots leave, and which way it points: from the weapon toward this point.
+    public Transform FirePoint => firePoint;
     [SerializeField] protected ResourceStat fireCooldown = new ResourceStat(StatType.Cooldown, 1f, 0f);
     [SerializeField] protected ScalarStat timeScale = new ScalarStat(StatType.TimeScale, 1f, 0f);
     [SerializeField] protected ScalarStat range = new ScalarStat(StatType.Range, 15f, 0f);
@@ -19,7 +21,12 @@ public abstract class WeaponModule : ModuleBase
     [SerializeField] protected ScalarStat damage = new ScalarStat(StatType.Damage, 10f, 0f);
     [SerializeField] protected ScalarStat shieldDamageMultiplier = new ScalarStat(StatType.ShieldDamageMultiplier, 1f, -1f);
     [SerializeField] protected ScalarStat hpDamageMultiplier = new ScalarStat(StatType.HPDamageMultiplier, 1f, -1f);
+    [Tooltip("Backstab, a critical hit: damage times this on hits that land from behind the target (see Backstab " +
+             "Angle).")]
     [SerializeField] protected ScalarStat backstabMultiplier = new ScalarStat(StatType.BackstabMultiplier, 1f, 0f);
+    [Tooltip("How far from straight behind the target (straight above it: enemies face down) a hit still counts as " +
+             "from behind, in degrees. 90: anywhere above the target. More reaches round its sides.")]
+    [SerializeField] protected ScalarStat backstabAngle = new ScalarStat(StatType.BackstabAngle, 90f, 0f);
     [SerializeField] protected ScalarStat knockback = new ScalarStat(StatType.ProjectileKnockback, 0f, 0f);
 
     [Header("Damage bonuses (percent)")]
@@ -68,7 +75,7 @@ public abstract class WeaponModule : ModuleBase
 
     // What a shot fired now carries, focus fire included: a shot doesn't change while it flies.
     public HitPayload CreatePayload() => new HitPayload(damage, shieldDamageMultiplier, hpDamageMultiplier,
-        backstabMultiplier, knockback, Bonuses, ModuleDefinition, ship, this, focusTarget, focusStacks);
+        backstabMultiplier, knockback, Bonuses, ModuleDefinition, ship, this, focusTarget, focusStacks, backstabAngle);
 
     // Every hit this weapon's shots land comes back here (blocked hits take nothing and don't count).
     public virtual void OnHitLanded(ShipCoreModule target, in DamageTaken taken)
@@ -86,6 +93,9 @@ public abstract class WeaponModule : ModuleBase
 
     // Fresh copies of the on-hit effects, own and granted by upgrades, for one shot. Each hit rolls the chances.
     public HitEffects GetHitEffects() => EmitHitEffects(appliesEffects);
+    // With one more set of effects rolled at its own chance, for weapons with a built-in chance effect.
+    protected HitEffects GetHitEffects(float extraChance, IReadOnlyList<Effect> extra) =>
+        EmitHitEffects(appliesEffects, extraChance, extra);
 
     protected RangeDetector rangeDetector;
     // Every frame, with CooldownLeft: the HUD button follows it.
@@ -120,6 +130,9 @@ public abstract class WeaponModule : ModuleBase
     public virtual bool CanFire => !IsStunned && fireCooldown.CurrentValue <= 0f;
     // The share of the cooldown left: 1 just after firing, 0 when ready.
     public float CooldownLeft => fireCooldown.Fraction;
+
+    // Ready to fire at once (InstantReloadEffect).
+    public void Reload() => fireCooldown.AddCurrent(-fireCooldown.MaxValue);
 
     protected virtual void Update()
     {
@@ -166,6 +179,7 @@ public abstract class WeaponModule : ModuleBase
         stats.Add(shieldDamageMultiplier);
         stats.Add(hpDamageMultiplier);
         stats.Add(backstabMultiplier);
+        stats.Add(backstabAngle);
         stats.Add(knockback);
         stats.Add(percentMaxHullDamage);
         stats.Add(percentShieldsDamage);

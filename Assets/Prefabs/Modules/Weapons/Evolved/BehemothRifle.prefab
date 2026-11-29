@@ -82,7 +82,7 @@ MonoBehaviour:
     minValue: 0
   knockback:
     currentValue: 0
-    baseValue: 12
+    baseValue: 8
     minValue: 0
   percentMaxHullDamage:
     currentValue: 0

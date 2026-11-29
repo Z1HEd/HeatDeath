@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PhaseThrusters
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Phase Thrusters
-  description: +150 max hull. When the hull is hit, +80% speed and thrust for 3 s, and the ship phases out for the first second. 12 s cooldown.
+  description: +150 max hull. When the hull is hit, +80% speed and thrust for 3 s, and the ship phases out (weapons off) for the first second. 12 s cooldown.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 0f387baf13274602ba6de2ea5b91274b, type: 3}
