@@ -32,6 +32,13 @@ public class ExplosionAbility : AbilityModule
         RaiseActivated();
     }
 
+    public override void SetCooldownLeft(float share)
+    {
+        cooldown.SetFraction(share);
+        RaiseCooldownChanged();
+        RaiseActivatableChanged();
+    }
+
     protected override void CollectStats(List<IStat> stats)
     {
         base.CollectStats(stats);

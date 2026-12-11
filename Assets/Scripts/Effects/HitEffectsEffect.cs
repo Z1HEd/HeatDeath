@@ -9,17 +9,17 @@ public class HitEffectsEffect : Effect
 {
     [SerializeField] private List<TagDefinition> targetTags = new List<TagDefinition>();
     [Tooltip("Chance per hit that the effects apply: each ship a shot hits, and each blast, rolls on its own. Stacks " +
-             "multiply it, up to 1.")]
+             "multiply it, up to 1, while this effect's Stacking scales its strength.")]
     [SerializeField, Range(0f, 1f)] private float chance = 1f;
-    [Tooltip("Applied to the ship that's hit.")]
+    [Tooltip("Optional: only hits that meet it roll, checked against the ship that's hit (fired from beyond a " +
+             "distance: long shots).")]
+    [SerializeReference, SubclassSelector] private HitCondition condition;
+    [Tooltip("Applied to the ship that's hit. Each one's Stacking decides what stacks raise: usually Neither, so a " +
+             "debuff keeps the strength and duration it's sized for and stacks only raise the chance.")]
     [SerializeReference, SubclassSelector] private List<Effect> effects = new List<Effect>();
-    [Tooltip("Stacks also multiply the effects' strength. Off: a debuff keeps the strength it's sized for, and stacks " +
-             "only raise its chance.")]
-    [SerializeField] private bool stacksRaiseStrength;
-    [Tooltip("Stacks also multiply the effects' durations: for stuns, which are always at full strength.")]
-    [SerializeField] private bool stacksRaiseDuration;
 
     public float Chance => chance;
+    public HitCondition Condition => condition;
     public IReadOnlyList<Effect> Effects => effects;
 
     public override bool IsApplicableTo(ModuleDefinition definition) =>
@@ -51,15 +51,8 @@ public class HitEffectsEffect : Effect
     protected override Effect Stacked(float times)
     {
         var copy = (HitEffectsEffect)base.Stacked(times);
-        copy.chance = Mathf.Min(1f, chance * times);
-        float strength = stacksRaiseStrength ? times : 1f;
-        copy.effects = effects.Where(e => e != null).Select(e =>
-        {
-            Effect stacked = e.Copy(strength);
-            if (stacksRaiseDuration)
-                stacked.ModifyDuration(new StatModifier(0f, (times - 1f) * 100f));
-            return stacked;
-        }).ToList();
+        copy.chance = Mathf.Min(1f, chance * StrengthTimes(times));
+        copy.effects = effects.Where(e => e != null).Select(e => e.Copy(times)).ToList();
         return copy;
     }
 }

@@ -16,3 +16,4 @@ MonoBehaviour:
   componentTypeName: ShipCoreModule
   tags:
   - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+  investment: {fileID: 11400000, guid: e2363e55a151442d9e539146665d1a80, type: 2}

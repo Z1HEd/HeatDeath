@@ -69,9 +69,16 @@ public class ShipCoreModule : ModuleBase
     [Tooltip("No weapon picks the ship as a target, but it stays solid: shots already flying still hit it (Reaper's " +
              "ambush, right after its Ghost ends).")]
     [SerializeField] private BoolStat untargetable = new BoolStat(StatType.Untargetable, false);
+    [Tooltip("Flat hull per second that always regenerates, even under fire.")]
     [SerializeField] private ScalarStat hpRegen = new ScalarStat(StatType.HPRegen, 0f, 0f);
     [Tooltip("Hull regen as a percent of max hull per second, on top of the flat regen, so it grows with the hull.")]
     [SerializeField] private ScalarStat hpRegenPercent = new ScalarStat(StatType.HPRegenPercent, 0f, 0f);
+    [Tooltip("Seconds without taking damage before the hull repairs, as shields recharge.")]
+    [SerializeField] private ScalarStat hullRepairDelay = new ScalarStat(StatType.HullRepairDelay, 3f, 0f);
+    [Tooltip("Seconds a repair takes from empty to full, so more max hull repairs just as fast.")]
+    [SerializeField] private ScalarStat hullRepairTime = new ScalarStat(StatType.HullRepairTime, 50f, 0.1f);
+    [Tooltip("Multiplies the repair rate. 0 (the default) means no repair: only ships and modules that grant it repair.")]
+    [SerializeField] private ScalarStat hullRepairSpeed = new ScalarStat(StatType.HullRepairSpeed, 0f, 0f);
     [SerializeField] private BoolStat invincibility = new BoolStat(StatType.Invincibility,false);
     [Tooltip("Multiplies all damage this ship takes. Exposed debuffs raise it; modifiers with a hit condition (source " +
              "tags) change it only for the hits that meet it.")]
@@ -98,6 +105,8 @@ public class ShipCoreModule : ModuleBase
     [SerializeField] private ScalarStat damage = new ScalarStat(StatType.Damage, 10f, 0f);
     [Tooltip("Percent of the rammed ship's max hull added to each ram, so rams keep up with enemy scaling.")]
     [SerializeField] private ScalarStat percentMaxHullDamage = new ScalarStat(StatType.PercentMaxHullDamage, 0f, 0f);
+    [Tooltip("Percent of this ship's own max hull added to its base ramming damage, so ramming percents multiply it too.")]
+    [SerializeField] private ScalarStat ownHullDamage = new ScalarStat(StatType.OwnHullDamage, 0f, 0f);
     [SerializeField] private ScalarStat knockbackPower = new ScalarStat(StatType.Knockback, 1f, 0f);
     [SerializeField] private ScalarStat backstabMultiplier = new ScalarStat(StatType.BackstabMultiplier, 1f, 0f);
     [SerializeReference, SubclassSelector] private List<Effect> appliesEffects = new();
@@ -118,7 +127,8 @@ public class ShipCoreModule : ModuleBase
     private readonly Vector4[] rippleOrigins = new Vector4[MaxRipples];
     private readonly float[] rippleStartTimes = new float[MaxRipples];
     private int nextRipple;
-    // Game time of the last hit that took shields or hull. Shields wait shieldRegenDelay after it.
+    // Game time of the last hit that took shields or hull. Shields wait shieldRegenDelay after it, the hull
+    // hullRepairDelay.
     private float lastDamageTime = float.NegativeInfinity;
     public event Action OnHPShieldsChanged;
     // Each hit that takes shields or health. Regen never raises it, and neither do hits while invincible.
@@ -136,7 +146,7 @@ public class ShipCoreModule : ModuleBase
     public float HealthFraction => health.Fraction;
     public float MaxHealth => health.MaxValue;
     // Carries any on-hit debuff, for damage bonuses against debuffed targets.
-    public bool IsDebuffed => ship.EffectManager.HasHitEffects;
+    public bool IsDebuffed => ship.EffectManager.HasDebuffs;
     public float ShieldFraction => shields.Fraction;
     public bool HasHardenedShields => hardenedShields;
     public bool Untargetable => untargetable;
@@ -155,7 +165,17 @@ public class ShipCoreModule : ModuleBase
             return rate;
         }
     }
-    public float CurrentHPRegen => hpRegen + hpRegenPercent / 100f * health.MaxValue;
+    // Hull per second right now, the same way: the trickle always, plus the repair once the delay has passed.
+    public float CurrentHPRegen
+    {
+        get
+        {
+            float rate = hpRegen + hpRegenPercent / 100f * health.MaxValue;
+            if (Time.time - lastDamageTime >= hullRepairDelay)
+                rate += health.MaxValue / hullRepairTime * hullRepairSpeed;
+            return rate;
+        }
+    }
     // The share of each push that still reaches the ship.
     public float KnockbackTaken => Mathf.Clamp01(1f - knockbackResistance / 100f);
     public float XPGain => xpGain;
@@ -181,7 +201,7 @@ public class ShipCoreModule : ModuleBase
     public Hit ClinchHit() => BuildRamHit(Vector2.zero, 0f, null, clinchDamage);
 
     private Hit BuildRamHit(Vector2 push, float knockback, HitEffects effects, float damageScale) => new Hit(
-        new HitPayload(damage, 1f, 1f, backstabMultiplier, knockback,
+        new HitPayload(damage.WithBase(ownHullDamage / 100f * health.MaxValue), 1f, 1f, backstabMultiplier, knockback,
             new DamageBonuses { PercentMaxHull = percentMaxHullDamage }, ModuleDefinition, ship, null),
         transform.position, transform.position, push, 0, effects, damageScale);
 
@@ -244,6 +264,11 @@ public class ShipCoreModule : ModuleBase
             amount = shields.Consume(amount, payload.ShieldMultiplier, shieldDamageTaken.Against(hit, ship));
         if (amount > 0f)
             health.Consume(amount, payload.HullMultiplier, hullDamageTaken.Against(hit, ship));
+        // Before a save's repair, so the hit still counts all the hull it took.
+        float hullTaken = healthBefore - health.CurrentValue;
+        // A trigger on lethal hits (Unbreakable) leaves the ship at 1 hull, after any repair it hands out.
+        if (healthBefore > 0f && health.CurrentValue <= 0f && ship.EffectManager.TrySaveFromDeath())
+            health.AddCurrent(1f);
 
         bool shieldsGone = shields.CurrentValue <= 0f;
         if (shieldsGone)
@@ -255,7 +280,7 @@ public class ShipCoreModule : ModuleBase
         }
 
         var taken = new DamageTaken(payload.Source, payload.Attacker, shieldsBefore - shields.CurrentValue,
-            healthBefore - health.CurrentValue, hadShields && shieldsGone,
+            hullTaken, hadShields && shieldsGone,
             healthBefore > 0f && health.CurrentValue <= 0f);
         if (taken.Shields > 0f || taken.Hull > 0f)
         {
@@ -270,6 +295,14 @@ public class ShipCoreModule : ModuleBase
         }
         OnHPShieldsChanged?.Invoke();
         return taken;
+    }
+
+    // A ship rebuilt from another (core evolution) keeps the shares of hull and shields that one had left.
+    public void SetShares(float hullShare, float shieldShare)
+    {
+        health.SetFraction(hullShare);
+        shields.SetFraction(shieldShare);
+        OnHPShieldsChanged?.Invoke();
     }
 
     // A hit this ship dealt took shields or hull: lifesteal repairs its share as hull.
@@ -375,6 +408,9 @@ public class ShipCoreModule : ModuleBase
         stats.Add(untargetable);
         stats.Add(hpRegen);
         stats.Add(hpRegenPercent);
+        stats.Add(hullRepairDelay);
+        stats.Add(hullRepairTime);
+        stats.Add(hullRepairSpeed);
         stats.Add(invincibility);
         stats.Add(damageTakenMultiplier);
         stats.Add(shieldDamageTaken);
@@ -387,6 +423,7 @@ public class ShipCoreModule : ModuleBase
         stats.Add(upgradeLuck);
         stats.Add(damage);
         stats.Add(percentMaxHullDamage);
+        stats.Add(ownHullDamage);
         stats.Add(knockbackPower);
         stats.Add(backstabMultiplier);
     }

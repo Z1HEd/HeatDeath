@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 25db0807eaae45088f65617666078983, type: 2}
   - {fileID: 11400000, guid: bbda544dab3f4dd49bff9630bb6fca7e, type: 2}
   baseDefinition: {fileID: 0}
+  investment: {fileID: 11400000, guid: e6413c20dcd64684b7148248356015bd, type: 2}
   key: weapon.cannon
   description: A simple cannon. Fires single projectiles.
   weaponPrefab: {fileID: 2658622645487082905, guid: a76816fe86019d847abc17418de99197, type: 3}

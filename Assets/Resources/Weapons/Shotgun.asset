@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aa0e308eb47545ae98b720ce15c26c8a, type: 2}
   - {fileID: 11400000, guid: 58b669bc39314b1dae1e3a638e7656ae, type: 2}
   baseDefinition: {fileID: 0}
+  investment: {fileID: 11400000, guid: cbbbbd7dc8134bc68e1a2860c926651e, type: 2}
   key: weapon.shotgun
   description: Fires a spray of pellets at close range.
   weaponPrefab: {fileID: 2658622645487082905, guid: d580eac50893423418c2f17ee61f2f5b, type: 3}

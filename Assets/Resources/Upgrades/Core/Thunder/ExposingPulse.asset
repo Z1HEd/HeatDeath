@@ -20,6 +20,7 @@ MonoBehaviour:
   evolutionPath: {fileID: 0}
   rarity: 2
   maxStacks: 2
+  investment: {fileID: 11400000, guid: 5ea83c6f0f0c4b98bd6423f2ccf1774e, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -39,8 +40,6 @@ MonoBehaviour:
         effects:
         - rid: 1001
         - rid: 1002
-        stacksRaiseStrength: 1
-        stacksRaiseDuration: 0
     - rid: 1002
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
       data:

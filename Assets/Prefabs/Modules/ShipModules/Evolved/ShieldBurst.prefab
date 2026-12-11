@@ -45,18 +45,13 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: d370143c156748f3a83651e4507ec588, type: 2}
-  features:
-  - rid: 1000
-  - rid: 1003
+  effects:
+  - rid: 1001
+  - rid: 1002
+  - rid: 1900
   references:
     version: 2
     RefIds:
-    - rid: 1000
-      type: {class: PassiveEffects, ns: , asm: Assembly-CSharp}
-      data:
-        effects:
-        - rid: 1001
-        - rid: 1002
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -89,23 +84,20 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
-    - rid: 1003
-      type: {class: Reaction, ns: , asm: Assembly-CSharp}
+    - rid: 1900
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
         condition:
           rid: 1004
         mode: 0
-        cooldown:
-          currentValue: 0
-          baseValue: 8
-          minValue: 0
-        responses:
+        cooldown: 8
+        effects:
         - rid: 1005
     - rid: 1004
       type: {class: ShieldsDownCondition, ns: , asm: Assembly-CSharp}
       data:
     - rid: 1005
-      type: {class: Explode, ns: , asm: Assembly-CSharp}
+      type: {class: ExplodeEffect, ns: , asm: Assembly-CSharp}
       data:
         explosion:
           prefab: {fileID: 5675550285233396970, guid: bb1ad54bce2548d488f95a2e660fbb4e, type: 3}

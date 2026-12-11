@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Mass Driver
   key: upgrade.railgun.massdriver
-  description: +1.5% damage per player level
+  description: +1% damage per player level, up to level 100
   boundModule: {fileID: 11400000, guid: 90240251ac9882a4e8ff2cb834625980, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 2
   maxStacks: 2
+  evolvedForm: {fileID: 11400000, guid: cd289e1d9cd945a8ba30039d47ac198a, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840331
@@ -39,6 +40,6 @@ MonoBehaviour:
           Percent: 0
         perLevel:
           Flat: 0
-          Percent: 1.5
+          Percent: 1
         targetTags:
         - {fileID: 11400000, guid: 65c0da86c909fd34d9e0f9b5856da51d, type: 2}

@@ -12,4 +12,8 @@ public class VisualEffect : Effect
 
     // Looks never wait behind each other: every one shows, and effects with the same prefab share one instance of it.
     public override bool SharesSlotWith(Effect other) => false;
+
+    // A look changes nothing, so only the effects it goes with make the target debuffed: Chain Grappler's chain closing
+    // before the lock doesn't.
+    public override bool IsDebuff => false;
 }

@@ -39,8 +39,6 @@ MonoBehaviour:
         effects:
         - rid: 7560140318346840732
         - rid: 7560140318346840733
-        stacksRaiseStrength: 0
-        stacksRaiseDuration: 0
     - rid: 7560140318346840733
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -48,6 +46,7 @@ MonoBehaviour:
           currentValue: 2.5
           baseValue: 2.5
           minValue: 0
+        stacking: 3
         prefab: {fileID: 6110000000000000003, guid: c7d9e75125e647f29dfdc32060209108, type: 3}
     - rid: 7560140318346840732
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -56,6 +55,7 @@ MonoBehaviour:
           currentValue: 2.5
           baseValue: 2.5
           minValue: 0
+        stacking: 3
         stat: 51
         statModifier:
           Flat: 1

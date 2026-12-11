@@ -9850,7 +9850,7 @@ Rigidbody2D:
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -9995,7 +9995,7 @@ MonoBehaviour:
         stat: 22
         statModifier:
           Flat: 0
-          Percent: 40
+          Percent: 20
         perLevel:
           Flat: 0
           Percent: 0
@@ -10070,7 +10070,7 @@ MonoBehaviour:
         stat: 22
         statModifier:
           Flat: 0
-          Percent: 100
+          Percent: 50
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
     - rid: 7682644111872491731
@@ -10269,7 +10269,7 @@ MonoBehaviour:
     minValue: 0
   shieldRegenDelay:
     currentValue: 0
-    baseValue: 2
+    baseValue: 1.5
     minValue: 0
   shieldRechargeTime:
     currentValue: 0

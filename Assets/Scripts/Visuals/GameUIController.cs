@@ -80,6 +80,7 @@ public class GameUIController : MonoBehaviour
         GameController.Instance.OnLevelChanged += UpdateLevelText;
         GameController.Instance.OnLevelChanged += StartDraftSequence;
         GameController.Instance.OnRunEnded += ShowRunOver;
+        GameController.Instance.OnPlayerSpawned += BindPlayer;
         EnemySpawnController.Instance.OnWaveChanged += UpdateWaveText;
 
         UpdateXPBar();
@@ -170,18 +171,24 @@ public class GameUIController : MonoBehaviour
             BindWeaponButton(replacement.gameObject, index);
     }
 
-    private void BindPlayer(GameObject playerObject)
+    // Every player ship: the drafted one, and one rebuilt when its core evolves. The old ship's own events go with it;
+    // only the button's click handler is the HUD's to remove.
+    private void BindPlayer(Player spawned)
     {
-        player = playerObject.GetComponent<Player>();
+        if (player is not null)
+            abilityButtonOverlay.button.clicked -= player.Ability.Activate;
+
+        player = spawned;
         player.CoreModule.OnHPShieldsChanged += UpdateBars;
         player.ModuleManager.OnModuleReplaced += OnModuleReplaced;
-        
+
         abilityButtonOverlay.button.clicked += player.Ability.Activate;
         player.Ability.OnCooldownChanged += abilityButtonOverlay.SetCooldownFill;
         player.Ability.OnDurationChanged += abilityButtonOverlay.SetDurationFill;
         player.Ability.OnIconChanged += abilityButtonOverlay.SetIcon;
         player.Ability.OnActivatableChanged += abilityButtonOverlay.SetClickable;
         abilityButtonOverlay.SetClickable(player.Ability.IsActivatable);
+        UpdateBars();
     }
     // Stopgap run end: the game freezes until a tap restarts it. The death animation and run end screen
     // come with the UI pass.
@@ -336,15 +343,22 @@ public class GameUIController : MonoBehaviour
                 if (opt.IsEvolution)
                 {
                     ClearRarityClasses(optionButtons[i]);
+                    // The upgrades that evolve with it go in a tooltip later (user, F2), not on the card.
                     optionButtons[i].text = $"[Evolution] {opt.Path.DisplayName}\n{opt.Module.DisplayName} · evolve\n{opt.Path.Description}";
                     return;
                 }
 
                 UpgradeDefinition upgrade = opt.Upgrade;
                 ApplyRarityClass(optionButtons[i], upgrade.Rarity);
-                optionButtons[i].text = $"[{upgrade.Rarity}] {upgrade.DisplayName}\n{DescribeSlot(upgrade)}\n{upgrade.Description}";
+                optionButtons[i].text = $"[{upgrade.Rarity}] {upgrade.DisplayName}\n{DescribeSlot(upgrade)}\n{upgrade.Description}" +
+                                        ModuleBonusLine(upgrade.Investment, InvestmentDefinition.PicksOf(upgrade));
             });
     }
+
+    // What the pick grows besides its effect, in grey and worded as the module's, so it doesn't read as part of the
+    // upgrade (user, F2). A tooltip may replace it in the UI pass.
+    private static string ModuleBonusLine(InvestmentDefinition investment, float picks) =>
+        investment != null ? $"\n<color=#9A9A9A>{investment.CardLine(picks)}</color>" : "";
 
     // Where the pick goes, counted after it: "Cannon · new slot 2/3", "Core · stack 3/4", "Minigun · infinite ×5".
     private string DescribeSlot(UpgradeDefinition upgrade)
@@ -402,13 +416,8 @@ public class GameUIController : MonoBehaviour
                 return;
 
             RecordDraft("Ship", currentShipOptions, index, ship => ship.name);
-            GameObject playerObject = GameController.Instance.SpawnPlayer(currentShipOptions[index]);
-            if (playerObject != null)
-            {
-                BindPlayer(playerObject);
-                UpdateBars();
-            }
-
+            // The HUD binds to it through OnPlayerSpawned.
+            GameController.Instance.SpawnPlayer(currentShipOptions[index]);
             pendingShipDrafts--;
         }
         else if (pendingWeaponDrafts > 0)

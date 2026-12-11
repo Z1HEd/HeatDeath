@@ -71,8 +71,8 @@ MonoBehaviour:
     baseValue: 10
     minValue: 0
   damage:
-    currentValue: 15
-    baseValue: 15
+    currentValue: 8
+    baseValue: 8
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 1
@@ -5252,8 +5252,8 @@ MonoBehaviour:
     baseValue: 10
     minValue: 0
   damage:
-    currentValue: 15
-    baseValue: 15
+    currentValue: 8
+    baseValue: 8
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 1
@@ -5499,8 +5499,8 @@ MonoBehaviour:
     baseValue: 10
     minValue: 0
   damage:
-    currentValue: 15
-    baseValue: 15
+    currentValue: 8
+    baseValue: 8
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 1
@@ -5702,7 +5702,7 @@ MonoBehaviour:
   firePoint: {fileID: 1378227089662196627}
   fireCooldown:
     currentValue: 0
-    baseValue: 1.5
+    baseValue: 1.75
     minValue: 0
   timeScale:
     currentValue: 1
@@ -5719,19 +5719,19 @@ MonoBehaviour:
   projectilePrefab: {fileID: 7383371667686300248, guid: 02383f17f405bb74ebe65694e48d20b1, type: 3}
   projectileSpeed:
     currentValue: 8
-    baseValue: 8
+    baseValue: 7
     minValue: 0
   damage:
-    currentValue: 50
-    baseValue: 50
+    currentValue: 30
+    baseValue: 30
     minValue: 0
   shieldDamageMultiplier:
-    currentValue: 0.75
-    baseValue: 0.75
+    currentValue: 0.5
+    baseValue: 0.5
     minValue: -1
   hpDamageMultiplier:
-    currentValue: 1.4
-    baseValue: 1.4
+    currentValue: 1.5
+    baseValue: 1.5
     minValue: -1
   backstabMultiplier:
     currentValue: 1
@@ -5754,12 +5754,12 @@ MonoBehaviour:
     baseValue: 0
     minValue: 0
   blastDiameter:
-    currentValue: 1
-    baseValue: 1
+    currentValue: 2.5
+    baseValue: 2.5
     minValue: 0
   seekingRange:
     currentValue: 5
-    baseValue: 5
+    baseValue: 4.5
     minValue: 0
   loadedSprite: {fileID: 21300000, guid: 8efac6b2a71ff2049ad237d20bca2742, type: 3}
   emptySprite: {fileID: 21300000, guid: 91c95e7eaecf92f409fea676d191e5e9, type: 3}
@@ -6548,37 +6548,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: e65e43174169450f8ddad58692589d91, type: 2}
-  features:
-  - rid: 1000
+  effects:
+  - rid: 1002
   references:
     version: 2
     RefIds:
-    - rid: 1000
-      type: {class: Reaction, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 1001
-        mode: 1
-        cooldown:
-          currentValue: 0
-          baseValue: 15
-          minValue: 0
-        responses:
-        - rid: 1002
     - rid: 1001
       type: {class: AliveForCondition, ns: , asm: Assembly-CSharp}
       data:
         seconds: 8
     - rid: 1002
-      type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        condition:
+          rid: 1001
+        mode: 1
+        cooldown: 15
         effects:
         - rid: 1010
         - rid: 1011
         - rid: 1012
         - rid: 1013
         - rid: 1014
-        afterEffects:
+        - rid: 1100
+    - rid: 1100
+      type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        effects:
         - rid: 1020
         - rid: 1021
         - rid: 1022

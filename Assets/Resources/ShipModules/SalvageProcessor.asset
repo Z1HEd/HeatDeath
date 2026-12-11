@@ -19,6 +19,7 @@ MonoBehaviour:
   evolutionPaths:
   - {fileID: 11400000, guid: 081f371cf2cf45c097bc213abddedfa7, type: 2}
   - {fileID: 11400000, guid: d064fd6c38954924885ab3f65367a28a, type: 2}
+  investment: {fileID: 11400000, guid: 4a389698edeb4f0094c0943974d16890, type: 2}
   key: shipmodule.salvageprocessor
   description: +30% scrap.
   modulePrefab: {fileID: 4793936374247436020, guid: 3edfd6207e434d08a3f504fcc55d22ba, type: 3}

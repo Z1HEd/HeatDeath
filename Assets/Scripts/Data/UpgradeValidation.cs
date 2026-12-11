@@ -38,11 +38,15 @@ public static class UpgradeValidation
         {
             if (module.BaseDefinition != null && !shipCores.Contains(module))
                 problems.Add($"{module.name}: only a ship's core may have a base definition");
-            if (IsCore(module) && module.EvolutionPaths.Count > 0)
-                problems.Add($"{module.name}: core evolution isn't implemented yet, so cores can't have paths");
             foreach (var path in module.EvolutionPaths)
-                CheckPath(module, path, problems);
+                CheckPath(module, path, IsCore(module), problems);
         }
+
+        // Every pick grows a Module bonus, so every drafted module names an investment.
+        foreach (var module in Resources.LoadAll<ModuleDefinition>("Weapons").Concat(Resources.LoadAll<ModuleDefinition>("ShipModules"))
+                                        .Concat(shipCores))
+            if (module.Investment == null)
+                problems.Add($"{module.name}: no investment, so its picks grow no Module bonus");
 
         foreach (var listings in modules.SelectMany(m => m.EvolutionPaths.Where(p => p != null).Select(p => (module: m, path: p)))
                                         .GroupBy(entry => entry.path).Where(g => g.Count() > 1))
@@ -60,6 +64,8 @@ public static class UpgradeValidation
 
             if (!(bound is WeaponDefinition || bound is ShipModuleDefinition || IsCore(bound)))
                 problems.Add($"{upgrade.name}: bound to {bound.name}; bind it to a weapon, a ship module, a ship's core, or the shared core");
+            if (upgrade.Investment == null)
+                problems.Add($"{upgrade.name}: grows no Module bonus; give it or {bound.name} an investment");
             if (!upgrade.IsInfinite && upgrade.MaxStacks < 1)
                 problems.Add($"{upgrade.name}: max stacks below 1");
 
@@ -73,6 +79,21 @@ public static class UpgradeValidation
             else if (upgrade.EvolutionPath != null)
                 problems.Add($"{upgrade.name}: has a path but isn't an evolution upgrade");
 
+            UpgradeDefinition evolved = upgrade.EvolvedForm;
+            if (evolved != null)
+            {
+                if (upgrade.Role != UpgradeRole.Base)
+                    problems.Add($"{upgrade.name}: only base upgrades have an evolved form");
+                if (evolved.Role != UpgradeRole.Evolved)
+                    problems.Add($"{upgrade.name}: its evolved form {evolved.name} needs the Evolved role");
+                if (evolved.BoundModule != bound)
+                    problems.Add($"{upgrade.name}: its evolved form {evolved.name} must be bound to {bound.name} too");
+                if (evolved.MaxStacks < upgrade.MaxStacks)
+                    problems.Add($"{upgrade.name}: its evolved form {evolved.name} has fewer max stacks, so the stacks wouldn't fit");
+            }
+            if (upgrade.Role == UpgradeRole.Evolved && upgrades.Count(u => u.EvolvedForm == upgrade) != 1)
+                problems.Add($"{upgrade.name}: an evolved upgrade needs exactly one base upgrade in Resources/Upgrades that evolves into it");
+
             if (upgrade.IsInfinite)
             {
                 if (IsCore(bound))
@@ -82,17 +103,35 @@ public static class UpgradeValidation
         }
         foreach (var pair in infiniteCounts.Where(p => p.Value > 1))
             problems.Add($"{pair.Key.name}: {pair.Value} infinite upgrades, at most 1 allowed");
+        // The infinite upgrade unlocks once the evolution slot holds a max-stack upgrade, so each path needs one.
+        foreach (var module in infiniteCounts.Keys)
+            foreach (var path in module.EvolutionPaths.Where(p => p != null && !upgrades.Any(u => u.EvolutionPath == p)))
+                problems.Add($"{path.name}: no evolution upgrade, so {module.name}'s infinite upgrade never unlocks on it");
 
         foreach (var problem in problems)
             Debug.LogWarning($"Upgrade validation: {problem}");
         return problems.Count;
     }
 
-    private static void CheckPath(ModuleDefinition module, EvolutionPathDefinition path, List<string> problems)
+    private static void CheckPath(ModuleDefinition module, EvolutionPathDefinition path, bool isCore,
+        List<string> problems)
     {
         if (path == null)
         {
             problems.Add($"{module.name}: empty evolution path entry");
+            return;
+        }
+
+        // A core's path is a whole player ship, rebuilt with the build. Its core keeps the definition, so the core's
+        // upgrades carry over.
+        if (isCore)
+        {
+            Player evolvedShip = path.EvolvedPrefab != null ? path.EvolvedPrefab.GetComponent<Player>() : null;
+            ShipCoreModule evolvedCore = evolvedShip != null ? evolvedShip.GetComponentInChildren<ShipCoreModule>() : null;
+            if (evolvedShip == null)
+                problems.Add($"{path.name}: a core's path needs an evolved player ship prefab");
+            else if (evolvedCore == null || evolvedCore.ModuleDefinition != module)
+                problems.Add($"{path.name}: the evolved ship's core must keep {module.name}'s definition, so upgrades carry over");
             return;
         }
 

@@ -159,12 +159,12 @@ MonoBehaviour:
     baseValue: 15
     minValue: 0
   shieldDamageMultiplier:
-    currentValue: 0.75
-    baseValue: 0.75
+    currentValue: 0.5
+    baseValue: 0.5
     minValue: -1
   hpDamageMultiplier:
-    currentValue: 1.4
-    baseValue: 1.4
+    currentValue: 1.5
+    baseValue: 1.5
     minValue: -1
   backstabMultiplier:
     currentValue: 1
@@ -15445,38 +15445,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: eb1345f1039a4c1a9898bcccf63a5e28, type: 2}
-  features:
-  - rid: 1000
+  effects:
+  - rid: 1002
   references:
     version: 2
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 1000
-      type: {class: Reaction, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 1001
-        mode: 0
-        cooldown:
-          currentValue: 0
-          baseValue: 8
-          minValue: 0
-        responses:
-        - rid: 1002
     - rid: 1001
       type: {class: UnderFireCondition, ns: , asm: Assembly-CSharp}
       data:
         hits: 5
         seconds: 3
     - rid: 1002
-      type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        condition:
+          rid: 1001
+        mode: 0
+        cooldown: 8
         effects:
         - rid: 1010
         - rid: 1011
         - rid: 1012
-        afterEffects: []
+        - rid: 1013
     - rid: 1010
       type: {class: GhostEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -15510,6 +15502,24 @@ MonoBehaviour:
           baseValue: 1.5
           minValue: 0
         prefab: {fileID: 6110000000000000003, guid: 0ece53ef3c8a4858b77003c867d57bea, type: 3}
+    - rid: 1013
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 1.5
+          baseValue: 1.5
+          minValue: 0
+        stat: 26
+        statModifier:
+          Flat: 1
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        condition:
+          rid: -2
 --- !u!1001 &470930467456269240
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -20,10 +20,18 @@ public class BurstThrusterModule : MovementModule
     private const float BrakingSafety      = 0.9f;
     private const float SteeringSpeedRatio = 0.25f;
 
+    // Steering between bursts: a burst counts as above full speed.
+    protected override float CruiseSpeed => maxSpeed * SteeringSpeedRatio;
+
     private float cooldownTimer = 0f;
     private bool recharging;
+    // Game time of the last burst, for BurstedWithinCondition.
+    public float LastBurstTime { get; private set; } = float.NegativeInfinity;
     // After a burst, until the ship slows to steering speed.
     private bool coasting;
+
+    // Ready to burst at once (InstantReloadEffect; Juggernaut's chain rams).
+    public override void Reload() => cooldownTimer = 0f;
 
     private void Update()
     {
@@ -40,16 +48,23 @@ public class BurstThrusterModule : MovementModule
         if (cooldownTimer > 0f || Time.timeScale <= 0f)
             return;
 
+        // The player bursts on any press off the ship itself; a pilot whenever its target jumps far enough.
         Vector2 target = targetPosition;
-        if (ship is Player && !TryGetPressedPoint(out target))
-            return;
+        float minDistance = StopDistance*maxSpeed;
+        if (ship is Player)
+        {
+            if (!TryGetPressedPoint(out target))
+                return;
+            minDistance = ship.HullRadius;
+        }
 
         Vector2 toTarget = target - body.position;
-        if (toTarget.magnitude > StopDistance*maxSpeed)
+        if (toTarget.magnitude > minDistance)
         {
             // The burst sets its own velocity; a push the ship is carrying stays on top of it.
             body.linearVelocity = Knockback + toTarget.normalized * maxSpeed;
             coasting = true;
+            LastBurstTime = Time.time;
             cooldownTimer = burstCooldown;
             recharging = true;
             ship.EffectManager.SetEffects(this, EmitEffects(whileRecharging));

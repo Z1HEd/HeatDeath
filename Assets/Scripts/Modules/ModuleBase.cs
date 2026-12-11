@@ -8,6 +8,10 @@ public abstract class ModuleBase: MonoBehaviour
     protected Ship ship;
     public Ship Ship => ship;
     public ModuleDefinition ModuleDefinition => moduleDefinition;
+    // Events this module counts, whatever they are for it (Chain Grappler: each ship its chains take hold of, through
+    // ModuleEventEffect), for ModuleEventCondition. A replaced module (evolution) starts again from 0.
+    public int EventCount { get; private set; }
+    public float LastEventTime { get; private set; } = float.NegativeInfinity;
     // The modifiers effects give this module's stats, rebuilt on every recalculation.
     private readonly StatModifiers currentModifiers = new StatModifiers();
     // On-hit effects that effects (upgrades) give this module, rebuilt on every recalculation like the modifiers.
@@ -66,8 +70,24 @@ public abstract class ModuleBase: MonoBehaviour
         currentModifiers.AddForHits(stat, condition, modifier);
     }
 
-    // Copies effects for this module to hand out. Its Duration modifier scales the copies' durations.
-    protected List<Effect> EmitEffects(IReadOnlyList<Effect> templates, float times = 1f)
+    // A number an effect hands out on this module's behalf (a trigger's cooldown, a repair's share), under the same
+    // modifiers as the module's own stat of that type.
+    public float Resolve(StatType stat, float baseValue, float minValue = 0f) =>
+        currentModifiers.Get(stat).ApplyTo(baseValue, minValue);
+
+    public StatModifiers Modifiers => currentModifiers;
+
+    public void RecordEvent()
+    {
+        EventCount++;
+        LastEventTime = Time.time;
+    }
+
+    // Ready to use at once: a weapon's next shot, a burst (InstantReloadEffect). Modules without a reload ignore it.
+    public virtual void Reload() {}
+
+    // Copies effects for this module to hand out. Its Duration modifier scales the copies' durations, except fixed ones.
+    public List<Effect> EmitEffects(IReadOnlyList<Effect> templates, float times = 1f)
     {
         StatModifier durationModifier = currentModifiers.Get(StatType.Duration);
 
@@ -78,7 +98,8 @@ public abstract class ModuleBase: MonoBehaviour
                 continue;
 
             Effect copy = template.Copy(times);
-            copy.ModifyDuration(durationModifier);
+            if (!copy.HasFixedDuration)
+                copy.ModifyDuration(durationModifier);
             copy.OnEmittedBy(this);
             result.Add(copy);
         }
@@ -89,34 +110,32 @@ public abstract class ModuleBase: MonoBehaviour
 
     // Copies for one shot: the module's own on-hit effects (times the strength) plus the granted sets with their
     // chances, which each hit rolls.
-    protected HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float times = 1f)
+    public HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float times = 1f)
     {
-        var granted = new List<(float chance, List<Effect> effects)>(grantedHitEffects.Count);
+        var granted = new List<(float chance, HitCondition condition, List<Effect> effects)>(grantedHitEffects.Count);
         foreach (var set in grantedHitEffects)
-            granted.Add((set.Chance, EmitEffects(set.Effects)));
+            granted.Add((set.Chance, set.Condition, EmitEffects(set.Effects)));
         return new HitEffects(EmitEffects(own, times), granted);
     }
 
     // The same, plus one more set rolled at its own chance: a weapon's built-in chance effect (Ball Lightning's slow).
     protected HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float extraChance, IReadOnlyList<Effect> extra)
     {
-        var granted = new List<(float chance, List<Effect> effects)>(grantedHitEffects.Count + 1)
-            { (extraChance, EmitEffects(extra)) };
+        var granted = new List<(float chance, HitCondition condition, List<Effect> effects)>(grantedHitEffects.Count + 1)
+            { (extraChance, null, EmitEffects(extra)) };
         foreach (var set in grantedHitEffects)
-            granted.Add((set.Chance, EmitEffects(set.Effects)));
+            granted.Add((set.Chance, set.Condition, EmitEffects(set.Effects)));
         return new HitEffects(EmitEffects(own), granted);
     }
 
     public void GrantBuffEffects(BuffEffectsEffect granted) => grantedBuffEffects.Add(granted);
 
-    // Copies for one buff: the module's own effects plus those upgrades add to this part of it, all at times the
-    // strength.
-    protected List<Effect> EmitBuffEffects(IReadOnlyList<Effect> own, float times, BuffPart part = BuffPart.During)
+    // Copies for one buff: the module's own effects plus those upgrades add to it, all at times the strength.
+    public List<Effect> EmitBuffEffects(IReadOnlyList<Effect> own, float times)
     {
         List<Effect> result = EmitEffects(own, times);
         foreach (var granted in grantedBuffEffects)
-            if (granted.Part == part)
-                result.AddRange(EmitEffects(granted.Effects, times));
+            result.AddRange(EmitEffects(granted.Effects, times));
         return result;
     }
 

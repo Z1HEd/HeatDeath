@@ -21,7 +21,7 @@ public abstract class ShipCondition : Condition
     public abstract bool Holds(Ship ship);
 }
 
-// A ship condition that tracks events the ship counts (kills, hull hits), so a reaction can run once per event.
+// A ship condition that tracks events the ship counts (kills, hull hits), so a trigger can fire once per event.
 [Serializable]
 public abstract class EventCondition : ShipCondition
 {

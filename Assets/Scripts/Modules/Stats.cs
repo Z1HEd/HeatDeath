@@ -70,6 +70,14 @@ public enum StatType
     Lifesteal = 63,
     Untargetable = 64,
     BackstabAngle = 65,
+    HullRepairDelay = 66,
+    HullRepairTime = 67,
+    HullRepairSpeed = 68,
+    SteadyDamage = 69,
+    OwnHullDamage = 70,
+    Anchored = 71,
+    // Extra pulls each tether makes after its first (Tether's Echoing Pull).
+    TetherPulls = 72,
 }
 
 [Serializable]
@@ -207,6 +215,9 @@ public sealed class ResourceStat : FloatStat
 
     public ResourceStat(StatType type, float baseValue, float minValue) : base(type, baseValue, minValue) { }
 
+    // A new stat with the same type, base, and minimum, without modifiers until it's recalculated.
+    public ResourceStat Copy() => new ResourceStat(Type, BaseValue, MinValue);
+
     public float MaxValue => maxValue;
     // Current/max, or 0 when the max is 0 (e.g. cut by -100%), so callers never divide by 0.
     public float Fraction => maxValue > 0f ? currentValue / maxValue : 0f;
@@ -234,6 +245,12 @@ public sealed class ResourceStat : FloatStat
     public void AddCurrent(float value)
     {
         currentValue = Mathf.Clamp(currentValue + value, 0f, maxValue);
+    }
+
+    // Sets the current value to this share of the max, as Fraction reads it.
+    public void SetFraction(float share)
+    {
+        currentValue = Mathf.Clamp01(share) * maxValue;
     }
 
     // Returns true only on the call that reaches 0.
@@ -270,9 +287,14 @@ public sealed class ResourceStat : FloatStat
 [Serializable]
 public sealed class ScalarStat : FloatStat
 {
+    [NonSerialized] private StatModifier modifier;
+
     public ScalarStat() { }
 
     public ScalarStat(StatType type, float baseValue, float minValue) : base(type, baseValue, minValue) { }
+
+    // A new stat with the same type, base, and minimum, without modifiers until it's recalculated.
+    public ScalarStat Copy() => new ScalarStat(Type, BaseValue, MinValue);
 
     public override void Initialize()
     {
@@ -281,8 +303,13 @@ public sealed class ScalarStat : FloatStat
 
     public override void Recalculate(StatModifiers modifiers)
     {
-        currentValue = CalculateModifiedValue(modifiers);
+        modifier = GetModifier(modifiers);
+        currentValue = modifier.ApplyTo(baseValue, minValue);
     }
+
+    // The value with extra added to the base, under the same modifiers: a base that depends on something else, such
+    // as Crushing Weight's share of the ship's own max hull in its ram damage.
+    public float WithBase(float extra) => modifier.ApplyTo(baseValue + extra, minValue);
 }
 
 // A scalar read per hit, such as damage taken: modifiers with a hit condition count only for the hits that meet it.

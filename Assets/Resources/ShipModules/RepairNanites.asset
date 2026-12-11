@@ -19,6 +19,7 @@ MonoBehaviour:
   evolutionPaths:
   - {fileID: 11400000, guid: 0a2f675bc0d942a3ad895bf934e07b2c, type: 2}
   - {fileID: 11400000, guid: 37db3dcdd9d44d69afd2e66be322c882, type: 2}
+  investment: {fileID: 11400000, guid: 8c720ba78ff64fc995cb35a3d1475499, type: 2}
   key: shipmodule.repairnanites
   description: Repairs 0.6% of max hull per second, even under fire.
   modulePrefab: {fileID: 3877480133443801815, guid: d05357a2e74f4ffd9ec411bb740c5337, type: 3}

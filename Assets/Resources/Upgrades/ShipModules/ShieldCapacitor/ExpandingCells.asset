@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Expanding Cells
   key: upgrade.shieldcapacitor.expandingcells
-  description: Max shields +0.75% per level
+  description: Max shields +0.75% per level, up to level 100
   boundModule: {fileID: 11400000, guid: d370143c156748f3a83651e4507ec588, type: 2}
   role: 0
   evolutionPath: {fileID: 0}

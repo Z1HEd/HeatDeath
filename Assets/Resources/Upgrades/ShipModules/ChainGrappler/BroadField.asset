@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: BroadField
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Broad Field
+  key: upgrade.chaingrappler.broadfield
+  description: Each ram that chains an enemy also chains every enemy within 3 units of your ship
+  boundModule: {fileID: 11400000, guid: a0a7e53b542448dda8b1eb0ffdb0ed85, type: 2}
+  role: 3
+  evolutionPath: {fileID: 0}
+  rarity: 3
+  maxStacks: 1
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  effects:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BuffEffectsEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        targetTags:
+        - {fileID: 11400000, guid: eb85db8c3096465aa4d737eb0462ff7b, type: 2}
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: ExplodeEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        explosion:
+          prefab: {fileID: 1133005923261843929, guid: 37a5f90da4b84679b72f12c1f6dee69d, type: 3}
+          diameter:
+            currentValue: 0
+            baseValue: 6
+            minValue: 0.01
+          damage:
+            currentValue: 0
+            baseValue: 0
+            minValue: 0
+          percentMaxHullDamage:
+            currentValue: 0
+            baseValue: 0
+            minValue: 0
+          shieldDamageMultiplier:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          hpDamageMultiplier:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          backstabMultiplier:
+            currentValue: 0
+            baseValue: 1
+            minValue: 0
+          knockback:
+            currentValue: 0
+            baseValue: 0
+            minValue: 0
+          detectLayer: 9
+        hitEffects: []
+        hitLook: {fileID: 6140000000000000003, guid: 139d88907b024acd96dd7217c70a44fd, type: 3}

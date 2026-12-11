@@ -5183,16 +5183,24 @@ MonoBehaviour:
   - rid: 7560140318346838968
   - rid: 7560140318346838969
   - rid: 7682644111872491743
-  afterEffects:
-  - rid: 7682644111872491801
-  - rid: 7682644111872491802
-  - rid: 7682644111872491803
-  - rid: 7682644111872491804
-  - rid: 7682644111872491805
-  - rid: 7682644111872491806
+  - rid: 7682644111872491900
   references:
     version: 2
     RefIds:
+    - rid: 7682644111872491900
+      type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        effects:
+        - rid: 7682644111872491801
+        - rid: 7682644111872491802
+        - rid: 7682644111872491803
+        - rid: 7682644111872491804
+        - rid: 7682644111872491805
+        - rid: 7682644111872491806
     - rid: 7560140318346838961
       type: {class: GhostEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -5549,7 +5557,7 @@ MonoBehaviour:
     minValue: 0
   shieldRegenDelay:
     currentValue: 0
-    baseValue: 4
+    baseValue: 3
     minValue: 0
   hpRegen:
     currentValue: 0

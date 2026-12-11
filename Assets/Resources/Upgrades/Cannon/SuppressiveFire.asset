@@ -20,6 +20,7 @@ MonoBehaviour:
   evolutionPath: {fileID: 0}
   rarity: 1
   maxStacks: 3
+  evolvedForm: {fileID: 11400000, guid: 761538707aac49cfbe979fa65fe8a76b, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840111
@@ -39,8 +40,6 @@ MonoBehaviour:
         effects:
         - rid: 7560140318346840112
         - rid: 7560140318346840113
-        stacksRaiseStrength: 0
-        stacksRaiseDuration: 0
     - rid: 7560140318346840113
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -48,6 +47,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        stacking: 3
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
     - rid: 7560140318346840112
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -56,6 +56,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        stacking: 3
         stat: 22
         statModifier:
           Flat: 0

@@ -7,6 +7,9 @@ public abstract class MovementModule : ModuleBase
              "has some, so knockback fades on its own; thrust makes up for it while flying. Debuffs that leave a " +
              "ship drifting raise it, so it slows down to a stop.")]
     [SerializeField] private ScalarStat drag = new ScalarStat(StatType.Drag, 2f, 0f);
+    [Tooltip("While true, nothing moves the ship: not its thrusters, pushes, or ships running into it (Fortress's " +
+             "anchor). It still rams what runs into it.")]
+    [SerializeField] private BoolStat anchored = new BoolStat(StatType.Anchored, false);
 
     protected Rigidbody2D body;
     // Where the ship's controls want it to go.
@@ -22,6 +25,11 @@ public abstract class MovementModule : ModuleBase
     protected Vector2 Knockback => ship != null ? ship.KnockbackVelocity : Vector2.zero;
     protected Vector2 OwnVelocity => body.linearVelocity - Knockback;
 
+    // The ship's own speed, pushes left out, as a share of its cruising speed: 1 at full speed (Steady Aim).
+    public float SpeedShare => CruiseSpeed > 0f ? OwnVelocity.magnitude / CruiseSpeed : 1f;
+    // The top speed of its normal flight.
+    protected virtual float CruiseSpeed => maxSpeed;
+
     public void SetTargetPosition(Vector2 position) => targetPosition = position;
 
     protected override void Awake()
@@ -36,8 +44,20 @@ public abstract class MovementModule : ModuleBase
 
         stats.Add(maxSpeed);
         stats.Add(drag);
+        stats.Add(anchored);
     }
 
-    protected override void OnStatsChanged() => body.linearDamping = drag;
+    protected override void OnStatsChanged()
+    {
+        body.linearDamping = drag;
+        // The body's position is frozen; its rotation keeps the prefab's setting.
+        bool wasAnchored = (body.constraints & RigidbodyConstraints2D.FreezePosition) != 0;
+        body.constraints = anchored
+            ? body.constraints | RigidbodyConstraints2D.FreezePosition
+            : body.constraints & ~RigidbodyConstraints2D.FreezePosition;
+        // Anchoring drops the motion it had, pushes included, so none of it carries on when the anchor ends.
+        if (anchored && !wasAnchored && ship != null)
+            ship.ScaleVelocity(0f);
+    }
 }
    

@@ -20,6 +20,7 @@ MonoBehaviour:
   evolutionPath: {fileID: 0}
   rarity: 1
   maxStacks: 3
+  investment: {fileID: 11400000, guid: e2363e55a151442d9e539146665d1a80, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000

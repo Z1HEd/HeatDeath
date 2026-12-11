@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A ship's effects come in two ways: effects an owner holds (SetEffects: upgrades, abilities, ship-module features,
+// A ship's effects come in two ways: effects an owner holds (SetEffects: upgrades, abilities, ship modules,
 // enemy scaling, dev shortcuts), and effects attackers put on the ship (AddHitEffect).
 [RequireComponent(typeof(Ship))]
 public class EffectManager : MonoBehaviour
@@ -17,9 +17,12 @@ public class EffectManager : MonoBehaviour
     private readonly Dictionary<Effect, object> effectSources = new Dictionary<Effect, object>();
     private Ship ship;
     private bool shouldRecalculate = false;
+    // The effects this frame updates: a trigger firing can add and remove effects meanwhile.
+    private readonly List<Effect> updating = new List<Effect>();
 
-    // Carries any on-hit effect (from an attacker), waiting ones included: a slow, stun, jam, and so on.
-    public bool HasHitEffects => hitEffects.Count > 0;
+    // Carries any on-hit debuff (from an attacker), waiting ones included: a slow, stun, jam, and so on. A delayed
+    // effect still waiting to land doesn't count.
+    public bool HasDebuffs => hitEffects.Exists(e => e.IsDebuff);
 
     private void Awake()
     {
@@ -28,16 +31,18 @@ public class EffectManager : MonoBehaviour
 
     private void Update()
     {
-        for (int i = 0; i < activeEffects.Count;)
+        updating.Clear();
+        updating.AddRange(activeEffects);
+        foreach (var effect in updating)
         {
+            // Removed meanwhile: a trigger replaced its buff.
+            if (!activeEffects.Contains(effect))
+                continue;
             // A waiting effect's time runs, but it doesn't act: a waiting DOT doesn't tick.
-            Effect effect = activeEffects[i];
             bool running = waitingEffects.Contains(effect)
                 ? effect.Elapse(Time.deltaTime)
                 : effect.Update(Time.deltaTime);
-            if (running)
-                i++;
-            else
+            if (!running)
                 RemoveEffect(effect);
         }
 
@@ -70,6 +75,23 @@ public class EffectManager : MonoBehaviour
         shouldRecalculate = true;
     }
 
+    // Applies the effects to the modules now instead of on the next frame: a trigger's invincibility has to stop the
+    // rest of a volley that lands in the same physics step.
+    public void RecalculateNow()
+    {
+        shouldRecalculate = false;
+        ReapplyEffects();
+    }
+
+    // Instant effects act and are never kept (see Effect.IsInstant).
+    private bool ApplyIfInstant(Effect effect)
+    {
+        if (!effect.IsInstant)
+            return false;
+        effect.ApplyToShip(ship);
+        return true;
+    }
+
     private void AddEffect(Effect effect)
     {
         activeEffects.Add(effect);
@@ -83,11 +105,14 @@ public class EffectManager : MonoBehaviour
     // ends. Effects that owners hold stack: see SetEffects.
     public void AddHitEffect(Effect effect)
     {
+        if (ApplyIfInstant(effect))
+            return;
+
         foreach (var current in hitEffects)
         {
             if (current.Template == effect.Template && IsEquallyStrong(current, effect))
             {
-                current.ExtendTo(effect.TimeLeft);
+                current.OnRepeated(effect);
                 return;
             }
         }
@@ -128,6 +153,9 @@ public class EffectManager : MonoBehaviour
 
         foreach (var effect in effects)
         {
+            if (ApplyIfInstant(effect))
+                continue;
+
             Effect old = previous.Find(e => e.Template == effect.Template);
             if (old != null)
             {
@@ -152,15 +180,40 @@ public class EffectManager : MonoBehaviour
             RemoveEffect(leftover);
     }
 
-    public void ClearEffects(object source)
+    // Removes the owner's effects: the module or upgrade that held them is gone.
+    public void ClearEffects(object source) => RemoveSourced(source, false);
+
+    // The owner's buff is over (an ability ended, a trigger's buff ran its length): its effects are removed, and those
+    // that act when a buff ends do so first (a DelayedEffect hands out its after phase).
+    public void EndEffects(object source) => RemoveSourced(source, true);
+
+    private void RemoveSourced(object source, bool ending)
     {
-        if (sourcedEffects.TryGetValue(source, out List<Effect> effects))
-            foreach (var effect in new List<Effect>(effects))
-                RemoveEffect(effect);
+        if (!sourcedEffects.TryGetValue(source, out List<Effect> effects))
+            return;
+        foreach (var effect in new List<Effect>(effects))
+        {
+            if (ending)
+                effect.OnBuffEnded(ship);
+            RemoveEffect(effect);
+        }
     }
+
+    // Whether it came from an attacker (AddHitEffect) rather than an owner. Known from when it's applied.
+    public bool IsHitEffect(Effect effect) => hitEffects.Contains(effect);
 
     // Whether any effect the owner set is still running.
     public bool HasEffects(object source) => sourcedEffects.ContainsKey(source);
+
+    // A hit is about to destroy the ship: the first trigger that fires on a lethal hit saves it (a cheat death).
+    // Indexed, since firing recalculates and so rebuilds the list.
+    public bool TrySaveFromDeath()
+    {
+        for (int i = 0; i < appliedEffects.Count; i++)
+            if (appliedEffects[i] is TriggerEffect trigger && trigger.SavesFromDeath())
+                return true;
+        return false;
+    }
 
     private static bool IsEquallyStrong(Effect a, Effect b) => a.IsAtLeastAsStrongAs(b) && b.IsAtLeastAsStrongAs(a);
 

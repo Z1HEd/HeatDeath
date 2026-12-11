@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Veteran Crew
   key: upgrade.yamato.veterancrew
-  description: All weapons deal +0.4% damage per level
+  description: All weapons deal +0.4% damage per level, up to level 100
   boundModule: {fileID: 11400000, guid: f1e3ee8b77224fd782c2747f8ed6bda8, type: 2}
   role: 0
   evolutionPath: {fileID: 0}

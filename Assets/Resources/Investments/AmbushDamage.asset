@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56c3b3afa4f24e32867e6ad9ec5cc0eb, type: 3}
+  m_Name: AmbushDamage
+  m_EditorClassIdentifier: Assembly-CSharp::InvestmentDefinition
+  percentPerPick: 6
+  cardText: weapon damage for 4 s after Ghost
+  effects:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BuffEffectsEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4fb8ae92169d4e368a82d54dedc5505d, type: 2}
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        effects:
+        - rid: 1002
+    - rid: 1002
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 4
+          baseValue: 4
+          minValue: 0
+        stacking: 0
+        stat: 6
+        statModifier:
+          Flat: 0
+          Percent: 6
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}

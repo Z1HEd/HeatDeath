@@ -7,9 +7,13 @@ public class ModuleManager : MonoBehaviour
 {
     private readonly List<ModuleBase> modules = new List<ModuleBase>();
     private readonly List<WeaponDefinition> weaponDefinitions = new List<WeaponDefinition>();
+    private readonly List<ShipModuleDefinition> shipModuleDefinitions = new List<ShipModuleDefinition>();
 
     // Every installed module, for code that runs each frame: no list is made.
     public IReadOnlyList<ModuleBase> Modules => modules;
+    // The drafted weapons and ship modules, in the order they were added (Yamato's copy isn't drafted).
+    public IReadOnlyList<WeaponDefinition> WeaponDefinitions => weaponDefinitions;
+    public IReadOnlyList<ShipModuleDefinition> ShipModuleDefinitions => shipModuleDefinitions;
     public List<MovementModule> MovementModules => GetModules<MovementModule>();
     public List<WeaponModule> WeaponModules => GetModules<WeaponModule>();
     [SerializeField]
@@ -18,7 +22,8 @@ public class ModuleManager : MonoBehaviour
     // The old module and its replacement, raised before the old one is destroyed.
     public event Action<ModuleBase, ModuleBase> OnModuleReplaced;
 
-    private void Start()
+    // In Awake, so a ship rebuilt mid-frame can take its weapons back before its Start.
+    private void Awake()
     {
         if (turretMounts == null)
             turretMounts = transform.Find("TurretMounts");
@@ -28,6 +33,14 @@ public class ModuleManager : MonoBehaviour
     {
         if (module != null && !modules.Contains(module))
             modules.Add(module);
+    }
+
+    // Registers the ship's own modules now rather than in their Start, so a ship rebuilt mid-frame (core evolution)
+    // can take its build back at once.
+    public void RegisterModules()
+    {
+        foreach (var module in GetComponentsInChildren<ModuleBase>())
+            AddModule(module);
     }
 
     public void RemoveModule(ModuleBase module)
@@ -62,12 +75,19 @@ public class ModuleManager : MonoBehaviour
     // The installed definition that is this one or builds on it (a ship's core on the shared core), or null.
     public ModuleDefinition FindInstalled(ModuleDefinition definition)
     {
+        ModuleBase module = FindInstance(definition);
+        return module != null ? module.ModuleDefinition : null;
+    }
+
+    // The first installed module with that definition or one built on it, or null.
+    public ModuleBase FindInstance(ModuleDefinition definition)
+    {
         if (definition == null) return null;
         foreach (var module in modules)
         {
             ModuleDefinition installed = module != null ? module.ModuleDefinition : null;
             if (installed != null && (installed == definition || installed.BaseDefinition == definition))
-                return installed;
+                return module;
         }
         return null;
     }
@@ -81,8 +101,11 @@ public class ModuleManager : MonoBehaviour
                 GameUIController.Instance.BindWeaponButton(weapon,weaponDefinitions.Count);
                 weaponDefinitions.Add(definition);
             }
+            // Now rather than in its Start, like AddShipModule: upgrades bound to it may follow in the same frame.
+            var module = weapon.GetComponent<WeaponModule>();
+            AddModule(module);
             OnWeaponAdded?.Invoke(definition);
-            return weapon.GetComponent<WeaponModule>();
+            return module;
         }
         Debug.LogError("Failed to add weapon: missing turret mount");
         return null;
@@ -116,8 +139,12 @@ public class ModuleManager : MonoBehaviour
         if (module == null)
             Debug.LogError($"Ship module prefab for {definition.DisplayName} has no ShipModule");
 
-        // Now rather than in its Start, so a second draft in the same frame doesn't offer it again.
+        // Now rather than in its Start, so a second draft in the same frame doesn't offer it again, and a rebuilt ship
+        // counts its effects (extra hull, shields) before taking over the old one's shares.
         AddModule(module);
+        if (module != null)
+            module.Install();
+        shipModuleDefinitions.Add(definition);
         return module;
     }
 }

@@ -5033,8 +5033,8 @@ MonoBehaviour:
     baseValue: 10
     minValue: 0
   damage:
-    currentValue: 8
-    baseValue: 8
+    currentValue: 5
+    baseValue: 5
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 1
@@ -10020,11 +10020,11 @@ MonoBehaviour:
   moduleDefinition: {fileID: 11400000, guid: f4b1836a0ae68c6498413a6f2ec0caef, type: 2}
   health:
     currentValue: 0
-    baseValue: 30
+    baseValue: 35
     minValue: 1
   shields:
     currentValue: 0
-    baseValue: 10
+    baseValue: 0
     minValue: 0
   shieldRegen:
     currentValue: 0

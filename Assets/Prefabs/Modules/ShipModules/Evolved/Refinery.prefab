@@ -45,17 +45,12 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: 446c967b237d4c06911932844c696883, type: 2}
-  features:
-  - rid: 1000
-  - rid: 1002
+  effects:
+  - rid: 1001
+  - rid: 1004
   references:
     version: 2
     RefIds:
-    - rid: 1000
-      type: {class: PassiveEffects, ns: , asm: Assembly-CSharp}
-      data:
-        effects:
-        - rid: 1001
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -72,26 +67,18 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
-    - rid: 1002
-      type: {class: Reaction, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 1003
-        mode: 1
-        cooldown:
-          currentValue: 0
-          baseValue: 5
-          minValue: 0
-        responses:
-        - rid: 1004
     - rid: 1003
       type: {class: KillStreakCondition, ns: , asm: Assembly-CSharp}
       data:
         kills: 3
         seconds: 4
     - rid: 1004
-      type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        condition:
+          rid: 1003
+        mode: 1
+        cooldown: 5
         effects:
         - rid: 1005
     - rid: 1005

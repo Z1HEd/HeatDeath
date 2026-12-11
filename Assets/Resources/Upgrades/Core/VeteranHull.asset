@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Veteran Hull
   key: upgrade.core.veteranhull
-  description: Max hull +0.75% per level
+  description: Max hull +0.75% per level, up to level 100
   boundModule: {fileID: 11400000, guid: f4b1836a0ae68c6498413a6f2ec0caef, type: 2}
   role: 0
   evolutionPath: {fileID: 0}

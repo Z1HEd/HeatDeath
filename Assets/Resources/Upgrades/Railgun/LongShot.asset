@@ -20,6 +20,7 @@ MonoBehaviour:
   evolutionPath: {fileID: 0}
   rarity: 3
   maxStacks: 1
+  evolvedForm: {fileID: 11400000, guid: 699b9b069e9f4624ab8408516854185c, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840351

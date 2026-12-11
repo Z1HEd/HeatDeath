@@ -13,6 +13,7 @@ public struct DamageBonuses
     public float Execute;         // At 0 hull, less the more hull the target has left.
     public float VsDebuffed;      // Against targets carrying any on-hit debuff.
     public float PerFocusStack;   // Per hit in a row on the payload's focus target.
+    public float Steady;          // Fixed when fired: the weapon's Steady Damage times how slowly the ship flew.
 
     // A hit's damage against this target, before its shield and hull multipliers. A hit without bonuses (ramming,
     // abilities) deals its payload's damage.
@@ -24,7 +25,8 @@ public struct DamageBonuses
                      * (1f + PerEnemyHit / 100f * Mathf.Min(hit.EnemiesHitBefore, MaxEnemiesCounted))
                      * (1f + Execute / 100f * (1f - target.HealthFraction))
                      * (target.IsDebuffed ? 1f + VsDebuffed / 100f : 1f)
-                     * (target == hit.Payload.FocusTarget ? 1f + PerFocusStack / 100f * hit.Payload.FocusStacks : 1f);
+                     * (target == hit.Payload.FocusTarget ? 1f + PerFocusStack / 100f * hit.Payload.FocusStacks : 1f)
+                     * (1f + Steady / 100f);
         return (hit.Payload.Damage + PercentMaxHull / 100f * target.MaxHealth
                 + PercentShields / 100f * target.ActiveShields) * factor;
     }

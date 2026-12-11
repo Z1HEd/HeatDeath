@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Deep Repair
   key: upgrade.repairnanites.deeprepair
-  description: Repairs another 0.012% of max hull per second per level
+  description: Repairs another 0.012% of max hull per second per level, up to level 100
   boundModule: {fileID: 11400000, guid: def20762336343a5bd29c98f73a41dc7, type: 2}
   role: 0
   evolutionPath: {fileID: 0}

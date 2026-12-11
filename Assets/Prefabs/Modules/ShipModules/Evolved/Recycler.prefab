@@ -45,17 +45,12 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: 446c967b237d4c06911932844c696883, type: 2}
-  features:
-  - rid: 1000
-  - rid: 1002
+  effects:
+  - rid: 1001
+  - rid: 1900
   references:
     version: 2
     RefIds:
-    - rid: 1000
-      type: {class: PassiveEffects, ns: , asm: Assembly-CSharp}
-      data:
-        effects:
-        - rid: 1001
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -72,30 +67,21 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
-    - rid: 1002
-      type: {class: Reaction, ns: , asm: Assembly-CSharp}
+    - rid: 1900
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
         condition:
           rid: 1003
         mode: 2
-        cooldown:
-          currentValue: 0
-          baseValue: 0
-          minValue: 0
-        responses:
+        cooldown: 0
+        effects:
         - rid: 1004
     - rid: 1003
       type: {class: KilledRecentlyCondition, ns: , asm: Assembly-CSharp}
       data:
         seconds: 0.25
     - rid: 1004
-      type: {class: Repair, ns: , asm: Assembly-CSharp}
+      type: {class: RepairEffect, ns: , asm: Assembly-CSharp}
       data:
-        hull:
-          currentValue: 0
-          baseValue: 1
-          minValue: 0
-        shields:
-          currentValue: 0
-          baseValue: 0
-          minValue: 0
+        hull: 1
+        shields: 0

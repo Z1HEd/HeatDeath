@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ac9b7ec52caa4cbfa2e18bae7c49e41a, type: 2}
   - {fileID: 11400000, guid: 005800c513b54a84a1af9379ab07f5e1, type: 2}
   baseDefinition: {fileID: 0}
+  investment: {fileID: 11400000, guid: 46b4f5f8451b4ebea5389389d5b5eb79, type: 2}
   key: weapon.railgun
   description: Fires heavy, fast shots straight ahead. Line them up yourself. Strong
     against hull.

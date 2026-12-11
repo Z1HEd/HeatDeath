@@ -32,7 +32,7 @@ public class AbilityActiveCondition : ShipCondition
 }
 
 // The ship killed something within the last few seconds: any hit it dealt, damage over time included. Each kill is
-// an event, for reactions to every kill.
+// an event, for triggers on every kill.
 [Serializable]
 public class KilledRecentlyCondition : EventCondition
 {
@@ -52,7 +52,7 @@ public class KillStreakCondition : ShipCondition
     public override bool Holds(Ship ship) => ship.KillsWithin(seconds) >= kills;
 }
 
-// The ship has existed for a while. With ReactionMode.WhileHolds and a cooldown, a timer: the reaction first runs this
+// The ship has existed for a while. With TriggerMode.WhileHolds and a cooldown, a timer: the trigger first fires this
 // long after the ship appears, then every cooldown (an enemy's Overdrive, Cloak, or Jammer).
 [Serializable]
 public class AliveForCondition : ShipCondition
@@ -72,11 +72,61 @@ public class UnderFireCondition : ShipCondition
     public override bool Holds(Ship ship) => ship.HitsWithin(seconds) >= hits;
 }
 
+// The ship's burst thruster burst within the last few seconds (Bulwark's Burst Guard). Never on other thrusters.
+[Serializable]
+public class BurstedWithinCondition : ShipCondition
+{
+    [SerializeField, Min(0f)] private float seconds = 1f;
+
+    public override bool Holds(Ship ship)
+    {
+        foreach (var module in ship.ModuleManager.Modules)
+            if (module is BurstThrusterModule thruster && thruster != null)
+                return Time.time - thruster.LastBurstTime <= seconds;
+        return false;
+    }
+}
+
 // The ship is in contact with a ship it rammed (a clinch).
 [Serializable]
 public class ClinchingCondition : ShipCondition
 {
     public override bool Holds(Ship ship) => ship.IsClinching;
+}
+
+// The ship rammed another within the last moment (clinch hits don't count). Each ram is an event, for triggers on
+// every ram (Juggernaut's chain rams).
+[Serializable]
+public class RammedCondition : EventCondition
+{
+    [Tooltip("How long a ram counts, for modifiers and triggers that check whether it holds.")]
+    [SerializeField, Min(0f)] private float seconds = 0.25f;
+
+    public override bool Holds(Ship ship) => Time.time - ship.LastRamTime <= seconds;
+    public override int Count(Ship ship) => ship.RamCount;
+}
+
+// A module of the ship counted an event within the last moment (ModuleBase.RecordEvent). Chain Grappler counts each
+// ship its chains take hold of, each lock and each tether, and Chain Repairs repairs for each.
+[Serializable]
+public class ModuleEventCondition : EventCondition
+{
+    [Tooltip("The module whose events count (ModuleBase.RecordEvent): Chain Grappler's are the ships its chains take " +
+             "hold of.")]
+    [SerializeField] private ModuleDefinition module;
+    [Tooltip("How long an event counts, for modifiers and triggers that check whether it holds.")]
+    [SerializeField, Min(0f)] private float seconds = 0.25f;
+
+    public override bool Holds(Ship ship)
+    {
+        ModuleBase installed = Installed(ship);
+        return installed != null && Time.time - installed.LastEventTime <= seconds;
+    }
+
+    public override int Count(Ship ship) => Installed(ship)?.EventCount ?? 0;
+
+    private ModuleBase Installed(Ship ship) =>
+        ship.ModuleManager != null ? ship.ModuleManager.FindInstance(module) : null;
 }
 
 // The part of a ship a hit took damage from.
@@ -87,13 +137,13 @@ public enum DamagedPart
     Hull = 2
 }
 
-// The ship took damage to this part within the last moment. Each such hit is an event, for reactions to every hit.
+// The ship took damage to this part within the last moment. Each such hit is an event, for triggers on every hit.
 // Shields broken is ShieldsDownCondition starting to hold.
 [Serializable]
 public class DamagedCondition : EventCondition
 {
     [SerializeField] private DamagedPart part;
-    [Tooltip("How long a hit counts, for modifiers and reactions that check whether it holds.")]
+    [Tooltip("How long a hit counts, for modifiers and triggers that check whether it holds.")]
     [SerializeField, Min(0f)] private float seconds = 0.25f;
 
     public override bool Holds(Ship ship) => Time.time - ship.LastHitTime(part) <= seconds;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Growing Haul
   key: upgrade.salvageprocessor.growinghaul
-  description: Scrap +0.3% per level
+  description: Scrap +0.3% per level, up to level 100
   boundModule: {fileID: 11400000, guid: 446c967b237d4c06911932844c696883, type: 2}
   role: 0
   evolutionPath: {fileID: 0}

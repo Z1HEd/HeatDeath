@@ -9,14 +9,11 @@ public class TimedEffectAbility : AbilityModule
     protected ResourceStat duration = new ResourceStat(StatType.Duration,1f,0f);
     [SerializeField]
     protected ScalarStat effectMultiplier = new ScalarStat(StatType.EffectMultiplier,1f,0.01f);
+    [Tooltip("The buff while the ability is active. Effects without a duration last until it ends; a DelayedEffect " +
+             "without one hands out its effects then (Reaper's buff after Ghost).")]
     [SerializeReference]
     [SubclassSelector]
     protected List<Effect> baseEffects = new();
-    [Tooltip("Given when the ability ends, as a buff after it (Reaper's, after Ghost). It lasts as long as these " +
-             "effects do, so give each a duration.")]
-    [SerializeReference, SubclassSelector] private List<Effect> afterEffects = new();
-    // The after-buff's owner in EffectManager, apart from the ability's own, so ending the ability doesn't clear it.
-    private readonly object afterBuff = new object();
     private bool isActive = false;
     public override bool IsActivatable => !isActive && cooldown.CurrentValue == 0f;
     public override bool IsActive => isActive;
@@ -46,19 +43,32 @@ public class TimedEffectAbility : AbilityModule
         RaiseActivated();
     }
 
+    // Running already, it starts over; otherwise the cooldown is cut short.
+    public override void ForceActivate()
+    {
+        if (isActive)
+        {
+            duration.ResetToMax();
+            return;
+        }
+        cooldown.AddCurrent(-cooldown.CurrentValue);
+        Activate();
+    }
+
+    public override void SetCooldownLeft(float share)
+    {
+        cooldown.SetFraction(share);
+        RaiseCooldownChanged();
+        RaiseActivatableChanged();
+    }
+
     public override void Deactivate()
     {
         if (!isActive) return;
         isActive = false;
         cooldown.ResetToMax();
         RaiseActivatableChanged();
-        ship.EffectManager.ClearEffects(this);
-
-        List<Effect> after = EmitBuffEffects(afterEffects, effectMultiplier, BuffPart.After);
-        foreach (var effect in after)
-            if (float.IsPositiveInfinity(effect.Duration))
-                Debug.LogWarning($"{ModuleDefinition.DisplayName}: an after-ability effect has no duration, so it never ends", this);
-        ship.EffectManager.SetEffects(afterBuff, after);
+        ship.EffectManager.EndEffects(this);
     }
 
     protected override void CollectStats(List<IStat> stats)

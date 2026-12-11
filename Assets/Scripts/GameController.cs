@@ -17,6 +17,9 @@ public class GameController : MonoBehaviour
     [SerializeField] private float baseXPPerLevel = 20f;
     [Tooltip("How much more scrap each following level needs. The cost is rounded.")]
     [SerializeField] private float xpIncreasePerLevel = 1.2f;
+    [Tooltip("Level-scaled effects (StatModifierEffect.perLevel) stop growing at this level (user, F2: a round number, " +
+             "a little past sector 5's end in the level plan). Upgrade descriptions name it.")]
+    [SerializeField, Min(0)] private int levelScalingCap = 100;
 
     [Header("Module drafts")]
     [Tooltip("Levels that give a weapon draft instead of an upgrade draft. The first weapon is drafted at run start.")]
@@ -34,8 +37,13 @@ public class GameController : MonoBehaviour
     public Action<int> OnLevelChanged;
     // The player died. The run is already saved.
     public event Action OnRunEnded;
+    // A player ship appeared: the drafted ship, or a ship rebuilt from its core's evolved prefab. Raised before its
+    // build is installed, so the HUD follows it from the start.
+    public event Action<Player> OnPlayerSpawned;
     
     public int CurrentLevel => currentLevel;
+    // The level that level-scaled effects count: the player's, up to the cap.
+    public int ScalingLevel => Mathf.Min(currentLevel, levelScalingCap);
     public float CurrentXP => currentXP;
     // All scrap gained this run, after scrap gain. Dev levels add none.
     public float TotalScrap { get; private set; }
@@ -91,7 +99,7 @@ public class GameController : MonoBehaviour
             Instantiate(gameUIPrefab);
     }
 
-    public GameObject SpawnPlayer(ShipDefinition shipDefinition)
+    public Player SpawnPlayer(ShipDefinition shipDefinition)
     {
         if (shipDefinition == null || shipDefinition.ShipPrefab == null)
         {
@@ -101,13 +109,50 @@ public class GameController : MonoBehaviour
 
         Vector3 spawnPos = playerSpawnPoint != null ? playerSpawnPoint.position : Vector3.zero;
         Quaternion spawnRot = playerSpawnPoint != null ? playerSpawnPoint.rotation : Quaternion.identity;
-
-        GameObject playerObject = Instantiate(shipDefinition.ShipPrefab, spawnPos, spawnRot);
-        player = playerObject.GetComponent<Player>();
-        player.OnDeath += EndRun;
-        Statistics.TrackPlayer(player);
         Recorder.SetShip(shipDefinition);
-        return playerObject;
+        return Spawn(shipDefinition.ShipPrefab, spawnPos, spawnRot);
+    }
+
+    private Player Spawn(GameObject prefab, Vector3 position, Quaternion rotation)
+    {
+        player = Instantiate(prefab, position, rotation).GetComponent<Player>();
+        player.OnDeath += EndRun;
+        player.UpgradeManager.OnShipEvolved += RebuildPlayer;
+        Statistics.TrackPlayer(player);
+        OnPlayerSpawned?.Invoke(player);
+        return player;
+    }
+
+    // The core evolved: the player ship is rebuilt from the path's evolved ship, with its build (weapons, ship modules,
+    // every upgrade and evolution), the shares of hull and shields it had left, its place and motion, and its ability's
+    // cooldown left (one in use ends and starts recharging). Everything else starts fresh, as on a new ship: debuffs,
+    // running buffs, trigger cooldowns, weapon reloads (user, F2: "Essentials").
+    private void RebuildPlayer(EvolutionPathDefinition path)
+    {
+        Player old = player;
+        var weapons = new List<WeaponDefinition>(old.ModuleManager.WeaponDefinitions);
+        var shipModules = new List<ShipModuleDefinition>(old.ModuleManager.ShipModuleDefinitions);
+        UpgradeManager.State upgrades = old.UpgradeManager.Capture();
+        float cooldownLeft = old.Ability.IsActive ? 1f : old.Ability.CooldownLeft;
+        old.OnDeath -= EndRun;
+
+        Spawn(path.EvolvedPrefab, old.transform.position, old.transform.rotation);
+        player.ModuleManager.RegisterModules();
+        foreach (var weapon in weapons)
+            player.ModuleManager.AddWeapon(weapon);
+        foreach (var shipModule in shipModules)
+            player.ModuleManager.AddShipModule(shipModule);
+        player.UpgradeManager.Restore(upgrades);
+
+        // The new maxima first, so the shares are of them.
+        player.EffectManager.RecalculateNow();
+        player.CoreModule.SetShares(old.CoreModule.HealthFraction, old.CoreModule.ShieldFraction);
+        player.Ability.SetCooldownLeft(cooldownLeft);
+        player.TakeOverMotion(old);
+
+        // Out of play at once; the object goes at the end of the frame. No physics step ran while both existed.
+        old.gameObject.SetActive(false);
+        Destroy(old.gameObject);
     }
 
     // The player's scrap gain multiplies all scrap. Without a player it counts as 1.

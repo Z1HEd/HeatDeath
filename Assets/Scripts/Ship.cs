@@ -39,6 +39,8 @@ public class Ship : MonoBehaviour, IHittable
     public Vector2 KnockbackVelocity { get; private set; }
     // Purple shields are up: no knockback, no on-hit effects.
     private bool BlocksControl => coreModule != null && coreModule.BlocksControl;
+    // Its movement froze it in place (Anchored: Fortress, Chain Grappler's lock), so pushes don't move it.
+    private bool IsAnchored => (shipRigidbody.constraints & RigidbodyConstraints2D.FreezePosition) != 0;
     public bool IsDead => dead;
     private static int ghostLayer = -1;
     // On the Ghost layer (GhostEffect): it collides with nothing, and no weapon picks it as a target.
@@ -53,8 +55,8 @@ public class Ship : MonoBehaviour, IHittable
     }
     // Weapons pick it as a target: not a ghost, and not untargetable (Reaper's ambush).
     public bool IsTargetable => !IsGhost && (coreModule == null || !coreModule.Untargetable);
-    // Events, for conditions and reactions: this ship's kills by any hit it dealt, and the hits it took, by the part
-    // they damaged. The counts let a reaction run once per event, however many land in one frame. The times of
+    // Events, for conditions and triggers: this ship's kills by any hit it dealt, and the hits it took, by the part
+    // they damaged. The counts let a trigger fire once per event, however many land in one frame. The times of
     // kills and of hits (any part) are kept for 30 s, for streaks.
     private const float EventMemory = 30f;
     private readonly Queue<float> killTimes = new Queue<float>();
@@ -65,6 +67,11 @@ public class Ship : MonoBehaviour, IHittable
     private readonly float[] lastHitTimes = { float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity };
     public int HitCount(DamagedPart part) => hitCounts[(int)part];
     public float LastHitTime(DamagedPart part) => lastHitTimes[(int)part];
+    // The rams this ship dealt (clinch hits don't count), for RammedCondition, and the ship it rammed last, for
+    // effects on it (RammedShipEffect).
+    public int RamCount { get; private set; }
+    public float LastRamTime { get; private set; } = float.NegativeInfinity;
+    public Ship LastRammed { get; private set; }
     public ShipCoreModule CoreModule => coreModule;
     public ShipAppearance Appearance { get; private set; }
     public ModuleManager ModuleManager { get; private set; }
@@ -160,7 +167,7 @@ public class Ship : MonoBehaviour, IHittable
                 StopCoroutine(flashRoutine);
             flashRoutine = StartCoroutine(DamageFlash());
         }
-        ApplyHitEffects(hit.Effects);
+        ApplyHitEffects(hit);
         ApplyKnockback(hit.Push, hit.Payload.Knockback);
         return taken;
     }
@@ -214,7 +221,7 @@ public class Ship : MonoBehaviour, IHittable
 
     private void ApplyKnockback(Vector2 push, float power)
     {
-        if (IgnoresKnockback || BlocksControl || power <= 0f)
+        if (IgnoresKnockback || BlocksControl || IsAnchored || power <= 0f)
             return;
 
         // A hit without a direction pushes down, as before.
@@ -242,6 +249,32 @@ public class Ship : MonoBehaviour, IHittable
         KnockbackVelocity *= factor;
     }
 
+    // Keeps the ship within radius of a point, as a round wall would: back onto the edge, and its motion outward stops,
+    // pushes included (only the ship changes its pushes' share of its velocity). An anchored ship stays where it is.
+    public void KeepWithin(Vector2 centre, float radius)
+    {
+        Vector2 offset = shipRigidbody.position - centre;
+        float distance = offset.magnitude;
+        if (IsAnchored || distance <= radius || distance < 0.0001f)
+            return;
+
+        Vector2 outward = offset / distance;
+        shipRigidbody.position = centre + outward * radius;
+        float speedOut = Vector2.Dot(shipRigidbody.linearVelocity, outward);
+        if (speedOut > 0f)
+            shipRigidbody.linearVelocity -= outward * speedOut;
+        float pushOut = Vector2.Dot(KnockbackVelocity, outward);
+        if (pushOut > 0f)
+            KnockbackVelocity -= outward * pushOut;
+    }
+
+    // A ship rebuilt from another (core evolution) moves on as that one did, its pushes included.
+    public void TakeOverMotion(Ship from)
+    {
+        shipRigidbody.linearVelocity = from.shipRigidbody.linearVelocity;
+        KnockbackVelocity = from.KnockbackVelocity;
+    }
+
     // A wall or a ship the push runs into stops that part of it, as the collision stops the body.
     private void StopKnockbackAgainst(Collision2D collision)
     {
@@ -256,12 +289,12 @@ public class Ship : MonoBehaviour, IHittable
     }
 
     // Rolled for this hit, and each ship gets its own copies: one explosion can hit several ships with the same effects.
-    private void ApplyHitEffects(HitEffects effects)
+    private void ApplyHitEffects(in Hit hit)
     {
-        if (effects == null || BlocksControl)
+        if (hit.Effects == null || BlocksControl)
             return;
 
-        foreach (var effect in effects.Roll())
+        foreach (var effect in hit.Effects.Roll(hit, this))
             EffectManager.AddHitEffect(effect.Copy());
     }
 
@@ -324,6 +357,9 @@ public class Ship : MonoBehaviour, IHittable
         float closingSpeed = Mathf.Abs(Vector2.Dot(collision.relativeVelocity, contact.normal));
         target.TakeHit(coreModule.RamHit(-contact.normal, closingSpeed));
         clinches[target] = Time.time + coreModule.ClinchInterval;
+        RamCount++;
+        LastRamTime = Time.time;
+        LastRammed = target as Ship;
     }
 
     // A clinch: while the ships stay in contact, a weaker hit at a steady pace.

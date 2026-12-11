@@ -6,11 +6,14 @@ public class EvolutionPathDefinition : ScriptableObject
 {
     [SerializeField] private string displayName;
     [SerializeField, TextArea(2, 4)] private string description;
-    [Tooltip("The evolved version that replaces the module: a weapon or ship-module prefab, or for a ship's core a " +
-             "ship prefab (not supported yet). It keeps the module's definition, so slotted upgrades still apply.")]
+    [Tooltip("The evolved version. A weapon's or ship module's replaces the module and keeps its definition, so slotted " +
+             "upgrades still apply. A core's is a whole player ship, with its extra hull and new mechanic built in: " +
+             "the ship is rebuilt from it, keeping its build.")]
     [SerializeField] private GameObject evolvedPrefab;
 
     public string DisplayName => displayName;
     public string Description => description;
     public GameObject EvolvedPrefab => evolvedPrefab;
+    // A core's path: its evolved prefab is a ship.
+    public bool EvolvesShip => evolvedPrefab != null && evolvedPrefab.GetComponent<Ship>() != null;
 }

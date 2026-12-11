@@ -3,26 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Which buff of a module added effects join.
-public enum BuffPart
-{
-    During = 0, // An ability while it's active, or a ship module's triggered buff.
-    After = 1   // What a timed ability (Reaper's, after Ghost) or a ship module's buff (Phase Shroud's) gives when it ends.
-}
-
-// Adds effects to the buffs of the modules it targets, an ability's or a triggered ship module's. For upgrades: they
-// strengthen a buff without scaling what's already in it, so its drawbacks stay as they are. Stacks multiply the added
-// effects' strength, and the module hands them out at its own multiplier, like its own effects.
+// Adds effects to the buffs of the modules it targets: an ability's, or what a trigger the module hands out gives. For
+// upgrades: they strengthen a buff without scaling what's already in it, so its drawbacks stay as they are. Stacks
+// multiply the added effects' strength, and the module hands them out at its own multiplier, like its own effects.
 [Serializable]
 public class BuffEffectsEffect : Effect
 {
     [SerializeField] private List<TagDefinition> targetTags = new List<TagDefinition>();
-    [SerializeField] private BuffPart part;
-    [Tooltip("Added to the buff. A ship module's buff and an after-buff last as long as their effects, so give these " +
-             "durations like the buff's own. An ability's own buff ends with the ability, so these can be infinite.")]
+    [Tooltip("Added to the buff, which ends as a whole: an ability's when the ability does, a trigger's with its " +
+             "longest timed effect. Effects without a duration last the whole buff. For something after it, add a " +
+             "DelayedEffect without a duration (Phase Strike).")]
     [SerializeReference, SubclassSelector] private List<Effect> effects = new List<Effect>();
 
-    public BuffPart Part => part;
     public IReadOnlyList<Effect> Effects => effects;
 
     public override bool IsApplicableTo(ModuleDefinition definition) =>

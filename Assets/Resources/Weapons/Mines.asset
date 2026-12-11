@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4a8d3af9bb874cb4bfb374abc70f45c2, type: 2}
   - {fileID: 11400000, guid: 7ede957986f64961b2ef379a12f84f01, type: 2}
   baseDefinition: {fileID: 0}
+  investment: {fileID: 11400000, guid: 5c92faf6c1fb4aca987c797a6eebbe4f, type: 2}
   key: weapon.mines
   description: Throws mines that explode when enemies come close, pushing them back.
     Strong against hull, weak against shields.

@@ -13,8 +13,12 @@ RESOURCES = ROOT / "Assets" / "Resources"
 OUTPUT = ROOT / "Docs" / "Upgrades.md"
 
 RARITIES = ["Common", "Rare", "Epic", "Legendary"]
-ROLES = ["Base", "Evolution", "Infinite"]
-BUFF_PARTS = ["during", "after"]
+ROLES = ["Base", "Evolution", "Infinite", "Evolved"]
+# Effect.stacking (StackScaling) values other than the default, Strength.
+STACKING = {1: "stacks raise duration", 2: "stacks raise strength and duration", 3: "not scaled by stacks"}
+# TriggerEffect.mode (TriggerMode): when it fires.
+TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on each event",
+                 "on a lethal hit (left at 1 hull)"]
 GUID = re.compile(r"guid: ([0-9a-f]{32})")
 
 
@@ -27,9 +31,31 @@ def read_asset(path):
         if not raw.strip() or raw.startswith(("%", "---")):
             continue
         text = raw.lstrip(" ")
-        lines.append((len(raw) - len(text), text))
+        indent = len(raw) - len(text)
+        if lines and wraps_onto(lines[-1], indent):
+            lines[-1] = (lines[-1][0], lines[-1][1] + " " + text)
+        else:
+            lines.append((indent, text))
     value, _ = parse_block(lines, 1, lines[1][0])  # lines[0] is "MonoBehaviour:"
     return value
+
+
+def wraps_onto(previous, indent):
+    """Unity wraps long text onto deeper lines: a line deeper than a key that already has a value continues it."""
+    prev_indent, text = previous
+    if text.startswith("- "):
+        prev_indent, text = prev_indent + 2, text[2:]
+    _, colon, rest = text.partition(":")
+    return indent > prev_indent and bool(colon) and bool(rest.strip())
+
+
+def unquote(text):
+    """Unity quotes text with special characters: 'it''s' is it's."""
+    if len(text) >= 2 and text[0] == text[-1] == "'":
+        return text[1:-1].replace("''", "'")
+    if len(text) >= 2 and text[0] == text[-1] == '"':
+        return text[1:-1]
+    return text
 
 
 def parse_block(lines, i, indent):
@@ -47,7 +73,7 @@ def parse_mapping(lines, i, indent):
         if rest == "[]":
             result[key] = []
         elif rest:
-            result[key] = rest
+            result[key] = unquote(rest)
         elif i < len(lines) and (lines[i][0] > indent or
                                  (lines[i][0] == indent and lines[i][1].startswith("- "))):
             # Unity writes a list at its key's own indent, a mapping deeper.
@@ -131,10 +157,16 @@ def describe_condition(condition, names):
         return "on hits from " + names.tags(data.get("tags"))
     if kind == "FiredWithinCondition":
         return f"on hits fired within {number(data['range'])}"
+    if kind == "FiredBeyondCondition":
+        return f"on hits fired from {number(data['range'])}+ away"
     if kind == "HullBelowCondition":
         return f"while hull below {number(data['share']) * 100:g}%"
     if kind == "KilledRecentlyCondition":
         return f"for {number(data['seconds'])} s after a kill"
+    if kind == "BurstedWithinCondition":
+        return f"for {number(data['seconds'])} s after a burst"
+    if kind == "ModuleEventCondition":
+        return f"per {names.asset(data.get('module'))} event"
     fields = ", ".join(f"{k} {v}" for k, v in data.items() if not isinstance(v, (dict, list)))
     name = re.sub(r"Condition$", "", kind)
     return f"while {name}" + (f" ({fields})" if fields else "")
@@ -147,6 +179,12 @@ def describe_effect(rid, refs, names):
     kind, data = entry["type"], entry.get("data", {})
     duration = data.get("duration", {}).get("baseValue", "Infinity")
     timed = "" if duration == "Infinity" else f"for {number(duration)} s"
+    # What stacks raise, when it isn't the default (strength): Effect.stacking. And whether the module's Duration
+    # upgrades leave it as it is: Effect.fixedDuration.
+    notes = [STACKING.get(int(data.get("stacking", 0))), "fixed length" if int(data.get("fixedDuration", 0)) else None]
+    notes = ", ".join(note for note in notes if note)
+    if notes:
+        timed = f"{timed} ({notes})".strip()
     # The modules the effect reaches come first: "[Cannon] Damage +9%".
     tags = names.tags(data["targetTags"]) if data.get("targetTags") else ""
 
@@ -163,18 +201,54 @@ def describe_effect(rid, refs, names):
                     describe_modifier(data.get("perLevel", {}), " per level"),
                     describe_condition(condition, names) if condition else "", timed)
     if kind == "BuffEffectsEffect":
-        return join(tags, f"buff ({BUFF_PARTS[int(data.get('part', 0))]}): {nested('effects')}")
+        return join(tags, f"buff: {nested('effects')}")
+    if kind == "DelayedEffect":
+        when = "when the buff ends" if duration == "Infinity" else f"after {timed.removeprefix('for ')}"
+        return f"{when}: {nested('effects')}"
     if kind == "HitEffectsEffect":
-        flags = [label for key, label in (("stacksRaiseStrength", "stacks raise strength"),
-                                          ("stacksRaiseDuration", "stacks raise duration"))
-                 if data.get(key) == "1"]
-        extra = f" ({', '.join(flags)})" if flags else ""
+        condition = refs.get(data.get("condition", {}).get("rid"))
+        extra = f", {describe_condition(condition, names)}" if condition else ""
         chance = number(data["chance"]) * 100
         return join(tags, f"on hit, {chance:g}% chance{extra}: {nested('effects')}")
     if kind == "VisualEffect":
         return join("look", names.asset(data.get("prefab")), timed)
     if kind == "MultiplyRigidbodyVelocityEffect":
         return f"velocity ×{number(data['multiplier'])}"
+    if kind == "TriggerEffect":
+        condition = refs.get(data.get("condition", {}).get("rid"))
+        when = TRIGGER_MODES[int(data.get("mode", 0))]
+        if condition:
+            when = f"{when}, {describe_condition(condition, names)}"
+        return join(f"trigger {when}, every {number(data.get('cooldown', '10'))} s:", nested("effects"))
+    if kind == "RepairEffect":
+        hull, shields = number(data.get("hull", "0")), number(data.get("shields", "0"))
+        return join("repairs", f"{hull:g}% of max hull" if hull else "", f"{shields:g}% of max shields" if shields else "")
+    if kind == "ActivateAbilityEffect":
+        return "starts the ability, even while it recharges"
+    if kind == "InstantReloadEffect":
+        return join("readies", tags, "at once")
+    if kind == "TetherEffect":
+        return join(f"tethers the {data.get('count', '2')} nearest allies within {number(data.get('reach', '4')):g} units,"
+                    f" pulled {number(data.get('pull', '1')):g} units in", timed)
+    if kind == "DamageOverTimeEffect":
+        return join(f"damage over time {number(data.get('percentMaxHullPerSecond', '1')):g}% of max hull per second", timed)
+    if kind == "ChainJumpEffect":
+        return join(f"when it ends ({timed.removeprefix('for ')}) or the ship dies:" if timed else "when the ship dies:",
+                    f"jumps to the nearest ally within {number(data.get('reach', '3')):g} units and hands it the module's"
+                    f" on-hit effects, up to {data.get('maxJumps', '2')} jumps, never the same ship twice")
+    if kind == "ExplodeEffect":
+        blast = data.get("explosion", {})
+
+        def base(key):
+            return number(blast.get(key, {}).get("baseValue", "0"))
+        hits = [f"{base('damage')} damage" if base("damage") else "",
+                f"{base('percentMaxHullDamage')}% of max hull" if base("percentMaxHullDamage") else "",
+                f"knockback {base('knockback')}" if base("knockback") else ""]
+        hits = ", ".join(hit for hit in hits if hit) or "no damage"
+        # The module's on-hit effects come with it (ModuleBase.EmitHitEffects), next to its own.
+        extra = nested("hitEffects")
+        return join(f"blast {base('diameter')} across ({hits}), with the module's on-hit effects",
+                    f"and: {extra}" if extra else "")
     fields = ", ".join(f"{k} {v}" for k, v in data.items()
                        if k != "duration" and not isinstance(v, (dict, list)))
     return join(tags, kind + (f" ({fields})" if fields else ""), timed)
@@ -182,16 +256,33 @@ def describe_effect(rid, refs, names):
 
 # --- Collecting upgrades ---
 
+def describe_effects(asset, names):
+    """The upgrade's own `effects` list."""
+    refs = {r["rid"]: {"type": re.search(r"class: (\w*)", r["type"]).group(1), "data": r.get("data") or {}}
+            for r in asset.get("references", {}).get("RefIds", []) if r.get("rid") != "-2"}
+    return [describe_effect(e["rid"], refs, names) for e in asset.get("effects", []) or []]
+
+
+def investment_text(reference, names):
+    """What one Common pick grows (the Module bonus), as its card shows it: "+5% max hull"."""
+    guid = guid_of(reference)
+    if guid not in names.paths:
+        return None
+    asset = read_asset(names.paths[guid])
+    return f"+{number(asset.get('percentPerPick', '0'))}% {asset.get('cardText', '')}"
+
+
 def load_upgrades(names):
     upgrades = []
     for path in sorted((RESOURCES / "Upgrades").rglob("*.asset")):
         asset = read_asset(path)
-        refs = {r["rid"]: {"type": re.search(r"class: (\w*)", r["type"]).group(1), "data": r.get("data") or {}}
-                for r in asset.get("references", {}).get("RefIds", []) if r.get("rid") != "-2"}
-        effects = [describe_effect(e["rid"], refs, names) for e in asset.get("effects", [])]
+        effects = describe_effects(asset, names)
         excludes = [names.asset(r) for r in asset.get("mutuallyExclusiveWith", [])]
+        bonus = investment_text(asset.get("investment"), names)
         upgrades.append({
             "name": asset.get("displayName") or path.stem,
+            "guid": guid_of(path.with_name(path.name + ".meta").read_text(encoding="utf-8")),
+            "evolved_guid": guid_of(asset.get("evolvedForm")),
             "path": path.relative_to(ROOT).as_posix(),
             "description": asset.get("description", ""),
             "module": guid_of(asset.get("boundModule")),
@@ -199,8 +290,14 @@ def load_upgrades(names):
             "path_guid": guid_of(asset.get("evolutionPath")),
             "rarity": int(asset.get("rarity", 0)),
             "stacks": int(asset.get("maxStacks", 1)),
-            "effects": effects + ([f"excludes {', '.join(excludes)}"] if excludes else []),
+            "effects": effects + ([f"excludes {', '.join(excludes)}"] if excludes else [])
+                       + ([f"Module bonus per Common pick: {bonus} (instead of the module's)"] if bonus else []),
         })
+    # Name each evolved form after the base upgrade that evolves into it.
+    for upgrade in upgrades:
+        evolved = next((u for u in upgrades if upgrade["evolved_guid"] and u["guid"] == upgrade["evolved_guid"]), None)
+        if evolved:
+            evolved["from"] = upgrade["name"]
     return upgrades
 
 
@@ -233,7 +330,7 @@ def table(upgrades):
     rows = ["| Upgrade | Rarity | Stacks | Description | Effects |", "|---|---|---|---|---|"]
     for u in sorted(upgrades, key=lambda u: (u["rarity"], u["name"])):
         stacks = "∞" if u["role"] == 2 else str(u["stacks"])
-        link = f"[{u['name']}](../{u['path']})"
+        link = f"[{u['name']}](../{u['path']})" + (f" (from {u['from']})" if u.get("from") else "")
         rows.append(f"| {link} | {RARITIES[u['rarity']]} | {stacks} | {cell(u['description'])} | "
                     f"{cell('; '.join(u['effects']))} |")
     return rows
@@ -242,13 +339,22 @@ def table(upgrades):
 def module_section(guid, definition, title, upgrades, names):
     own = [u for u in upgrades if u["module"] == guid]
     lines = [f"### {title}", ""]
+    bonus = investment_text(definition.get("investment"), names)
+    if bonus:
+        lines += [f"Module bonus per Common pick: {bonus}.", ""]
     base = [u for u in own if u["role"] == 0]
     if base:
         lines += ["**Base**", ""] + table(base) + [""]
+    evolved = [u for u in own if u["role"] == 3]
+    if evolved:
+        lines += ["**Evolved forms** (replace their base upgrade when the module evolves)", ""] + table(evolved) + [""]
     for reference in definition.get("evolutionPaths", []) or []:
         path_guid = guid_of(reference)
         path = read_asset(names.paths[path_guid]) if path_guid in names.paths else {}
-        lines += [f"**Evolution: {path.get('displayName', '?')}**: {path.get('description', '')}", ""]
+        # The evolved version: a weapon's or ship module's replacement, or a core's whole player ship.
+        prefab = names.paths.get(guid_of(path.get("evolvedPrefab")))
+        version = f" ([{prefab.stem}](../{prefab.relative_to(ROOT).as_posix()}))" if prefab else ""
+        lines += [f"**Evolution: {path.get('displayName', '?')}**{version}: {path.get('description', '')}", ""]
         evolution = [u for u in own if u["role"] == 1 and u["path_guid"] == path_guid]
         lines += (table(evolution) if evolution else ["No evolution upgrades yet."]) + [""]
     infinite = [u for u in own if u["role"] == 2]
@@ -263,7 +369,8 @@ def summary_row(name, own):
     base = [sum(1 for u in own if u["role"] == 0 and u["rarity"] == r) for r in range(4)]
     evolution = sum(1 for u in own if u["role"] == 1)
     infinite = sum(1 for u in own if u["role"] == 2)
-    return f"| {name} | {' / '.join(map(str, base))} | {evolution} | {infinite} | {len(own)} |"
+    evolved = sum(1 for u in own if u["role"] == 3)
+    return f"| {name} | {' / '.join(map(str, base))} | {evolved} | {evolution} | {infinite} | {len(own)} |"
 
 
 def main():
@@ -292,12 +399,19 @@ def main():
         "Generated by `python3 Docs/upgrade_list.py` from the upgrade assets; don't edit it by hand, rerun the "
         "script after changing upgrades. Effects use the code's stat names (`StatType`), tags are in [brackets], "
         "a flat value adds to the stat's base and a percent multiplies it (`Docs/Balance.md`). Effects are per "
-        "stack; on-hit effects stack their chance (`CLAUDE.md`). Each module has 3 base slots.",
+        "stack: stacks multiply an effect's strength (an on-hit set's chance) unless it says otherwise in "
+        "parentheses (`CLAUDE.md`). A \"fixed length\" effect keeps its duration when the module's Duration "
+        "upgrades lengthen the rest (`Effect.fixedDuration`). Each module has 3 base slots. Every pick also grows the module's Module bonus "
+        "(its investment, listed per module; an upgrade that grows another one says so): a Common pick by the "
+        "listed amount, a Rare by ×1.4, an Epic ×2, a Legendary ×4 (its evolved twist ×6), an infinite upgrade "
+        "×1; evolving grows none. Picks into the same bonus add up (`Docs/Balance.md`). Infinite upgrades unlock "
+        "once the evolution slot holds a max-stack upgrade. \"Per level\" effects stop growing at level 100 "
+        "(`GameController.levelScalingCap`).",
         "",
         f"{len(upgrades)} upgrades. Base counts are Common / Rare / Epic / Legendary.",
         "",
-        "| Module | Base | Evolution | Infinite | Total |",
-        "|---|---|---|---|---|",
+        "| Module | Base | Evolved | Evolution | Infinite | Total |",
+        "|---|---|---|---|---|---|",
     ]
     OUTPUT.write_text("\n".join(header + summary + [""] + body), encoding="utf-8")
     print(f"Wrote {OUTPUT.relative_to(ROOT)}: {len(upgrades)} upgrades, {len(unbound)} unbound.")

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -14,12 +15,49 @@ public class UpgradeManager : MonoBehaviour
         public readonly List<UpgradeDefinition> baseSlots = new List<UpgradeDefinition>();
         public UpgradeDefinition evolutionSlot;
         public EvolutionPathDefinition path;
+
+        public SlotGroup Clone()
+        {
+            var copy = new SlotGroup { evolutionSlot = evolutionSlot, path = path };
+            copy.baseSlots.AddRange(baseSlots);
+            return copy;
+        }
     }
 
+    // Everything the manager holds, to give a rebuilt ship its upgrades back (core evolution; later, a loaded run).
+    public class State
+    {
+        private readonly Dictionary<UpgradeDefinition, int> stackCounts;
+        private readonly Dictionary<ModuleDefinition, SlotGroup> groups;
+        private readonly Dictionary<UpgradeDefinition, UpgradeDefinition> evolvedFrom;
+
+        internal State(UpgradeManager from)
+        {
+            stackCounts = new Dictionary<UpgradeDefinition, int>(from.stackCounts);
+            groups = from.groups.ToDictionary(pair => pair.Key, pair => pair.Value.Clone());
+            evolvedFrom = new Dictionary<UpgradeDefinition, UpgradeDefinition>(from.evolvedFrom);
+        }
+
+        // Copies again, so the manager never shares the state's collections.
+        internal void CopyTo(UpgradeManager to)
+        {
+            to.stackCounts = new Dictionary<UpgradeDefinition, int>(stackCounts);
+            to.groups = groups.ToDictionary(pair => pair.Key, pair => pair.Value.Clone());
+            to.evolvedFrom = new Dictionary<UpgradeDefinition, UpgradeDefinition>(evolvedFrom);
+        }
+    }
+
+    // A core evolved along a path whose evolved prefab is a ship: the ship is rebuilt from it (GameController).
+    public event Action<EvolutionPathDefinition> OnShipEvolved;
+
     private Ship ship;
-    private readonly Dictionary<UpgradeDefinition, int> stackCounts = new Dictionary<UpgradeDefinition, int>();
+    private Dictionary<UpgradeDefinition, int> stackCounts = new Dictionary<UpgradeDefinition, int>();
     // Keyed by the installed module's definition; for the core, the ship's own core.
-    private readonly Dictionary<ModuleDefinition, SlotGroup> groups = new Dictionary<ModuleDefinition, SlotGroup>();
+    private Dictionary<ModuleDefinition, SlotGroup> groups = new Dictionary<ModuleDefinition, SlotGroup>();
+    // Each owned evolved upgrade's base upgrade, whose exclusions it keeps.
+    private Dictionary<UpgradeDefinition, UpgradeDefinition> evolvedFrom = new Dictionary<UpgradeDefinition, UpgradeDefinition>();
+    // The investments whose bonus the ship has now (UpdateInvestments).
+    private readonly HashSet<InvestmentDefinition> investments = new HashSet<InvestmentDefinition>();
 
     private void Awake()
     {
@@ -50,8 +88,11 @@ public class UpgradeManager : MonoBehaviour
                 return slots.baseSlots.Count < BaseSlots;
             case UpgradeRole.Evolution:
                 return slots.path != null && upgrade.EvolutionPath == slots.path && slots.evolutionSlot == null;
+            // Only once the evolution slot holds a max-stack upgrade (user).
+            case UpgradeRole.Infinite:
+                return slots.evolutionSlot != null && slots.evolutionSlot.IsMaxStacks(GetStackCount(slots.evolutionSlot));
             default:
-                return slots.path != null;
+                return false; // An evolved upgrade comes only from evolving its base upgrade.
         }
     }
 
@@ -68,6 +109,7 @@ public class UpgradeManager : MonoBehaviour
 
         stackCounts[upgrade] = GetStackCount(upgrade) + 1;
         UpdateRelatedEffects(upgrade);
+        UpdateInvestments();
     }
 
     // Infinite upgrades take no slot.
@@ -84,19 +126,77 @@ public class UpgradeManager : MonoBehaviour
     {
         foreach (var upgrade in stackCounts.Keys)
             ship.EffectManager.ClearEffects(upgrade);
+        foreach (var investment in investments)
+            ship.EffectManager.ClearEffects(investment);
 
+        investments.Clear();
         stackCounts.Clear();
         groups.Clear();
+        evolvedFrom.Clear();
     }
 
-    // The upgrade is the effects' source, so the new copies replace those of the old stack count.
+    public State Capture() => new State(this);
+
+    // Takes over a captured state on a ship whose weapons and ship modules are installed already: evolved weapons and
+    // ship modules are swapped for their evolved prefabs, and every upgrade's effects start.
+    public void Restore(State state)
+    {
+        ClearAll();
+        state.CopyTo(this);
+
+        foreach (var pair in groups)
+            if (pair.Value.path != null && !pair.Value.path.EvolvesShip)
+                ship.ModuleManager.ReplaceModule(pair.Key, pair.Value.path.EvolvedPrefab);
+        foreach (var upgrade in stackCounts.Keys)
+            UpdateRelatedEffects(upgrade);
+        UpdateInvestments();
+    }
+
+    // The upgrade is the effects' source, so the new copies replace those of the old stack count. The module it's
+    // bound to hands them out, so a trigger among them runs there (Unbreakable on the core).
     private void UpdateRelatedEffects(UpgradeDefinition upgrade)
     {
         int stacks = stackCounts[upgrade];
+        ModuleBase giver = ship.ModuleManager.FindInstance(upgrade.BoundModule);
         var copies = new List<Effect>();
         foreach (var effect in upgrade.Effects)
-            copies.Add(effect.Copy(stacks));
+        {
+            Effect copy = effect.Copy(stacks);
+            if (giver != null)
+                copy.OnEmittedBy(giver);
+            copies.Add(copy);
+        }
         ship.EffectManager.SetEffects(upgrade, copies);
+    }
+
+    // Every upgrade pick also grows its investment, the Module bonus: each stack by its rarity
+    // (InvestmentDefinition.PicksOf). Evolving grows none (user). All picks into one investment add up into one bonus,
+    // owned by the investment, so picks from different modules add rather than multiply (user).
+    private void UpdateInvestments()
+    {
+        var picks = new Dictionary<InvestmentDefinition, float>();
+        foreach (var pair in stackCounts)
+            Invest(picks, pair.Key.Investment, pair.Value * InvestmentDefinition.PicksOf(pair.Key));
+
+        foreach (var investment in investments)
+            if (!picks.ContainsKey(investment))
+                ship.EffectManager.ClearEffects(investment);
+        investments.Clear();
+
+        foreach (var pair in picks)
+        {
+            var copies = pair.Key.Effects.Where(effect => effect != null).Select(effect => effect.Copy(pair.Value)).ToList();
+            ship.EffectManager.SetEffects(pair.Key, copies);
+            investments.Add(pair.Key);
+        }
+    }
+
+    private static void Invest(Dictionary<InvestmentDefinition, float> picks, InvestmentDefinition investment, float count)
+    {
+        if (investment == null)
+            return;
+        picks.TryGetValue(investment, out float before);
+        picks[investment] = before + count;
     }
 
     public int GetStackCount(UpgradeDefinition upgrade)
@@ -113,14 +213,13 @@ public class UpgradeManager : MonoBehaviour
     }
 
     // Modules that haven't evolved, have paths, and hold max-stack upgrades in all base slots.
-    // Skips the core until core evolution exists (see Evolve); otherwise drafts would keep offering it.
     public List<ModuleDefinition> GetGroupsReadyToEvolve()
     {
         var ready = new List<ModuleDefinition>();
         foreach (var pair in groups)
         {
             SlotGroup slots = pair.Value;
-            if (!IsCore(pair.Key) && slots.path == null && pair.Key.EvolutionPaths.Count > 0
+            if (slots.path == null && pair.Key.EvolutionPaths.Count > 0
                 && slots.baseSlots.Count == BaseSlots
                 && slots.baseSlots.TrueForAll(upgrade => upgrade.IsMaxStacks(GetStackCount(upgrade))))
                 ready.Add(pair.Key);
@@ -128,7 +227,9 @@ public class UpgradeManager : MonoBehaviour
         return ready;
     }
 
-    // Opens the 4th slot for the path's pool and unlocks the module's infinite upgrade.
+    // Opens the 4th slot for the path's pool, evolves the slotted upgrades, and unlocks the module's infinite upgrade.
+    // A weapon or ship module is replaced by the path's evolved prefab. A core's evolved prefab is a whole ship, so the
+    // ship itself is rebuilt from it, with this manager's state (OnShipEvolved).
     public void Evolve(ModuleDefinition group, EvolutionPathDefinition path)
     {
         if (path == null || !group.EvolutionPaths.Contains(path))
@@ -137,22 +238,39 @@ public class UpgradeManager : MonoBehaviour
             return;
         }
 
-        // Stub: a ship's core will evolve by rebuilding the ship from the path's evolved ship prefab.
-        // GetGroupsReadyToEvolve skips the core, so nothing gets here yet.
-        if (IsCore(group))
-        {
-            Debug.LogError($"Core evolution ({path.DisplayName}) isn't implemented yet.");
-            return;
-        }
-
-        GetSlots(group).path = path;
-        if (path.EvolvedPrefab != null)
+        SlotGroup slots = GetSlots(group);
+        slots.path = path;
+        if (!path.EvolvesShip)
             ship.ModuleManager.ReplaceModule(group, path.EvolvedPrefab);
+        EvolveUpgrades(slots);
+        UpdateInvestments();
+        if (path.EvolvesShip)
+            OnShipEvolved?.Invoke(path);
     }
 
-    private bool IsCore(ModuleDefinition group) => ship.CoreModule != null && group == ship.CoreModule.ModuleDefinition;
+    // Each slotted upgrade with an evolved form turns into it, keeping its slot and stacks.
+    private void EvolveUpgrades(SlotGroup slots)
+    {
+        for (int i = 0; i < slots.baseSlots.Count; i++)
+        {
+            UpgradeDefinition upgrade = slots.baseSlots[i];
+            UpgradeDefinition evolved = upgrade.EvolvedForm;
+            if (evolved == null)
+                continue;
+
+            stackCounts[evolved] = stackCounts[upgrade];
+            stackCounts.Remove(upgrade);
+            ship.EffectManager.ClearEffects(upgrade);
+            evolvedFrom[evolved] = upgrade;
+            slots.baseSlots[i] = evolved;
+            UpdateRelatedEffects(evolved);
+        }
+    }
 
     public int GetUsedBaseSlots(ModuleDefinition group) => GetSlots(group).baseSlots.Count;
+
+    // The upgrades in the module's base slots, in pick order.
+    public IReadOnlyList<UpgradeDefinition> GetBaseSlots(ModuleDefinition group) => GetSlots(group).baseSlots;
 
     // The path the module evolved along, or null.
     public EvolutionPathDefinition GetPath(ModuleDefinition group) => GetSlots(group).path;
@@ -168,10 +286,14 @@ public class UpgradeManager : MonoBehaviour
     {
         foreach (var owned in stackCounts.Keys)
         {
-            if (owned.IsMutuallyExclusiveWith(upgrade) || upgrade.IsMutuallyExclusiveWith(owned))
+            if (Excludes(owned, upgrade)
+                || (evolvedFrom.TryGetValue(owned, out UpgradeDefinition original) && Excludes(original, upgrade)))
                 return true;
         }
 
         return false;
     }
+
+    private static bool Excludes(UpgradeDefinition a, UpgradeDefinition b) =>
+        a.IsMutuallyExclusiveWith(b) || b.IsMutuallyExclusiveWith(a);
 }

@@ -5650,36 +5650,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: 3a6c9ac35b494d4480c103b85ebba3d2, type: 2}
-  features:
-  - rid: 1000
+  effects:
+  - rid: 1002
   references:
     version: 2
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 1000
-      type: {class: Reaction, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 1001
-        mode: 1
-        cooldown:
-          currentValue: 0
-          baseValue: 6
-          minValue: 0
-        responses:
-        - rid: 1002
     - rid: 1001
       type: {class: AliveForCondition, ns: , asm: Assembly-CSharp}
       data:
         seconds: 3
     - rid: 1002
-      type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        condition:
+          rid: 1001
+        mode: 1
+        cooldown: 6
         effects:
         - rid: 1010
         - rid: 1013
-        afterEffects:
+        - rid: 1100
+    - rid: 1100
+      type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        effects:
         - rid: 1012
     - rid: 1010
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}

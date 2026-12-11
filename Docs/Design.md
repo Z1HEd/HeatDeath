@@ -56,8 +56,8 @@ The player flies a spaceship in the far future, when most stars have died or tur
 
 Values are in `Docs/Balance.md` → "Ship base values".
 
-1. **Flash:** a mobile, evasive ship. Fragile, but very fast and comfortable for aggressive manoeuvres. Built in: weapons fire faster. Ability, **Overdrive**: speed and fire rate ×2 for a while. It never gives shields: Flash stays fragile.
-2. **Bulwark:** a heavy armoured ship and the ramming specialist. A burst thruster instead of a regular one, a big hull with no shields and steady hull regen, double ramming damage. Built in: resists knockback and rams. Ability, **Flawless Defence**: invincible, with stronger rams, for a while.
+1. **Flash:** a mobile, evasive ship. Fragile, but very fast and comfortable for aggressive manoeuvres. Built in: weapons fire faster. Ability, **Overdrive**: speed ×2 and fire rate ×1.5 for a while. It never gives shields: Flash stays fragile.
+2. **Bulwark:** a heavy armoured ship and the ramming specialist. A burst thruster instead of a regular one, a big hull with no shields and steady hull regen, double ramming damage. Built in: resists knockback and rams, and takes less damage. Ability, **Flawless Defence**: invincible, with stronger rams, for a while.
 3. **Yamato:** overwhelming firepower, the beginner-friendly ship. Medium speed, a solid hull, an extra turret. Passive, **Flagship Turrets**: the first weapon is duplicated, and the copy evolves with it.
 4. **Thunder:** a light, high-tech ship. Fast, with strong shields that always trickle back and stronger electric weapons (Laser, Tesla). Ability, **EMP**: stuns every enemy within its blast for a while.
 5. **Reaper:** a stealthy assassin. Fast and deadly from behind (backstab), with less hull, built around its ability. Ability, **Ghost**: briefly intangible and untargetable, its weapons off and slowed, repairing hull and refilling shields at once; afterwards a burst of weapon damage and fire rate.
@@ -76,7 +76,7 @@ Damage types: **kinetic** (Cannon, Shotgun, Railgun) hits shields and hull alike
   - **Rocket Swarm:** many small, fast rockets.
   - **Nuke:** rarely fires one bomb with huge damage, leaving a toxic zone that hurts enemies only.
 - **Railgun:** rarely fires a very fast shot straight ahead that pierces enemies; upgrades pierce more.
-  - **Particle Accelerator:** faster shots that pierce 5 enemies, in practice a whole line.
+  - **Particle Accelerator:** faster shots that pierce every enemy in their line.
   - **Behemoth Rifle:** a huge, slow shot with strong knockback and extra damage from the target's max hull.
 - **Laser:** rarely fires a beam straight ahead; the beam stays for a while and damages everything in it.
   - **Prism:** three beams in a fixed fan straight ahead, in rainbow colours.
@@ -99,7 +99,7 @@ Drafted, mostly passive, some with buffs that trigger on their own. The player n
 - **Phase Shroud:** more hull; when the hull is hit, the ship phases out briefly, untargetable and intangible.
 - **Berserker Core:** more shields; a kill streak makes the weapons fire faster for a while.
 - **Emergency Thrusters:** more hull; when the hull is hit, a burst of speed.
-- **Grapple Rig:** the ram build's module. Rams and clinches repair the hull, rams and clinches hurt less, and under heavy fire a clamp-ring pulse slows nearby enemies.
+- **Chain Grappler:** the ram build's module. Harder rams, and a ram flings a chain at the enemy every few seconds: loops of chain wind around it one after another and snap tight across the hull, locking it in place for a moment, so the ship can get away or line up the next ram.
 
 **Ideas for active modules** (from the first draft, not player modules: candidates for enemy abilities or triggered ship-module buffs):
 - **Warp Drive:** teleports a short distance; upgrades add invulnerability and shield recovery after the jump.
@@ -151,10 +151,10 @@ Mostly unshielded, so explosives shine. Stats are relative to each other; the nu
 | Ship | Characteristic | Stats | Special abilities / buffs |
 |---|---|---|---|
 | Scout | Baseline shooter. Mid band, any side, evasive. | Low hull, low shields, slow. Cannon. | — |
-| Dart | Fast harasser. Mid band, evasive, erratic. | Very low hull and shields, fast. Cannon. | — |
-| Skiff | Punishes approaches: holds the edge of its shotgun's reach and doesn't flee (steady). | Low hull, very low shields, fast. Shotgun. | — |
-| Mite | Background pressure. Long band, above the player, evasive. | Very low hull and shields. Missile. | — |
-| Striker (mini-boss) | Pursuer. Near↔mid cycle, dashing at each change; lunges. | Medium hull, medium shields; burst thruster. Minigun. | Some knockback resistance |
+| Dart | Fast harasser. Mid band, evasive, erratic. | Very low hull, no shields, fast. Cannon. | — |
+| Skiff | Punishes approaches: holds the edge of its shotgun's reach and doesn't flee (steady). | Low hull, no shields, fast. Shotgun. | — |
+| Mite | Background pressure. Long band, above the player, evasive. | Very low hull, no shields. Missile, never strong enough to one-shot. | — |
+| Striker (mini-boss) | Pursuer. Near↔mid cycle, dashing at each change; lunges. | Medium hull, medium shields; burst thruster. Minigun in bursts (1.5 s on, 3 s off), so its stream doesn't keep the player's shields from recharging. | Some knockback resistance |
 | Breaker (mini-boss) | Heavy brawler. Mid band, steady. | High hull, medium shields, slow. Shotgun + Cannon. | Knockback resistance |
 | Harbringer (boss) | Steady pressure from above, broken by power phases. Mid-long band, above, steady. | Very high hull and shields, slow. Cannons + Missile. | Purple shields; knockback resistance. Every ~15 s: **Overdrive** (5 s of speed and fire rate, its engine fire changes colour), then **burnout** (5 s with its weapons jammed, the jam look and a smoking engine): the player's opening. Escorts arrive as it loses hull. |
 
@@ -229,6 +229,6 @@ Review these, then delete this section.
 - Shields "always regenerate" and hull "only from repair kits dropped by enemies" → shields recharge after a delay; the hull regenerates through per-ship regen, modules, and upgrades; no repair kits.
 - Added the death animation (user, 2026-11-22). Dev status (what's built, sprites) stays out of this file (user): it's in `Assets/ToDo.md`.
 - Flash's Overdrive no longer restores shields. Bulwark has no shields (the doc said more shields). Reaper's ability is called Ghost (the doc: "One with the Void"); its details match.
-- Missile: fires straight and can be shot down, homing as an upgrade → always homes; shots can't be hit. Railgun: aims within 15-45° → fires straight ahead. Particle Accelerator: infinite pierce → pierces 5. Behemoth Rifle: extra damage from the target's hull → from its max hull, plus strong knockback. Prism: aims within 45° → a fixed fan straight ahead. Shock Field: "rarely strikes and stuns everything around" → an EMP-like blast with weaker pulses. Thunder Spear: constantly stuns → jams. Nuke's zone: toxic for everyone → enemies only. Added damage types.
+- Missile: fires straight and can be shot down, homing as an upgrade → always homes; shots can't be hit. Railgun: aims within 15-45° → fires straight ahead. Particle Accelerator: infinite pierce → pierces 5 → infinite again (F2, once Piercing Rounds went). Behemoth Rifle: extra damage from the target's hull → from its max hull, plus strong knockback. Prism: aims within 45° → a fixed fan straight ahead. Shock Field: "rarely strikes and stuns everything around" → an EMP-like blast with weaker pulses. Thunder Spear: constantly stuns → jams. Nuke's zone: toxic for everyone → enemies only. Added damage types.
 - Modules: the doc's active modules → the 8 drafted passive or triggered ship modules; the active ideas kept as candidates for enemy abilities or triggered buffs.
 - Outer Belt: Striker's Minigun → Cannon. Harbinger → Harbringer (the project's spelling). Added sector rules and Iron Reach's and Storm Verge's identities (user, 2026-11-22). Rosters reworked with the user (2026-11-23): the behaviour model and enemy abilities; Striker and Tick get Minigun; Warden's Drift Brake → Anchor; Cinder → a bombardier; Bolt and Tempest get Ball Lightning (a new Tesla path); Aegis → a defense network with support links; Hive Drift's Mite → Sapper; Seeder → a drone carrier; Nest → drones instead of the Nuke; cut: destroying shots, breaking targeting, decoys, covering allies.

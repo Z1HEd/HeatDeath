@@ -45,17 +45,12 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
-  features:
-  - rid: 4342177958184207024
-  - rid: 2564485888489997141
+  effects:
+  - rid: 4773864938036029971
+  - rid: 3438208630596970274
   references:
     version: 2
     RefIds:
-    - rid: 4342177958184207024
-      type: {class: PassiveEffects, ns: , asm: Assembly-CSharp}
-      data:
-        effects:
-        - rid: 4773864938036029971
     - rid: 4773864938036029971
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -69,31 +64,22 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
-    - rid: 2564485888489997141
-      type: {class: Reaction, ns: , asm: Assembly-CSharp}
-      data:
-        condition:
-          rid: 4807086980326565856
-        mode: 2
-        cooldown:
-          currentValue: 0
-          baseValue: 15
-          minValue: 0
-        responses:
-        - rid: 3438208630596970274
     - rid: 4807086980326565856
       type: {class: DamagedCondition, ns: , asm: Assembly-CSharp}
       data:
         part: 2
         seconds: 0.25
     - rid: 3438208630596970274
-      type: {class: ApplyEffects, ns: , asm: Assembly-CSharp}
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        condition:
+          rid: 4807086980326565856
+        mode: 2
+        cooldown: 15
         effects:
         - rid: 1786076558392340663
         - rid: 1611313531028592371
         - rid: 1786076558392340664
-        afterEffects: []
     - rid: 1786076558392340664
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -124,4 +110,4 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 3
           minValue: 0
-        prefab: {fileID: 6110000000000000003, guid: 3dbd3998602345a6bc39fe7d84233c5e, type: 3}
+        prefab: {fileID: 6110000000000000003, guid: 0ece53ef3c8a4858b77003c867d57bea, type: 3}

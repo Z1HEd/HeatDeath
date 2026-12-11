@@ -141,7 +141,7 @@ MonoBehaviour:
   firePoint: {fileID: 3742177717849637036}
   fireCooldown:
     currentValue: 0
-    baseValue: 1.75
+    baseValue: 2
     minValue: 0
   timeScale:
     currentValue: 1
@@ -157,19 +157,19 @@ MonoBehaviour:
   projectilePrefab: {fileID: 7383371667686300248, guid: 02383f17f405bb74ebe65694e48d20b1, type: 3}
   projectileSpeed:
     currentValue: 5
-    baseValue: 5
+    baseValue: 4.5
     minValue: 0
   damage:
-    currentValue: 25
-    baseValue: 25
+    currentValue: 12
+    baseValue: 12
     minValue: 0
   shieldDamageMultiplier:
-    currentValue: 0.75
-    baseValue: 0.75
+    currentValue: 0.5
+    baseValue: 0.5
     minValue: -1
   hpDamageMultiplier:
-    currentValue: 1.4
-    baseValue: 1.4
+    currentValue: 1.5
+    baseValue: 1.5
     minValue: -1
   backstabMultiplier:
     currentValue: 1
@@ -192,12 +192,12 @@ MonoBehaviour:
     baseValue: 0
     minValue: 0
   blastDiameter:
-    currentValue: 1
-    baseValue: 1
+    currentValue: 2
+    baseValue: 2
     minValue: 0
   seekingRange:
     currentValue: 5
-    baseValue: 5
+    baseValue: 4.5
     minValue: 0
   loadedSprite: {fileID: 21300000, guid: 8efac6b2a71ff2049ad237d20bca2742, type: 3}
   emptySprite: {fileID: 21300000, guid: 91c95e7eaecf92f409fea676d191e5e9, type: 3}
@@ -332,11 +332,11 @@ MonoBehaviour:
   moduleDefinition: {fileID: 11400000, guid: f4b1836a0ae68c6498413a6f2ec0caef, type: 2}
   health:
     currentValue: 0
-    baseValue: 20
+    baseValue: 25
     minValue: 1
   shields:
     currentValue: 0
-    baseValue: 10
+    baseValue: 0
     minValue: 0
   shieldRegen:
     currentValue: 0

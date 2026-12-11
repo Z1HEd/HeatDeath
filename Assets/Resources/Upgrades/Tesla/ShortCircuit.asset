@@ -41,8 +41,6 @@ MonoBehaviour:
         - rid: 7560140318346840842
         - rid: 7560140318346840843
         - rid: 7560140318346840846
-        stacksRaiseStrength: 0
-        stacksRaiseDuration: 0
     - rid: 7560140318346840845
       type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -56,8 +54,6 @@ MonoBehaviour:
         effects:
         - rid: 7560140318346840844
         - rid: 7560140318346840847
-        stacksRaiseStrength: 0
-        stacksRaiseDuration: 0
     - rid: 7560140318346840846
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -65,6 +61,7 @@ MonoBehaviour:
           currentValue: 2
           baseValue: 2
           minValue: 0
+        stacking: 3
         prefab: {fileID: 6110000000000000003, guid: 3a9a32ccc996481da081359fffbc0253, type: 3}
     - rid: 7560140318346840842
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -73,6 +70,7 @@ MonoBehaviour:
           currentValue: 2
           baseValue: 2
           minValue: 0
+        stacking: 3
         stat: 4
         statModifier:
           Flat: 0
@@ -89,6 +87,7 @@ MonoBehaviour:
           currentValue: 2
           baseValue: 2
           minValue: 0
+        stacking: 3
         stat: 5
         statModifier:
           Flat: 0
@@ -105,6 +104,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        stacking: 3
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
     - rid: 7560140318346840844
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -113,6 +113,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        stacking: 3
         stat: 22
         statModifier:
           Flat: 0

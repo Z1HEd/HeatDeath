@@ -1,8 +1,12 @@
+using System;
 using UnityEngine;
 using System.Collections.Generic;
 
 public class Explosion : MonoBehaviour
 {
+    // Each ship it hits, after the hit (Chain Field flings a chain to each).
+    public event Action<Ship> OnShipHit;
+
     [Tooltip("Screen shake for a base missile's blast (radius 1.25). Bigger blasts shake harder and longer, in " +
              "proportion. 0: no shake.")]
     [SerializeField] private float shakeScreenDuration = 0.25f;
@@ -117,6 +121,7 @@ public class Explosion : MonoBehaviour
         DamageTaken taken = ship.TakeHit(new Hit(payload, firedFrom, transform.position, PushOn(ship),
             hitShips.Count - 1, appliesEffects, damageScale));
         payload.ReportHit(ship.CoreModule, taken);
+        OnShipHit?.Invoke(ship);
     }
 
     // The blast's full radius in world units, once Initialize has run.

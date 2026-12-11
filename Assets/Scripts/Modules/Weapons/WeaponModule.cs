@@ -50,6 +50,9 @@ public abstract class WeaponModule : ModuleBase
     [SerializeField] protected ScalarStat focusDamage = new ScalarStat(StatType.FocusDamage, 0f, 0f);
     [Tooltip("The most hits in a row focus fire counts. Rounded down.")]
     [SerializeField] protected ScalarStat focusMaxStacks = new ScalarStat(StatType.FocusMaxStacks, 5f, 0f);
+    [Tooltip("While the ship flies slowly when the shot is fired: in full up to a third of its speed, falling to 0 " +
+             "at full speed.")]
+    [SerializeField] protected ScalarStat steadyDamage = new ScalarStat(StatType.SteadyDamage, 0f, 0f);
 
     [Header("Momentum")]
     [Tooltip("Percent fire rate after this weapon kills, for Momentum Duration seconds. Each kill restarts it.")]
@@ -71,7 +74,16 @@ public abstract class WeaponModule : ModuleBase
         Execute = executeDamage,
         VsDebuffed = debuffedTargetDamage,
         PerFocusStack = focusDamage,
+        Steady = steadyDamage > 0f ? steadyDamage * Slowness() : 0f,
     };
+
+    // 1 while the ship flies at up to a third of its speed, falling to 0 at full speed.
+    private float Slowness()
+    {
+        List<MovementModule> movement = ship.ModuleManager.MovementModules;
+        float share = movement.Count > 0 ? movement[0].SpeedShare : 0f;
+        return 1f - Mathf.InverseLerp(1f / 3f, 1f, share);
+    }
 
     // What a shot fired now carries, focus fire included: a shot doesn't change while it flies.
     public HitPayload CreatePayload() => new HitPayload(damage, shieldDamageMultiplier, hpDamageMultiplier,
@@ -132,7 +144,7 @@ public abstract class WeaponModule : ModuleBase
     public float CooldownLeft => fireCooldown.Fraction;
 
     // Ready to fire at once (InstantReloadEffect).
-    public void Reload() => fireCooldown.AddCurrent(-fireCooldown.MaxValue);
+    public override void Reload() => fireCooldown.AddCurrent(-fireCooldown.MaxValue);
 
     protected virtual void Update()
     {
@@ -190,6 +202,7 @@ public abstract class WeaponModule : ModuleBase
         stats.Add(debuffedTargetDamage);
         stats.Add(focusDamage);
         stats.Add(focusMaxStacks);
+        stats.Add(steadyDamage);
         stats.Add(momentumFireRate);
         stats.Add(momentumDuration);
     }

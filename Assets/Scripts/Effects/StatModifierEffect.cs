@@ -7,7 +7,8 @@ public class StatModifierEffect : Effect
 {
     [SerializeField] private StatType stat;
     [SerializeField] private StatModifier statModifier;
-    [Tooltip("Added once per player level on top of statModifier: weak early, strong late.")]
+    [Tooltip("Added once per player level on top of statModifier, up to GameController's level scaling cap: weak " +
+             "early, strong late.")]
     [SerializeField] private StatModifier perLevel;
     [SerializeField] private List<TagDefinition> targetTags = new List<TagDefinition>();
     [Tooltip("Applies only while this holds. None: always. A ship condition (shields up, hull below a share, ...) " +
@@ -17,12 +18,12 @@ public class StatModifierEffect : Effect
     // Whether the ship condition held when this copy was last applied or checked.
     [NonSerialized] private bool conditionHeld;
 
-    // The modifier at the player's current level. The player's effects are recalculated on each level-up.
+    // The modifier at the player's current level, up to the cap. The player's effects are recalculated on each level-up.
     public StatModifier CurrentModifier
     {
         get
         {
-            int level = GameController.Instance != null ? GameController.Instance.CurrentLevel : 0;
+            int level = GameController.Instance != null ? GameController.Instance.ScalingLevel : 0;
             return new StatModifier(statModifier.Flat + perLevel.Flat * level,
                                     statModifier.Percent + perLevel.Percent * level);
         }
@@ -119,8 +120,9 @@ public class StatModifierEffect : Effect
     protected override Effect Stacked(float times)
     {
         var copy = (StatModifierEffect)base.Stacked(times);
-        copy.statModifier = statModifier * times;
-        copy.perLevel = perLevel * times;
+        float strength = StrengthTimes(times);
+        copy.statModifier = statModifier * strength;
+        copy.perLevel = perLevel * strength;
         return copy;
     }
 }

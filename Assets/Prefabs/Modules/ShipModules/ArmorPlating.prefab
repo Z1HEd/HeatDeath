@@ -45,17 +45,12 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
-  features:
-  - rid: 4969173875565801123
+  effects:
+  - rid: 4330477105993631725
+  - rid: 8505861915625796002
   references:
     version: 2
     RefIds:
-    - rid: 4969173875565801123
-      type: {class: PassiveEffects, ns: , asm: Assembly-CSharp}
-      data:
-        effects:
-        - rid: 4330477105993631725
-        - rid: 8505861915625796002
     - rid: 4330477105993631725
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:

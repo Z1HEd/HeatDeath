@@ -318,7 +318,7 @@ MonoBehaviour:
   sparkNormalBias: 0.3
   <Damage>k__BackingField: 10
   lockDelay: 0.5
-  turnSpeedDegrees: 120
+  turnSpeedDegrees: 100
   targetLockRange:
     currentValue: 0
     baseValue: 5

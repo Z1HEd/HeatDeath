@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// When a trigger fires. Serialized as integers: never renumber.
+public enum TriggerMode
+{
+    WhenStarts = 0, // The condition starts to hold: shields just went down.
+    WhileHolds = 1, // Whenever it holds and the cooldown is ready: a kill streak that keeps going keeps a buff up.
+    EachEvent = 2,  // Once per event of an event condition (each kill, each hull hit), several in one frame included.
+    LethalHit = 3   // A hit that would destroy the ship, if the condition (optional) holds. Firing cancels it.
+}
+
+// A condition and the effects it hands out when the condition calls for it (see TriggerMode), once per cooldown.
+// A ship module or an upgrade lists it in its effects, or an ability in its buff (held while the ability runs). Either
+// way the module that hands it out (the ship module, the module the upgrade is bound to, the ability) sets its numbers: its Cooldown modifiers the cooldown, its
+// Duration modifiers the durations, and its other modifiers what instant effects release (a blast's damage, a
+// repair's share). Upgrades add to its effects with BuffEffectsEffect, as to an ability's buff.
+// Its lasting effects are its buff, which ends as a whole when its longest timed effect does: effects without a
+// duration last the whole buff, and a DelayedEffect without one hands out its effects then (an after phase).
+[Serializable]
+public class TriggerEffect : Effect
+{
+    [SerializeReference, SubclassSelector] private ShipCondition condition;
+    [SerializeField] private TriggerMode mode;
+    [Tooltip("Seconds before it can fire again. It starts ready.")]
+    [SerializeField, Min(0f)] private float cooldown = 10f;
+    [Tooltip("Handed out each time it fires. Lasting effects are its buff, which lasts as long as the longest timed " +
+             "one; firing again restarts them instead of stacking. Instant effects act every time (a repair, a blast, " +
+             "the ability). For an after phase, add a DelayedEffect without a duration.")]
+    [SerializeReference, SubclassSelector] private List<Effect> effects = new();
+
+    // A copy's own state: who handed it out, its ship, and its timing.
+    [NonSerialized] private ModuleBase module;
+    [NonSerialized] private Ship ship;
+    [NonSerialized] private float readyAt;
+    [NonSerialized] private float buffEndsAt;
+    [NonSerialized] private bool held;
+    [NonSerialized] private int eventsSeen;
+
+    public override void OnEmittedBy(ModuleBase giver) => module = giver;
+
+    // Whatever already holds or happened when it's added doesn't count: Bulwark's shields are always down.
+    public override void ApplyToShip(Ship target)
+    {
+        ship = target;
+        readyAt = float.NegativeInfinity;
+        buffEndsAt = float.PositiveInfinity;
+        held = condition != null && condition.Holds(ship);
+        eventsSeen = condition is EventCondition events ? events.Count(ship) : 0;
+        if (mode == TriggerMode.EachEvent && condition is not EventCondition)
+            Debug.LogWarning($"{ship.name}: a trigger firing on each event needs an event condition", ship);
+    }
+
+    // Its buff goes with it, after phase included (the module that handed it out is gone).
+    public override void RemoveFromShip(Ship target) => target.EffectManager.ClearEffects(this);
+
+    public override bool Update(float delta)
+    {
+        bool running = base.Update(delta);
+        if (Time.time >= buffEndsAt)
+        {
+            buffEndsAt = float.PositiveInfinity;
+            ship.EffectManager.EndEffects(this);
+        }
+
+        if (condition == null || mode == TriggerMode.LethalHit)
+            return running;
+
+        if (mode == TriggerMode.EachEvent)
+        {
+            int count = condition is EventCondition events ? events.Count(ship) : eventsSeen;
+            // A count that starts again (a module replaced by its evolution) counts on from there.
+            eventsSeen = Math.Min(eventsSeen, count);
+            for (; eventsSeen < count; eventsSeen++)
+                TryFire();
+            return running;
+        }
+
+        bool holds = condition.Holds(ship);
+        bool starts = holds && !held;
+        held = holds;
+        if (mode == TriggerMode.WhileHolds ? holds : starts)
+            TryFire();
+        return running;
+    }
+
+    // Asked by the core when a hit would destroy the ship. Firing saves it: the core leaves it at 1 hull.
+    public bool SavesFromDeath() =>
+        mode == TriggerMode.LethalHit && (condition == null || condition.Holds(ship)) && TryFire();
+
+    private bool TryFire()
+    {
+        if (Time.time < readyAt)
+            return false;
+        // Chain Grappler's chain after a ram that killed: nothing to chain, so it stays ready.
+        if (!effects.All(effect => effect == null || effect.HasTarget(ship)))
+            return false;
+        readyAt = Time.time + (module != null ? module.Resolve(StatType.Cooldown, cooldown) : cooldown);
+
+        List<Effect> buff = Emit(effects);
+        float length = 0f;
+        bool lasting = false, timed = false;
+        foreach (var effect in buff)
+        {
+            if (effect.IsInstant)
+                continue;
+            lasting = true;
+            if (float.IsPositiveInfinity(effect.Duration))
+                continue;
+            timed = true;
+            length = Mathf.Max(length, effect.Duration);
+        }
+        if (lasting && !timed)
+            Debug.LogWarning($"{ship.name}: a triggered buff has no timed effect to set its length, so it ends at once", ship);
+        buffEndsAt = Time.time + length;
+
+        ship.EffectManager.SetEffects(this, buff);
+        // At once, not on the next frame: an invincibility it grants has to stop the rest of a volley.
+        ship.EffectManager.RecalculateNow();
+        return true;
+    }
+
+    // Through the module, with what upgrades add to its buffs. A trigger in an ability's buff (Juggernaut's chain rams)
+    // takes only its own effects: what upgrades add to that ability's buff is in the buff already. Plain copies if no
+    // module handed it out.
+    private List<Effect> Emit(List<Effect> templates)
+    {
+        if (module is AbilityModule)
+            return module.EmitEffects(templates);
+        if (module != null)
+            return module.EmitBuffEffects(templates, 1f);
+        return templates.Where(e => e != null).Select(e => e.Copy()).ToList();
+    }
+
+    // Stacks and multipliers reach what it hands out, each by its own Stacking.
+    protected override Effect Stacked(float times)
+    {
+        var copy = (TriggerEffect)base.Stacked(times);
+        copy.effects = effects.Where(e => e != null).Select(e => e.Copy(times)).ToList();
+        return copy;
+    }
+}

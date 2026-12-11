@@ -19,7 +19,7 @@ public class MultiplyRigidbodyVelocityEffect : Effect
     protected override Effect Stacked(float times)
     {
         var copy = (MultiplyRigidbodyVelocityEffect)base.Stacked(times);
-        copy.multiplier = Mathf.Pow(multiplier, times);
+        copy.multiplier = Mathf.Pow(multiplier, StrengthTimes(times));
         return copy;
     }
 }

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: BehemothRifle
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Behemoth Rifle
-  description: Huge, slow slugs that hit hard, knock back far, and deal 3% of the target's max hull.
+  description: Huge, slow slugs that hit hard, knock back far, and deal 4% of the target's max hull.
   evolvedPrefab: {fileID: 2658622645487082905, guid: 73d302464eda4546ae14133b04908df2, type: 3}

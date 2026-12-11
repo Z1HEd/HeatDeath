@@ -32,12 +32,33 @@ public class ExplosionStats
         stats.Add(knockback);
     }
 
+    // A copy with its numbers set by the module's modifiers, for a blast an effect releases (ExplodeEffect). The
+    // effect's own stats belong to a shared definition, so they're never recalculated in place.
+    public ExplosionStats ResolvedBy(ModuleBase module)
+    {
+        var copy = (ExplosionStats)MemberwiseClone();
+        copy.diameter = diameter.Copy();
+        copy.damage = damage.Copy();
+        copy.percentMaxHullDamage = percentMaxHullDamage.Copy();
+        copy.shieldDamageMultiplier = shieldDamageMultiplier.Copy();
+        copy.hpDamageMultiplier = hpDamageMultiplier.Copy();
+        copy.backstabMultiplier = backstabMultiplier.Copy();
+        copy.knockback = knockback.Copy();
+
+        var stats = new List<IStat>();
+        copy.CollectStats(stats);
+        foreach (var stat in stats)
+            stat.Recalculate(module.Modifiers);
+        return copy;
+    }
+
     // Credited to the owner's module and ship. No weapon, so no focus fire or momentum.
-    public void Release(ModuleBase owner, Vector2 at, HitEffects effects)
+    public Explosion Release(ModuleBase owner, Vector2 at, HitEffects effects)
     {
         var payload = new HitPayload(damage, shieldDamageMultiplier, hpDamageMultiplier, backstabMultiplier, knockback,
             new DamageBonuses { PercentMaxHull = percentMaxHullDamage }, owner.ModuleDefinition, owner.Ship, null);
         Explosion instance = UnityEngine.Object.Instantiate(prefab, at, owner.transform.rotation);
         instance.Initialize(payload, at, effects, diameter, detectLayer);
+        return instance;
     }
 }

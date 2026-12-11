@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Escalation
   key: upgrade.missile.escalation
-  description: +1.5% damage per player level
+  description: +1.5% damage per player level, up to level 100
   boundModule: {fileID: 11400000, guid: e5a9fd2dd18115740b0829833104fcfc, type: 2}
   role: 0
   evolutionPath: {fileID: 0}

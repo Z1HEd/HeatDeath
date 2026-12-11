@@ -101,8 +101,8 @@ MonoBehaviour:
     baseValue: 6
     minValue: 0
   damage:
-    currentValue: 5
-    baseValue: 5
+    currentValue: 4
+    baseValue: 4
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 1
@@ -5193,8 +5193,8 @@ MonoBehaviour:
     baseValue: 10
     minValue: 0
   damage:
-    currentValue: 8
-    baseValue: 8
+    currentValue: 6
+    baseValue: 6
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 1
@@ -5777,8 +5777,8 @@ MonoBehaviour:
     baseValue: 6
     minValue: 0
   damage:
-    currentValue: 5
-    baseValue: 5
+    currentValue: 4
+    baseValue: 4
     minValue: 0
   shieldDamageMultiplier:
     currentValue: 1

@@ -35,7 +35,15 @@ MonoBehaviour:
           minValue: 0
         targetTags:
         - {fileID: 11400000, guid: 4fb8ae92169d4e368a82d54dedc5505d, type: 2}
-        part: 1
+        effects:
+        - rid: 1002
+    - rid: 1002
+      type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
         effects:
         - rid: 1001
     - rid: 1001
