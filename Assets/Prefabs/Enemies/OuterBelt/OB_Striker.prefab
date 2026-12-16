@@ -5488,6 +5488,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: c8a398766b4d4a00a2d6c3550e2e2a78, type: 3}
 --- !u!1 &7622125486683924137
 GameObject:
@@ -6087,6 +6088,7 @@ MonoBehaviour:
     - rid: 1002
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         condition:
           rid: 1001
         mode: 1
@@ -6100,6 +6102,7 @@ MonoBehaviour:
           currentValue: 3
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0

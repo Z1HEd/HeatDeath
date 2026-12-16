@@ -35,6 +35,7 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         condition:
           rid: 1001
         mode: 2
@@ -45,6 +46,7 @@ MonoBehaviour:
       type: {class: ModuleEventCondition, ns: , asm: Assembly-CSharp}
       data:
         module: {fileID: 11400000, guid: a0a7e53b542448dda8b1eb0ffdb0ed85, type: 2}
+        kind: 0
         seconds: 0.25
     - rid: 1003
       type: {class: RepairEffect, ns: , asm: Assembly-CSharp}
@@ -54,5 +56,6 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         hull: 1
         shields: 0

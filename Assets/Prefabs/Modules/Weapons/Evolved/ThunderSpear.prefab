@@ -170,6 +170,7 @@ MonoBehaviour:
           currentValue: 0.3
           baseValue: 0.3
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
     - rid: 7560140318346840911
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -178,6 +179,7 @@ MonoBehaviour:
           currentValue: 0.3
           baseValue: 0.3
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0

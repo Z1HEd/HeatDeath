@@ -48,6 +48,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileModule
   moduleDefinition: {fileID: 11400000, guid: 90240251ac9882a4e8ff2cb834625980, type: 2}
+  builtInEffects:
+  - rid: 1000
   firePoint: {fileID: 3116449676911722161}
   fireCooldown:
     currentValue: 0
@@ -76,17 +78,9 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 1.4
     minValue: -1
-  backstabMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
   knockback:
     currentValue: 0
     baseValue: 8
-    minValue: 0
-  percentMaxHullDamage:
-    currentValue: 0
-    baseValue: 4
     minValue: 0
   projectilePrefab: {fileID: 5600481723802676987, guid: 81b041199004477b895dc1ebf00fe5b6, type: 3}
   projectileSpeed:
@@ -105,6 +99,35 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 1
     minValue: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        isDebuff: 1
+        stat: 6
+        statModifier:
+          Flat: 4
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags: []
+        condition:
+          rid: 1001
+    - rid: 1001
+      type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
+      data:
 --- !u!212 &6659646579570941113
 SpriteRenderer:
   serializedVersion: 2

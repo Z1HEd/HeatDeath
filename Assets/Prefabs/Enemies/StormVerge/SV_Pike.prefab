@@ -5018,6 +5018,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -5036,6 +5037,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
 --- !u!212 &7214515586179679534
 SpriteRenderer:
@@ -5695,6 +5697,7 @@ MonoBehaviour:
     - rid: 1002
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         condition:
           rid: 1001
         mode: 1
@@ -5710,6 +5713,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         effects:
         - rid: 1012
     - rid: 1010
@@ -5719,6 +5723,7 @@ MonoBehaviour:
           currentValue: 1.4
           baseValue: 1.4
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -5737,6 +5742,7 @@ MonoBehaviour:
           currentValue: 0.1
           baseValue: 0.1
           minValue: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
     - rid: 1013
@@ -5746,6 +5752,7 @@ MonoBehaviour:
           currentValue: 1.4
           baseValue: 1.4
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 7315e1a01ff64892affa4cf080537bda, type: 3}
 --- !u!1 &8657856817277794587
 GameObject:

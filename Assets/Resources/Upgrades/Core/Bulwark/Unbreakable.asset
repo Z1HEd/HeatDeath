@@ -38,6 +38,7 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         condition:
           rid: -2
         mode: 3
@@ -52,3 +53,4 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1

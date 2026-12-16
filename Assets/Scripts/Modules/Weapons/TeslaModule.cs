@@ -3,14 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Lightning that never misses: a bolt to the closest enemy that jumps on to the closest ship not yet hit. Evolutions
+// Lightning that never misses: a bolt to the closest enemy that jumps on to the closest target not yet hit. Evolutions
 // that strike differently (ShockFieldModule, ThunderSpearModule) override PickTarget and Strike; one that fires
 // differently (BallLightningModule) overrides Operate.
 public class TeslaModule : WeaponModule
 {
-    // Damage, the multipliers, and knockback (0: the bolt doesn't push) come from WeaponModule.
+    // Damage, the damage types, and knockback (0: the bolt doesn't push) come from WeaponModule.
     [Header("Lightning")]
-    [Tooltip("Ships one bolt hits, the first included. Evolutions repeat the strike instead. Rounded down.")]
+    [Tooltip("Targets one bolt hits, the first included. Evolutions repeat the strike instead. Rounded down.")]
     [SerializeField] protected ScalarStat chainTargets = new ScalarStat(StatType.ChainTargets, 3f, 1f);
     [Tooltip("The first jump reaches this share of the weapon's range, each further jump this share of the one " +
              "before.")]
@@ -28,7 +28,7 @@ public class TeslaModule : WeaponModule
     [Tooltip("Seconds between re-rolls of the bolt shape.")]
     [SerializeField] private float jitterInterval = 0.03f;
     [SerializeField] private Material lightningMaterial;
-    [Tooltip("Lightning drawn over the hull of each ship hit. Leave empty to turn it off.")]
+    [Tooltip("Lightning drawn over the hull of each target hit. Leave empty to turn it off.")]
     [SerializeField] private Material shipLightningMaterial;
     [Tooltip("Lightning for Discharge bolts, so they stand apart from the chain. Empty: the normal lightning.")]
     [SerializeField] private Material dischargeLightningMaterial;
@@ -48,7 +48,7 @@ public class TeslaModule : WeaponModule
     // Each frame after the cooldown: aims at its target and strikes when ready.
     protected virtual void Operate()
     {
-        Ship target = PickTarget();
+        IHittable target = PickTarget();
         if (target == null)
             return;
 
@@ -56,87 +56,93 @@ public class TeslaModule : WeaponModule
         if (CanFire)
         {
             Fire();
-            // One payload for the whole strike, repeats included: a strike doesn't change once fired.
-            Strike(target, CreatePayload());
+            // One attack for the whole strike, repeats included: what it hits with doesn't change once fired.
+            Strike(target, CreateAttack());
         }
     }
 
-    protected virtual Ship PickTarget() => rangeDetector.GetClosestTarget();
+    protected virtual IHittable PickTarget() => rangeDetector.GetClosestTarget();
 
-    protected virtual void Strike(Ship target, in HitPayload payload)
+    protected virtual void Strike(IHittable target, Attack attack)
     {
-        List<Ship> chain = BuildChain(target);
-        ApplyChainDamage(chain, payload, 1f);
+        List<IHittable> chain = BuildChain(target);
+        ApplyChainDamage(chain, attack);
         ShowLightning(chain);
     }
 
     // For evolutions that repeat their strike: Chain Targets strikes, the interval apart, each weaker by Chain Jump
-    // Damage. The strike gets its index and damage share, and returns false to stop early.
-    protected IEnumerator RepeatStrikes(float interval, Func<int, float, bool> strike)
+    // Damage. Each strike gets its index and its own copy of the attack at its share of the damage, and returns false
+    // to stop early.
+    protected IEnumerator RepeatStrikes(Attack attack, float interval, Func<int, Attack, bool> strike)
     {
         int strikes = Mathf.FloorToInt(chainTargets);
-        float damageScale = 1f;
+        float damageScale = attack.DamageScale;
         for (int i = 0; i < strikes; i++)
         {
             if (i > 0)
                 yield return new WaitForSeconds(interval);
-            if (!strike(i, damageScale))
+            Attack each = attack.Copy();
+            each.DamageScale = damageScale;
+            if (!strike(i, each))
                 yield break;
             damageScale *= chainJumpDamage;
         }
     }
 
     // Every hit the Tesla lands comes back here: bolts, blasts, and discharges alike.
-    public override void OnHitLanded(ShipCoreModule target, in DamageTaken taken)
+    public override void OnHitLanded(IHittable target, in DamageTaken taken)
     {
         base.OnHitLanded(target, taken);
         if (taken.Killed && dischargeDamage > 0f && target != null)
-            Discharge(target.Ship);
+            Discharge(target);
     }
 
-    // The layers of the ships it targets: enemies for the player's weapons, the player for enemies'.
+    // The layers of the targets it hits: enemies for the player's weapons, the player for enemies'.
     protected int TargetMask => 1 << (DetectLayer - 2);
 
-    // The living ships on the target layers within the radius of a point, closest first.
-    public static List<Ship> ShipsAround(Vector2 at, float radius, int targetMask)
+    // What can be hit on the target layers within the radius of a point, the dead left out, closest first.
+    public static List<IHittable> HittablesAround(Vector2 at, float radius, int targetMask)
     {
-        var ships = new List<Ship>();
+        var found = new List<IHittable>();
         foreach (Collider2D col in Physics2D.OverlapCircleAll(at, radius, targetMask))
         {
-            Ship ship = col.GetComponent<Ship>();
-            if (ship != null && !ship.IsDead && !ships.Contains(ship))
-                ships.Add(ship);
+            var target = col.GetComponent<IHittable>();
+            if (target != null && !target.IsDead && !found.Contains(target))
+                found.Add(target);
         }
-        ships.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
+        found.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
             .CompareTo(((Vector2)b.transform.position - at).sqrMagnitude));
-        return ships;
+        return found;
     }
 
-    private void Discharge(Ship killed)
+    private void Discharge(IHittable killed)
     {
         Vector2 at = killed.transform.position;
-        List<Ship> targets = ShipsAround(at, range * chainJumpRange, TargetMask);
+        List<IHittable> targets = HittablesAround(at, range * chainJumpRange, TargetMask);
 
-        HitPayload payload = CreatePayload();
+        // Fired from the enemy that died, without on-hit effects, at the discharge's share of the damage. Each bolt is
+        // the first hit of its own.
+        Attack discharge = CreateAttack(at, null);
+        discharge.DamageScale = dischargeDamage / 100f;
         int count = Mathf.Min(targets.Count, Mathf.FloorToInt(dischargeTargets));
         for (int i = 0; i < count; i++)
         {
-            Ship target = targets[i];
+            IHittable target = targets[i];
             if (target.IsDead)
                 continue;
 
-            var bolt = new List<Ship> { target };
+            var bolt = new List<IHittable> { target };
             ShowLightning(bolt, killed.transform, dischargeLightningMaterial);
-            DamageTaken taken = target.TakeHit(new Hit(payload, at, at, Vector2.zero, 0, null, dischargeDamage / 100f));
-            OnHitLanded(target.CoreModule, taken);
+            DamageTaken taken = target.TakeHit(discharge);
+            OnHitLanded(target, taken);
         }
     }
 
-    // From the first target, each jump goes to the closest living ship not yet hit, within a range that shrinks per
+    // From the first target, each jump goes to the closest living target not yet hit, within a range that shrinks per
     // jump.
-    private List<Ship> BuildChain(Ship first)
+    private List<IHittable> BuildChain(IHittable first)
     {
-        var chain = new List<Ship> { first };
+        var chain = new List<IHittable> { first };
         float curRange = range * chainJumpRange;
         int maxTargets = Mathf.FloorToInt(chainTargets);
         while (chain.Count < maxTargets)
@@ -145,38 +151,33 @@ public class TeslaModule : WeaponModule
             var hits = new List<Collider2D>(Physics2D.OverlapCircleAll(lastPosition, curRange, TargetMask));
             hits.RemoveAll(col =>
             {
-                Ship ship = col.GetComponent<Ship>();
-                return ship == null || ship.IsDead || chain.Contains(ship);
+                var target = col.GetComponent<IHittable>();
+                return target == null || target.IsDead || chain.Contains(target);
             });
             if (hits.Count < 1)
                 break;
 
-            chain.Add(GetClosest(hits, lastPosition).GetComponent<Ship>());
+            chain.Add(GetClosest(hits, lastPosition).GetComponent<IHittable>());
             curRange *= chainJumpRange;
         }
 
         return chain;
     }
 
-    // Each ship is hit from the previous link of the chain (the fire point for the first), which sets backstab and
-    // the shield ripple. Each jump deals Chain Jump Damage of the hit before it.
-    protected void ApplyChainDamage(List<Ship> chain, in HitPayload payload, float damageScale)
+    // The attack goes down the chain: each target is hit from the previous link (from where it was fired, for the
+    // first), which sets backstab and the shield ripple, and each jump deals Chain Jump Damage of the hit before it.
+    protected void ApplyChainDamage(List<IHittable> chain, Attack attack)
     {
-        Vector2 firedFrom = firePoint.position;
-        Vector2 from = firedFrom;
-        int enemiesHit = 0;
-        HitEffects effects = GetHitEffects();
-        foreach (Ship target in chain)
+        foreach (IHittable target in chain)
         {
             if (target == null || target.IsDead)
                 continue;
 
-            DamageTaken taken = target.TakeHit(new Hit(payload, firedFrom, from, Vector2.zero, enemiesHit, effects,
-                damageScale));
-            OnHitLanded(target.CoreModule, taken);
-            enemiesHit++;
-            from = target.transform.position;
-            damageScale *= chainJumpDamage;
+            DamageTaken taken = target.TakeHit(attack);
+            OnHitLanded(target, taken);
+            attack.EnemiesHit++;
+            attack.From = target.transform.position;
+            attack.DamageScale *= chainJumpDamage;
         }
     }
 
@@ -199,14 +200,15 @@ public class TeslaModule : WeaponModule
         }
 
         // A bolt from a point to the target, and lightning over its hull.
-        public void Show(Transform from, Ship target)
+        public void Show(Transform from, IHittable target)
         {
             if (bolt == null || target == null)
                 return;
             LightningBolt.Spawn(from, from.position, target.transform, duration, jitterInterval, bolt, sortingLayerID,
                 sortingOrder);
             if (overHull != null && !target.IsDead)
-                ShipLightningOverlay.Spawn(target, duration, jitterInterval, overHull, sortingLayerID, sortingOrder);
+                ShipLightningOverlay.Spawn(target.transform, duration, jitterInterval, overHull, sortingLayerID,
+                    sortingOrder);
         }
     }
 
@@ -222,11 +224,11 @@ public class TeslaModule : WeaponModule
 
     // One bolt per hop: start (the fire point by default) -> chain[0] -> chain[1] -> ..., in the given material or
     // the normal lightning.
-    protected void ShowLightning(List<Ship> chain, Transform start = null, Material material = null)
+    protected void ShowLightning(List<IHittable> chain, Transform start = null, Material material = null)
     {
         BoltLook look = Look(material);
         Transform from = start != null ? start : firePoint;
-        foreach (Ship target in chain)
+        foreach (IHittable target in chain)
         {
             if (target == null)
                 continue;

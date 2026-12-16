@@ -5137,7 +5137,8 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
-        stat: 10
+        isDebuff: 1
+        stat: 6
         statModifier:
           Flat: 0
           Percent: 50
@@ -5147,6 +5148,11 @@ MonoBehaviour:
         targetTags:
         - {fileID: 11400000, guid: e7f46ea9b622afa45bbdae890f8c5508, type: 2}
         - {fileID: 11400000, guid: 65c2c2d09c4c8984097657f3721a900c, type: 2}
+        condition:
+          rid: 7682644111872493901
+    - rid: 7682644111872493901
+      type: {class: FromBehindCondition, ns: , asm: Assembly-CSharp}
+      data:
 --- !u!1 &6853425191156878356
 GameObject:
   m_ObjectHideFlags: 0

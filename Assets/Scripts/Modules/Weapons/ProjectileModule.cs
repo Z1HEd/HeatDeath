@@ -14,15 +14,21 @@ public class ProjectileModule : WeaponModule
     [SerializeField] protected ScalarStat projectileDirections = new ScalarStat(StatType.ProjectileDirections, 1f, 1f);
     [Tooltip("Degrees the directions spread over: 360 or more goes around the circle, less is a fan centred on the aim.")]
     [SerializeField] protected ScalarStat directionArc = new ScalarStat(StatType.DirectionArc, 360f, 0f);
+    [Tooltip("Percent chance, on each hit, that the shot bounces on to the closest enemy within Ricochet Range that " +
+             "it hasn't hit yet (Ricochet). Each bounce rolls again.")]
+    [SerializeField] protected ScalarStat ricochetChance = new ScalarStat(StatType.RicochetChance, 0f, 0f);
+    [SerializeField, Min(0f)] private float ricochetRange = 4f;
 
-    private Ship currentTarget;
+    private IHittable currentTarget;
 
     public float Piercing => projectilePiercing;
+    public float RicochetChance => ricochetChance;
+    public float RicochetRange => ricochetRange;
 
     protected override void Awake()
     {
         base.Awake();
-        rangeDetector.OnShipExitedRange += OnShipExitedRange;
+        rangeDetector.OnTargetExitedRange += OnTargetExitedRange;
     }
 
 
@@ -30,7 +36,7 @@ public class ProjectileModule : WeaponModule
     {
         base.Update();
 
-        if (currentTarget == null || !currentTarget.IsTargetable)
+        if (currentTarget == null || currentTarget.IsDead || !currentTarget.IsTargetable)
             currentTarget = rangeDetector.GetClosestTarget();
 
         if (currentTarget == null)
@@ -41,12 +47,10 @@ public class ProjectileModule : WeaponModule
             Fire();
     }
 
-    private void OnShipExitedRange(Ship exitedShip)
+    private void OnTargetExitedRange(IHittable exited)
     {
-        if (exitedShip == currentTarget)
-        {
+        if (exited == currentTarget)
             currentTarget = null;
-        }
     }
 
     protected override void Fire()
@@ -118,6 +122,7 @@ public class ProjectileModule : WeaponModule
         stats.Add(projectilePiercing);
         stats.Add(projectileCount);
         stats.Add(projectileSpread);
+        stats.Add(ricochetChance);
         stats.Add(projectileDirections);
         stats.Add(directionArc);
     }

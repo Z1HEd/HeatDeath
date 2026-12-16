@@ -16,95 +16,35 @@ public abstract class WeaponModule : ModuleBase
     [Tooltip("Applied to each ship this weapon hits.")]
     [SerializeReference, SubclassSelector] private List<Effect> appliesEffects = new();
 
-    // Every weapon's hit.
-    [Header("Damage")]
-    [SerializeField] protected ScalarStat damage = new ScalarStat(StatType.Damage, 10f, 0f);
-    [SerializeField] protected ScalarStat shieldDamageMultiplier = new ScalarStat(StatType.ShieldDamageMultiplier, 1f, -1f);
-    [SerializeField] protected ScalarStat hpDamageMultiplier = new ScalarStat(StatType.HPDamageMultiplier, 1f, -1f);
-    [Tooltip("Backstab, a critical hit: damage times this on hits that land from behind the target (see Backstab " +
-             "Angle).")]
-    [SerializeField] protected ScalarStat backstabMultiplier = new ScalarStat(StatType.BackstabMultiplier, 1f, 0f);
-    [Tooltip("How far from straight behind the target (straight above it: enemies face down) a hit still counts as " +
-             "from behind, in degrees. 90: anywhere above the target. More reaches round its sides.")]
-    [SerializeField] protected ScalarStat backstabAngle = new ScalarStat(StatType.BackstabAngle, 90f, 0f);
-    [SerializeField] protected ScalarStat knockback = new ScalarStat(StatType.ProjectileKnockback, 0f, 0f);
+    // Every weapon's hit: what its shots hit with.
+    [SerializeField] protected HitterStats hitterStats = new HitterStats(10f, 0f, StatType.ProjectileKnockback);
 
-    [Header("Damage bonuses (percent)")]
-    [Tooltip("Of the target's max hull, added to each hit. Worthless early, grows with enemy scaling.")]
-    [SerializeField] protected ScalarStat percentMaxHullDamage = new ScalarStat(StatType.PercentMaxHullDamage, 0f, 0f);
-    [Tooltip("Of the target's current shields, added to each hit. With a shield bypass, a shielded target loses hull " +
-             "faster the more shields it has.")]
-    [SerializeField] protected ScalarStat percentShieldsDamage = new ScalarStat(StatType.PercentShieldsDamage, 0f, 0f);
-    [Tooltip("Per unit between where the shot was fired and the target. Negative values fall off with distance.")]
-    [SerializeField] protected ScalarStat distanceDamage = new ScalarStat(StatType.DistanceDamage, 0f, -100f);
-    [Tooltip("Per enemy the shot hit before this one: pierced, caught earlier in the blast, or earlier in the " +
-             "Tesla chain.")]
-    [SerializeField] protected ScalarStat multiHitDamage = new ScalarStat(StatType.MultiHitDamage, 0f, 0f);
-    [Tooltip("The most enemies hit before that the multi-hit bonus counts. Rounded down.")]
-    [SerializeField] protected ScalarStat multiHitMaxStacks = new ScalarStat(StatType.MultiHitMaxStacks, 5f, 0f);
-    [Tooltip("At 0 hull, less the more hull the target has left.")]
-    [SerializeField] protected ScalarStat executeDamage = new ScalarStat(StatType.ExecuteDamage, 0f, 0f);
-    [Tooltip("Against targets carrying any on-hit debuff (slow, stun, jam, exposed, disrupted).")]
-    [SerializeField] protected ScalarStat debuffedTargetDamage = new ScalarStat(StatType.DebuffedTargetDamage, 0f, 0f);
-    [Tooltip("Focus fire: per hit in a row on the same target, as counted when the shot is fired.")]
-    [SerializeField] protected ScalarStat focusDamage = new ScalarStat(StatType.FocusDamage, 0f, 0f);
-    [Tooltip("The most hits in a row focus fire counts. Rounded down.")]
-    [SerializeField] protected ScalarStat focusMaxStacks = new ScalarStat(StatType.FocusMaxStacks, 5f, 0f);
-    [Tooltip("While the ship flies slowly when the shot is fired: in full up to a third of its speed, falling to 0 " +
-             "at full speed.")]
-    [SerializeField] protected ScalarStat steadyDamage = new ScalarStat(StatType.SteadyDamage, 0f, 0f);
+    // An attack fired now, from the fire point: what it hits with doesn't change while it flies.
+    public Attack CreateAttack() => CreateAttack(firePoint.position);
+    public Attack CreateAttack(Vector2 firedFrom) => CreateAttack(firedFrom, GetHitEffects());
 
-    [Header("Momentum")]
-    [Tooltip("Percent fire rate after this weapon kills, for Momentum Duration seconds. Each kill restarts it.")]
-    [SerializeField] protected ScalarStat momentumFireRate = new ScalarStat(StatType.MomentumFireRate, 0f, 0f);
-    [SerializeField] protected ScalarStat momentumDuration = new ScalarStat(StatType.MomentumDuration, 3f, 0f);
+    protected Attack CreateAttack(Vector2 firedFrom, HitEffects effects) => new Attack(hitterStats.Resolved(), effects,
+        ModuleDefinition, ship, this, firedFrom, ShipSpeedShare());
 
-    // From the hits this weapon's shots landed: the target it last hit, hits in a row on it, and momentum left.
-    private ShipCoreModule focusTarget;
-    private int focusStacks;
-    private float momentumLeft;
-
-    public DamageBonuses Bonuses => new DamageBonuses
+    // How fast the ship flies against its cruising speed; 0 without thrusters. Read on every shot, so no list is built.
+    private float ShipSpeedShare()
     {
-        PercentMaxHull = percentMaxHullDamage,
-        PercentShields = percentShieldsDamage,
-        PerUnit = distanceDamage,
-        PerEnemyHit = multiHitDamage,
-        MaxEnemiesCounted = Mathf.FloorToInt(multiHitMaxStacks),
-        Execute = executeDamage,
-        VsDebuffed = debuffedTargetDamage,
-        PerFocusStack = focusDamage,
-        Steady = steadyDamage > 0f ? steadyDamage * Slowness() : 0f,
-    };
-
-    // 1 while the ship flies at up to a third of its speed, falling to 0 at full speed.
-    private float Slowness()
-    {
-        List<MovementModule> movement = ship.ModuleManager.MovementModules;
-        float share = movement.Count > 0 ? movement[0].SpeedShare : 0f;
-        return 1f - Mathf.InverseLerp(1f / 3f, 1f, share);
+        foreach (ModuleBase module in ship.ModuleManager.Modules)
+            if (module is MovementModule movement)
+                return movement.SpeedShare;
+        return 0f;
     }
 
-    // What a shot fired now carries, focus fire included: a shot doesn't change while it flies.
-    public HitPayload CreatePayload() => new HitPayload(damage, shieldDamageMultiplier, hpDamageMultiplier,
-        backstabMultiplier, knockback, Bonuses, ModuleDefinition, ship, this, focusTarget, focusStacks, backstabAngle);
-
-    // Every hit this weapon's shots land comes back here (blocked hits take nothing and don't count).
-    public virtual void OnHitLanded(ShipCoreModule target, in DamageTaken taken)
+    // Every hit this weapon's attacks land comes back here. Each kill is an event of the weapon (ModuleEventCondition:
+    // fire rate after kills).
+    public virtual void OnHitLanded(IHittable target, in DamageTaken taken)
     {
-        if (taken.Shields <= 0f && taken.Hull <= 0f)
-            return;
-
-        int maxStacks = Mathf.FloorToInt(focusMaxStacks);
-        focusStacks = target == focusTarget ? Mathf.Min(focusStacks + 1, maxStacks) : Mathf.Min(1, maxStacks);
-        focusTarget = target;
-
         if (taken.Killed)
-            momentumLeft = momentumDuration;
+            RecordEvent(ModuleEvent.Kill);
     }
 
-    // Fresh copies of the on-hit effects, own and granted by upgrades, for one shot. Each hit rolls the chances.
-    public HitEffects GetHitEffects() => EmitHitEffects(appliesEffects);
+    // Fresh copies of the on-hit effects, own and granted by upgrades, for one attack. Each hit rolls the chances.
+    protected HitEffects GetHitEffects() => EmitHitEffects(appliesEffects);
     // With one more set of effects rolled at its own chance, for weapons with a built-in chance effect.
     protected HitEffects GetHitEffects(float extraChance, IReadOnlyList<Effect> extra) =>
         EmitHitEffects(appliesEffects, extraChance, extra);
@@ -148,17 +88,19 @@ public abstract class WeaponModule : ModuleBase
 
     protected virtual void Update()
     {
-        // Momentum speeds up the cooldown like TimeScale, so stuns (TimeScale 0) still stop the weapon.
-        momentumLeft = Mathf.Max(0f, momentumLeft - Time.deltaTime);
-        float momentum = momentumLeft > 0f ? 1f + momentumFireRate / 100f : 1f;
-        fireCooldown.Consume(Time.deltaTime, timeScale * momentum);
+        fireCooldown.Consume(Time.deltaTime, timeScale);
         OnCooldownChanged?.Invoke(CooldownLeft);
     }
 
-    protected virtual void Fire() { fireCooldown.ResetToMax(); }
+    // Each firing is an event of the weapon (ModuleEventCondition: Spin-Up Motor), a whole volley counting once.
+    protected virtual void Fire()
+    {
+        fireCooldown.ResetToMax();
+        RecordEvent(ModuleEvent.Shot);
+    }
 
     // Turns the weapon so its fire point faces the target, unless it can't aim or is stunned.
-    protected void AimAt(Ship target)
+    protected void AimAt(IHittable target)
     {
         if (!canAim || IsStunned)
             return;
@@ -187,24 +129,7 @@ public abstract class WeaponModule : ModuleBase
         stats.Add(timeScale);
         stats.Add(range);
         stats.Add(canAim);
-        stats.Add(damage);
-        stats.Add(shieldDamageMultiplier);
-        stats.Add(hpDamageMultiplier);
-        stats.Add(backstabMultiplier);
-        stats.Add(backstabAngle);
-        stats.Add(knockback);
-        stats.Add(percentMaxHullDamage);
-        stats.Add(percentShieldsDamage);
-        stats.Add(distanceDamage);
-        stats.Add(multiHitDamage);
-        stats.Add(multiHitMaxStacks);
-        stats.Add(executeDamage);
-        stats.Add(debuffedTargetDamage);
-        stats.Add(focusDamage);
-        stats.Add(focusMaxStacks);
-        stats.Add(steadyDamage);
-        stats.Add(momentumFireRate);
-        stats.Add(momentumDuration);
+        hitterStats.CollectStats(stats);
     }
 
     protected override void OnStatsChanged() => rangeDetector.SetRadius(range);

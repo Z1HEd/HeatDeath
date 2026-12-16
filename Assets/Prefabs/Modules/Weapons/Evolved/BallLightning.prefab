@@ -183,6 +183,7 @@ MonoBehaviour:
           currentValue: 1
           baseValue: 1
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0
@@ -199,6 +200,7 @@ MonoBehaviour:
           currentValue: 1
           baseValue: 1
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -215,6 +217,7 @@ MonoBehaviour:
           currentValue: 1
           baseValue: 1
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 3a9a32ccc996481da081359fffbc0253, type: 3}
 --- !u!1 &3014855846730604681
 GameObject:

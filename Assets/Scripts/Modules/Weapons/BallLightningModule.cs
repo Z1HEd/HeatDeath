@@ -28,10 +28,10 @@ public class BallLightningModule : TeslaModule
         Fire();
         Vector2 direction = (firePoint.position - transform.position).normalized;
         BallLightningOrb orb = Instantiate(orbPrefab, firePoint.position, Quaternion.identity);
-        // Everything the orb strikes with is fixed now, like any shot, so it keeps going after its weapon is gone.
-        orb.Launch(CreatePayload(), GetHitEffects(strikeEffectChance, strikeEffects), Look(), TargetMask, direction,
-            orbSpeed, strikingSpeedShare, orbLifetime, strikeInterval, Mathf.FloorToInt(chainTargets),
-            range * chainJumpRange);
+        // Everything the orb strikes with is fixed now, like any attack, so it keeps going after its weapon is gone.
+        Attack attack = CreateAttack(firePoint.position, GetHitEffects(strikeEffectChance, strikeEffects));
+        orb.Launch(attack, Look(), TargetMask, direction, orbSpeed, strikingSpeedShare, orbLifetime, strikeInterval,
+            Mathf.FloorToInt(chainTargets), range * chainJumpRange);
     }
 
     protected override void CollectStats(List<IStat> stats)

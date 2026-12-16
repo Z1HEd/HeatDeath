@@ -5138,6 +5138,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: c8a398766b4d4a00a2d6c3550e2e2a78, type: 3}
 --- !u!1 &7622125486683924137
 GameObject:
@@ -5387,6 +5388,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 32
         statModifier:
           Flat: 0

@@ -2,8 +2,8 @@ using System;
 using UnityEngine;
 
 // Damage over time (nanites, toxins): a share of the ship's max hull per second, dealt in ticks while it lasts, so it
-// keeps up with enemy scaling. Typeless: shields and hull take it at 1x. Its damage counts for the module that handed
-// it out. Give it a finite duration, as every on-hit effect needs.
+// keeps up with enemy scaling. True damage: no modifier changes it, and shields and hull take it as it is. Its damage
+// counts for the module that handed it out. Give it a finite duration, as every on-hit effect needs.
 [Serializable]
 public class DamageOverTimeEffect : Effect
 {
@@ -45,9 +45,9 @@ public class DamageOverTimeEffect : Effect
     // A hit from the ship's own position: no backstab, no knockback, no distance bonus.
     private void Tick(float share)
     {
-        var payload = HitPayload.PercentOfMaxHull(percentMaxHullPerSecond * DamageTicks.Interval * share, source, attacker);
         Vector2 at = target.transform.position;
-        target.TakeHit(new Hit(payload, at, at, Vector2.zero, 0, null));
+        float percent = percentMaxHullPerSecond * DamageTicks.Interval * share;
+        target.TakeHit(Attack.PercentOfMaxHull(percent, source, attacker, at));
     }
 
     // One slot per ship (the default): the strongest ticks, the others wait.

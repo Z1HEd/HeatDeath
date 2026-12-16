@@ -5,12 +5,26 @@ using System;
 [Serializable]
 public abstract class Condition {}
 
-// Checked only when a hit lands, against that hit. Only a HitStat can use a modifier with one. The owner is the ship
-// whose stat is being resolved: the target for a resistance, the attacker for lifesteal.
+// Checked only when a hit lands, against the attack and its target (Assets/Scripts/Conditions/HitConditions.cs). Only
+// a stat read per hit (ScalarStat.For) counts a modifier with one.
 [Serializable]
 public abstract class HitCondition : Condition
 {
-    public abstract bool Holds(in Hit hit, Ship owner);
+    // The steps a stat read for a hit goes through, in order (ScalarStat.For). Each adds its flats to the value so
+    // far, then multiplies it by its percents. Most modifiers are in the first. True damage, a percent of something
+    // (PercentOfCondition), comes after every multiplier, so nothing modifies it (user).
+    public const int FirstStep = 0;
+    public const int TrueDamageStep = 1;
+    public const int LastStep = TrueDamageStep;
+
+    // How much the modifier counts for this hit: 0 when the condition doesn't hold, 1 when it does, or an amount
+    // (units of distance, enemies hit before, the share of hull missing).
+    public abstract float Amount(Attack attack, IHittable target);
+
+    // The step its modifier belongs to.
+    public virtual int Step => FirstStep;
+
+    public bool Holds(Attack attack, IHittable target) => Amount(attack, target) > 0f;
 }
 
 // Checked against the ship that has the effect: when its effects are recalculated, and every frame by EffectManager,

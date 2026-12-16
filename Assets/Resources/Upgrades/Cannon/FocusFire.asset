@@ -14,31 +14,57 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Focus Fire
   key: upgrade.cannon.focusfire
-  description: +15% damage per hit in a row on the same enemy, up to 5 hits
+  description: 'Hits mark the enemy for 3 s: +15% Cannon damage per mark, up to 5'
   boundModule: {fileID: 11400000, guid: 12025bb4045e8b446bf8bb38f7229639, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 3
   maxStacks: 1
+  evolvedForm: {fileID: 11400000, guid: 8446be1b0d364e37997a1602c39525f7, type: 2}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840971
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840971
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+    - rid: 1000
+      type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        stat: 39
+        stacking: 0
+        isDebuff: 1
+        targetTags:
+        - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}
+        chance: 1
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 3
+          baseValue: 3
+          minValue: 0
+        stacking: 0
+        isStackable: 1
+        maxStacks: 5
+        isDebuff: 0
+        stat: 32
         statModifier:
-          Flat: 15
-          Percent: 0
+          Flat: 0
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        condition:
+          rid: 1002
+    - rid: 1002
+      type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
+      data:
+        tags:
         - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}

@@ -9,7 +9,6 @@ public class MissileProjectile : Projectile
     // From the launcher, as fired.
     private float blastDiameter;
     private RangeDetector rangeDetector;
-    private Ship target;
     private float lockTime;
     private float speed;
 
@@ -18,7 +17,6 @@ public class MissileProjectile : Projectile
         base.Initialize(direction, speed, sourceModule);
         lockTime = Time.time + Mathf.Max(0f, lockDelay);
         this.speed = Mathf.Max(0.01f, speed);
-        target = null;
 
         if (direction.sqrMagnitude > 0f)
             transform.up = direction;
@@ -44,8 +42,7 @@ public class MissileProjectile : Projectile
         if (Time.time < lockTime)
             return;
 
-        target = rangeDetector.GetClosestTarget();
-
+        IHittable target = rangeDetector.GetClosestTarget();
         if (target == null || rb == null)
             return;
 
@@ -65,11 +62,13 @@ public class MissileProjectile : Projectile
         transform.up = steeredDirection;
     }
 
+    protected override void OnRicochet(Vector2 direction) => transform.up = direction;
+
     // Explodes where it hits: the blast deals the damage.
-    protected override void Strike(IHittable hittable, Collider2D collision)
+    protected override void Strike(IHittable target, Collider2D collision)
     {
         Explosion explosion = Instantiate(explosionPrefab, transform.position, transform.rotation);
-        explosion.Initialize(Payload, FiredFrom, HitEffects, blastDiameter, gameObject.layer);
+        explosion.Initialize(Attack, blastDiameter, gameObject.layer);
         LeaveHazard(explosion);
     }
 }

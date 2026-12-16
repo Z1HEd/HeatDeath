@@ -33,12 +33,19 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        stat: 36
+        isDebuff: 1
+        stat: 6
         statModifier:
-          Flat: 15
-          Percent: 0
+          Flat: 0
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 69e6dfaa9f2c4564198e1eb8d225a1ce, type: 2}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: EnemiesHitBeforeCondition, ns: , asm: Assembly-CSharp}
+      data:
+        maxCounted: 5

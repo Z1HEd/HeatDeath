@@ -35,12 +35,18 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
-        stat: 69
+        isDebuff: 1
+        stat: 6
         statModifier:
-          Flat: 50
-          Percent: 0
+          Flat: 0
+          Percent: 50
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 65c0da86c909fd34d9e0f9b5856da51d, type: 2}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: FiredSlowlyCondition, ns: , asm: Assembly-CSharp}
+      data:

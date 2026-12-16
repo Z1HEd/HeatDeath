@@ -35,6 +35,7 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: eb85db8c3096465aa4d737eb0462ff7b, type: 2}
         chance: 1
@@ -49,6 +50,7 @@ MonoBehaviour:
           minValue: 0
         stacking: 3
         fixedDuration: 1
+        isDebuff: 1
         effects:
         - rid: 1002
         - rid: 1003
@@ -61,6 +63,7 @@ MonoBehaviour:
           minValue: 0
         stacking: 1
         fixedDuration: 1
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -79,4 +82,5 @@ MonoBehaviour:
           minValue: 0
         stacking: 1
         fixedDuration: 1
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}

@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Lightning over one ship's hull, drawn by the Custom/ShipLightning shader on a copy of the
-// ship's sprite. A child of the ship, so it follows it. Re-rolls the strands every
+// Lightning over one target's hull, drawn by the Custom/ShipLightning shader on a copy of the
+// target's sprite. A child of the target, so it follows it. Re-rolls the strands every
 // jitterInterval, fades out over its duration, then destroys itself.
 [RequireComponent(typeof(SpriteRenderer))]
 public class ShipLightningOverlay : MonoBehaviour
@@ -25,7 +25,7 @@ public class ShipLightningOverlay : MonoBehaviour
     private const float FlickerOnShare = 0.55f;
 
     // Lightning across the whole hull.
-    public static ShipLightningOverlay Spawn(Ship target, float duration, float jitterInterval,
+    public static ShipLightningOverlay Spawn(Transform target, float duration, float jitterInterval,
         Material material, int sortingLayerID, int sortingOrder)
     {
         var overlay = new GameObject("ShipLightning").AddComponent<ShipLightningOverlay>();
@@ -34,7 +34,7 @@ public class ShipLightningOverlay : MonoBehaviour
     }
 
     // A small shock at a random spot on the hull: flickers there the given number of times, then ends.
-    public static ShipLightningOverlay SpawnRegional(Ship target, float regionRadius, int flickers,
+    public static ShipLightningOverlay SpawnRegional(Transform target, float regionRadius, int flickers,
         float flickerLength, Material material, int sortingLayerID, int sortingOrder)
     {
         Vector2 spot = RandomPointOn(target.GetComponent<SpriteRenderer>().sprite);
@@ -73,14 +73,14 @@ public class ShipLightningOverlay : MonoBehaviour
     }
 
     // regionRadius 0 means the whole hull.
-    private void Setup(Ship target, Vector2 localCenter, float regionRadius, float duration, float jitterInterval,
+    private void Setup(Transform target, Vector2 localCenter, float regionRadius, float duration, float jitterInterval,
         float flickerLength, Material sourceMaterial, int sortingLayerID, int sortingOrder)
     {
         this.localCenter = localCenter;
         this.flickerLength = flickerLength;
         this.duration = Mathf.Max(duration, 0.01f);
         this.jitterInterval = jitterInterval;
-        transform.SetParent(target.transform, false);
+        transform.SetParent(target, false);
 
         overlayRenderer = GetComponent<SpriteRenderer>();
         overlayRenderer.sprite = target.GetComponent<SpriteRenderer>().sprite;

@@ -32,11 +32,11 @@ public class MineProjectile : Projectile
         Kill();
     }
 
-    // Proximity fuse: a living ship that comes close sets it off, once it's armed.
+    // Proximity fuse: anything living that can be hit sets it off when it comes close, once it's armed.
     protected override void OnTriggerEnter2D(Collider2D collision)
     {
-        var ship = collision.GetComponent<Ship>();
-        if (ship != null && !ship.IsDead && Time.time >= armedAt)
+        var target = collision.GetComponent<IHittable>();
+        if (target != null && !target.IsDead && Time.time >= armedAt)
             Explode();
     }
 
@@ -48,7 +48,7 @@ public class MineProjectile : Projectile
         if (explosionPrefab != null)
         {
             Explosion exp = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-            exp.Initialize(Payload, FiredFrom, HitEffects, blastDiameter, gameObject.layer);
+            exp.Initialize(Attack, blastDiameter, gameObject.layer);
             LeaveHazard(exp);
         }
 

@@ -23,6 +23,20 @@ public abstract class Effect
     [Tooltip("Keeps its duration under the Duration modifiers of the module that hands it out (Durable Chains " +
              "lengthens Chain Grappler's lock, not the chain's closing its look is timed to). Stacking still applies.")]
     [SerializeField] private bool fixedDuration;
+    [Tooltip("Each repeat while it runs adds a stack, up to Max Stacks, and its strength counts once per stack: a " +
+             "repeat hit for an on-hit effect (a mark), the owner handing it out again for one an owner holds (a " +
+             "trigger firing again: Spin-Up Motor). When it runs out, every stack goes, unless they fade one by one. " +
+             "Effects with a strength read Stacks (stat modifiers so far). Not the same as upgrade stacks (Stacking).")]
+    [SerializeField] private bool isStackable;
+    [SerializeField, Min(1)] private int maxStacks = 5;
+    [Tooltip("Stackable only: when its duration runs out it loses one stack and starts again, until the last one " +
+             "goes, so the stacks wind down one by one.")]
+    [SerializeField] private bool stacksFadeOneByOne;
+    [Tooltip("Makes the ship debuffed while it carries it as an on-hit effect, for bonuses against debuffed targets " +
+             "(Exploit). Off for marks.")]
+    [SerializeField] private bool isDebuff = true;
+    // Stacks beyond the first, added by repeats.
+    [NonSerialized] private int extraStacks;
     // Time since it started, so an effect that wasn't copied (one saved in a prefab, or built in code) starts at its
     // full duration.
     [NonSerialized] private float elapsed;
@@ -32,16 +46,35 @@ public abstract class Effect
     public float Duration => duration.BaseValue;
     public bool HasFixedDuration => fixedDuration;
     public float TimeLeft => Duration - elapsed;
+    // Until the last stack goes: stacks that fade one by one each last the whole duration after this one.
+    public float TotalTimeLeft => TimeLeft + (stacksFadeOneByOne ? extraStacks * Duration : 0f);
     public Effect Template => template ?? this;
+    // 1, or more for a stackable effect repeated while it runs.
+    public int Stacks => 1 + extraStacks;
 
     // Runs while the effect applies. Returns false once it has run out.
     public virtual bool Update(float delta) => Elapse(delta);
 
-    // Only the time passes: for an on-hit effect waiting behind a stronger one in its slot.
+    // Only the time passes: for an on-hit effect waiting behind a stronger one in its slot. Stacks that fade one by
+    // one lose one each time the duration runs out.
     public bool Elapse(float delta)
     {
         elapsed += delta;
+        while (stacksFadeOneByOne && extraStacks > 0 && elapsed >= Duration)
+        {
+            extraStacks--;
+            elapsed -= Duration;
+        }
         return elapsed < Duration;
+    }
+
+    // One more stack, if it's stackable and below its max. Returns whether it got one.
+    public bool AddStack()
+    {
+        if (!isStackable || Stacks >= maxStacks)
+            return false;
+        extraStacks++;
+        return true;
     }
 
     // The only way to hand out an effect: definition assets are shared and must not change at runtime.
@@ -52,6 +85,7 @@ public abstract class Effect
         if (stacking is StackScaling.Duration or StackScaling.StrengthAndDuration)
             copy.ModifyDuration(new StatModifier(0f, (times - 1f) * 100f));
         copy.elapsed = 0f;
+        copy.extraStacks = 0;
         copy.template = Template;
         return copy;
     }
@@ -67,11 +101,16 @@ public abstract class Effect
             elapsed = Duration - time;
     }
 
-    // An on-hit repeat landed while this one runs (EffectManager.AddHitEffect). By default it extends this one.
-    public virtual void OnRepeated(Effect repeat) => ExtendTo(repeat.TimeLeft);
+    // An on-hit repeat landed while this one runs (EffectManager.AddHitEffect). By default it extends this one, and
+    // adds a stack if it's stackable.
+    public virtual void OnRepeated(Effect repeat)
+    {
+        ExtendTo(repeat.TimeLeft);
+        AddStack();
+    }
 
     // Whether carrying it as an on-hit effect makes the ship debuffed, for damage bonuses against debuffed targets.
-    public virtual bool IsDebuff => true;
+    public virtual bool IsDebuff => isDebuff;
 
     // For an effect a trigger hands out that acts on another ship (RammedShipEffect): false while there's none to act
     // on, so the trigger doesn't fire or spend its cooldown.

@@ -20,6 +20,7 @@ MonoBehaviour:
   evolutionPath: {fileID: 0}
   rarity: 3
   maxStacks: 1
+  evolvedForm: {fileID: 11400000, guid: 71712b5b254b478c81c02c4cdeaed606, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840961
@@ -33,12 +34,18 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        stat: 37
+        isDebuff: 1
+        stat: 6
         statModifier:
-          Flat: 100
-          Percent: 0
+          Flat: 0
+          Percent: 100
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: TargetHullMissingCondition, ns: , asm: Assembly-CSharp}
+      data:

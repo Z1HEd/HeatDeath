@@ -28,6 +28,7 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         stat: 23
         statModifier:
           Flat: 0
@@ -45,6 +46,7 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         stat: 53
         statModifier:
           Flat: 0

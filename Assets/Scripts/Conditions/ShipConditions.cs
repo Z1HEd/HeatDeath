@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Shields absorb hits: some are left, and they aren't offline (Disrupted).
@@ -106,27 +107,44 @@ public class RammedCondition : EventCondition
     public override int Count(Ship ship) => ship.RamCount;
 }
 
-// A module of the ship counted an event within the last moment (ModuleBase.RecordEvent). Chain Grappler counts each
-// ship its chains take hold of, each lock and each tether, and Chain Repairs repairs for each.
+// A module of the ship counted an event of this kind within the last moment (ModuleBase.RecordEvent): its own (Chain
+// Grappler: each ship its chains take hold of, for Chain Repairs), a weapon's shots (Spin-Up Motor), or a weapon's
+// kills (fire rate after kills). Every installed copy of the module counts (Yamato's).
 [Serializable]
 public class ModuleEventCondition : EventCondition
 {
-    [Tooltip("The module whose events count (ModuleBase.RecordEvent): Chain Grappler's are the ships its chains take " +
-             "hold of.")]
+    [Tooltip("The module whose events count.")]
     [SerializeField] private ModuleDefinition module;
+    [SerializeField] private ModuleEvent kind;
     [Tooltip("How long an event counts, for modifiers and triggers that check whether it holds.")]
     [SerializeField, Min(0f)] private float seconds = 0.25f;
 
     public override bool Holds(Ship ship)
     {
-        ModuleBase installed = Installed(ship);
-        return installed != null && Time.time - installed.LastEventTime <= seconds;
+        foreach (ModuleBase instance in Installed(ship))
+            if (Time.time - instance.LastEventTime(kind) <= seconds)
+                return true;
+        return false;
     }
 
-    public override int Count(Ship ship) => Installed(ship)?.EventCount ?? 0;
+    public override int Count(Ship ship)
+    {
+        int count = 0;
+        foreach (ModuleBase instance in Installed(ship))
+            count += instance.EventCount(kind);
+        return count;
+    }
 
-    private ModuleBase Installed(Ship ship) =>
-        ship.ModuleManager != null ? ship.ModuleManager.FindInstance(module) : null;
+    // Filled on each call, so checking every frame allocates nothing.
+    private static readonly List<ModuleBase> installed = new List<ModuleBase>();
+
+    private List<ModuleBase> Installed(Ship ship)
+    {
+        installed.Clear();
+        if (ship.ModuleManager != null)
+            ship.ModuleManager.FindInstances(module, installed);
+        return installed;
+    }
 }
 
 // The part of a ship a hit took damage from.

@@ -9,24 +9,23 @@ public class ShockFieldModule : TeslaModule
     [Tooltip("Seconds between the pulses of one strike.")]
     [SerializeField] private float pulseInterval = 0.3f;
 
-    protected override void Strike(Ship target, in HitPayload payload)
+    protected override void Strike(IHittable target, Attack attack)
     {
         if (blastPrefab == null)
             return;
 
-        HitPayload shot = payload;
-        StartCoroutine(RepeatStrikes(pulseInterval, (pulse, damageScale) =>
+        StartCoroutine(RepeatStrikes(attack, pulseInterval, (pulse, each) =>
         {
-            Blast(shot, pulse == 0 ? GetHitEffects() : null, damageScale);
+            Blast(pulse == 0 ? each : each.WithoutEffects());
             return true;
         }));
     }
 
-    // Around the ship wherever it is by then, sized so the blast's edge reaches the weapon's range.
-    private void Blast(in HitPayload payload, HitEffects effects, float damageScale)
+    // Around the ship wherever it is by then, fired from there, sized so the blast's edge reaches the weapon's range.
+    private void Blast(Attack attack)
     {
         float prefabRadius = blastPrefab.GetComponent<CircleCollider2D>().radius;
         Explosion blast = Instantiate(blastPrefab, transform.position, Quaternion.identity);
-        blast.Initialize(payload, transform.position, effects, range / prefabRadius, DetectLayer, damageScale);
+        blast.Initialize(attack.FiredAt(transform.position), range / prefabRadius, DetectLayer);
     }
 }

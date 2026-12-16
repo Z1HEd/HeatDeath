@@ -10,8 +10,8 @@ public class ExplodeEffect : Effect
     [SerializeField] private ExplosionStats explosion = new ExplosionStats();
     [Tooltip("Applied to the ships the explosion hits.")]
     [SerializeReference, SubclassSelector] private List<Effect> hitEffects = new();
-    [Tooltip("Optional. Flung from the ship to each ship the blast hits, unless its purple shields blocked the hit's " +
-             "effects (Chain Field's chains).")]
+    [Tooltip("Optional. Flung from the ship to each target the blast hits, unless its purple shields blocked the " +
+             "hit's effects (Chain Field's chains).")]
     [SerializeField] private LinkLine hitLook;
 
     [NonSerialized] private ModuleBase module;
@@ -31,12 +31,12 @@ public class ExplodeEffect : Effect
         Explosion blast = explosion.ResolvedBy(module).Release(module, ship.transform.position,
             module.EmitHitEffects(hitEffects));
         if (hitLook != null)
-            blast.OnShipHit += target => FlingTo(ship, target);
+            blast.OnHit += target => FlingTo(ship, target);
     }
 
-    private void FlingTo(Ship from, Ship target)
+    private void FlingTo(Ship from, IHittable target)
     {
-        if (from == null || (target.CoreModule != null && target.CoreModule.BlocksControl))
+        if (from == null || target.BlocksControl)
             return;
         UnityEngine.Object.Instantiate(hitLook).Launch(from.transform, target.transform);
     }

@@ -19,6 +19,8 @@ STACKING = {1: "stacks raise duration", 2: "stacks raise strength and duration",
 # TriggerEffect.mode (TriggerMode): when it fires.
 TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on each event",
                  "on a lethal hit (left at 1 hull)"]
+# ModuleEventCondition.kind (ModuleEvent): what the module counts.
+MODULE_EVENTS = ["event", "shot", "kill"]
 GUID = re.compile(r"guid: ([0-9a-f]{32})")
 
 
@@ -121,7 +123,7 @@ def build_guid_index():
 
 
 def load_stat_names():
-    source = (ROOT / "Assets" / "Scripts" / "Modules" / "Stats.cs").read_text(encoding="utf-8")
+    source = (ROOT / "Assets" / "Scripts" / "Modules" / "Stats" / "StatType.cs").read_text(encoding="utf-8")
     body = source.split("enum StatType", 1)[1].split("}", 1)[0]
     return {int(value): name for name, value in re.findall(r"(\w+)\s*=\s*(\d+)", body)}
 
@@ -166,7 +168,31 @@ def describe_condition(condition, names):
     if kind == "BurstedWithinCondition":
         return f"for {number(data['seconds'])} s after a burst"
     if kind == "ModuleEventCondition":
-        return f"per {names.asset(data.get('module'))} event"
+        event = MODULE_EVENTS[int(data.get("kind", 0))]
+        return f"for {number(data.get('seconds', '0.25')):g} s after each {names.asset(data.get('module'))} {event}"
+    # Hit conditions that count an amount: the modifier counts once per unit of it.
+    if kind == "FiredDistanceCondition":
+        return "per unit between where the shot was fired and the target"
+    if kind == "EnemiesHitBeforeCondition":
+        return f"per enemy the shot hit before (up to {data.get('maxCounted', '5')})"
+    if kind == "TargetHullMissingCondition":
+        return "times the share of hull the target is missing"
+    if kind == "FiredSlowlyCondition":
+        return "times how slowly the ship flew when it fired (in full up to a third of its speed)"
+    if kind == "DebuffKindsCondition":
+        return f"per kind of debuff on the target beyond the first (up to {data.get('maxCounted', '2')})"
+    if kind == "TargetMaxHullCondition":
+        return "per 100 max hull of the target (a percent of it, as true damage)"
+    if kind == "TargetShieldsCondition":
+        return "per 100 active shields of the target (a percent of them, as true damage)"
+    if kind == "AttackerMaxHullCondition":
+        return "per 100 max hull of the attacker (a percent of it, as true damage)"
+    if kind == "TargetAboveCondition":
+        return f"against targets above {number(data.get('share', '0.5')) * 100:g}% of their hull and shields"
+    if kind == "TargetDebuffedCondition":
+        return "against debuffed targets"
+    if kind == "FromBehindCondition":
+        return "on hits from behind (backstab)"
     fields = ", ".join(f"{k} {v}" for k, v in data.items() if not isinstance(v, (dict, list)))
     name = re.sub(r"Condition$", "", kind)
     return f"while {name}" + (f" ({fields})" if fields else "")
@@ -181,7 +207,8 @@ def describe_effect(rid, refs, names):
     timed = "" if duration == "Infinity" else f"for {number(duration)} s"
     # What stacks raise, when it isn't the default (strength): Effect.stacking. And whether the module's Duration
     # upgrades leave it as it is: Effect.fixedDuration.
-    notes = [STACKING.get(int(data.get("stacking", 0))), "fixed length" if int(data.get("fixedDuration", 0)) else None]
+    notes = [STACKING.get(int(data.get("stacking", 0))), "fixed length" if int(data.get("fixedDuration", 0)) else None,
+             "not a debuff" if not int(data.get("isDebuff", 1)) else None]
     notes = ", ".join(note for note in notes if note)
     if notes:
         timed = f"{timed} ({notes})".strip()
@@ -197,7 +224,12 @@ def describe_effect(rid, refs, names):
     if kind == "StatModifierEffect":
         stat = names.stats.get(int(data["stat"]), f"stat {data['stat']}")
         condition = refs.get(data.get("condition", {}).get("rid"))
-        return join(tags, stat, describe_modifier(data.get("statModifier", {})),
+        # A stackable effect counts its modifier once per stack, and each repeat adds one (a mark, a trigger firing
+        # again). Its stacks go all at once, or one by one.
+        fading = ", fading one at a time" if int(data.get("stacksFadeOneByOne", 0)) else ""
+        per_stack = (f"per stack (each repeat adds one, up to {data.get('maxStacks', '5')}{fading}),"
+                     if int(data.get("isStackable", 0)) else "")
+        return join(tags, stat, describe_modifier(data.get("statModifier", {})), per_stack,
                     describe_modifier(data.get("perLevel", {}), " per level"),
                     describe_condition(condition, names) if condition else "", timed)
     if kind == "BuffEffectsEffect":
@@ -216,8 +248,12 @@ def describe_effect(rid, refs, names):
         return f"velocity ×{number(data['multiplier'])}"
     if kind == "TriggerEffect":
         condition = refs.get(data.get("condition", {}).get("rid"))
-        when = TRIGGER_MODES[int(data.get("mode", 0))]
-        if condition:
+        mode = int(data.get("mode", 0))
+        when = TRIGGER_MODES[mode]
+        if condition and mode == 2 and condition["type"] == "ModuleEventCondition":
+            event = MODULE_EVENTS[int(condition.get("data", {}).get("kind", 0))]
+            when = f"on each {names.asset(condition['data'].get('module'))} {event}"
+        elif condition:
             when = f"{when}, {describe_condition(condition, names)}"
         return join(f"trigger {when}, every {number(data.get('cooldown', '10'))} s:", nested("effects"))
     if kind == "RepairEffect":
@@ -242,7 +278,6 @@ def describe_effect(rid, refs, names):
         def base(key):
             return number(blast.get(key, {}).get("baseValue", "0"))
         hits = [f"{base('damage')} damage" if base("damage") else "",
-                f"{base('percentMaxHullDamage')}% of max hull" if base("percentMaxHullDamage") else "",
                 f"knockback {base('knockback')}" if base("knockback") else ""]
         hits = ", ".join(hit for hit in hits if hit) or "no damage"
         # The module's on-hit effects come with it (ModuleBase.EmitHitEffects), next to its own.

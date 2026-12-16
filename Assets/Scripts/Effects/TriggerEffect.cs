@@ -100,23 +100,14 @@ public class TriggerEffect : Effect
         readyAt = Time.time + (module != null ? module.Resolve(StatType.Cooldown, cooldown) : cooldown);
 
         List<Effect> buff = Emit(effects);
-        float length = 0f;
-        bool lasting = false, timed = false;
-        foreach (var effect in buff)
-        {
-            if (effect.IsInstant)
-                continue;
-            lasting = true;
-            if (float.IsPositiveInfinity(effect.Duration))
-                continue;
-            timed = true;
-            length = Mathf.Max(length, effect.Duration);
-        }
+        bool lasting = buff.Exists(effect => !effect.IsInstant);
+        bool timed = buff.Exists(effect => !effect.IsInstant && !float.IsPositiveInfinity(effect.Duration));
         if (lasting && !timed)
             Debug.LogWarning($"{ship.name}: a triggered buff has no timed effect to set its length, so it ends at once", ship);
-        buffEndsAt = Time.time + length;
 
         ship.EffectManager.SetEffects(this, buff);
+        // As long as its longest timed effect, stacks that fade one by one included (Spin-Up Motor's wind-down).
+        buffEndsAt = Time.time + ship.EffectManager.LongestTimeLeft(this);
         // At once, not on the next frame: an invincibility it grants has to stop the rest of a volley.
         ship.EffectManager.RecalculateNow();
         return true;

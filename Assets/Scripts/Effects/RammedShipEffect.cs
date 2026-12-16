@@ -38,8 +38,7 @@ public class RammedShipEffect : Effect
             UnityEngine.Object.Instantiate(look).Launch(ship.transform, target.transform);
     }
 
-    private static bool CanReach(Ship target) =>
-        target != null && !target.IsDead && (target.CoreModule == null || !target.CoreModule.BlocksControl);
+    private static bool CanReach(Ship target) => target != null && !target.IsDead && !target.BlocksControl;
 
     // Stacks and multipliers reach what it hands out, each by its own Stacking.
     protected override Effect Stacked(float times)

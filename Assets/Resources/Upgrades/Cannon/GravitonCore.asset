@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Graviton Core
   key: upgrade.cannon.gravitoncore
-  description: +9% damage, +25% knockback
+  description: Blasts 15% bigger
   boundModule: {fileID: 11400000, guid: 12025bb4045e8b446bf8bb38f7229639, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: bbda544dab3f4dd49bff9630bb6fca7e, type: 2}
@@ -23,7 +23,6 @@ MonoBehaviour:
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346839051
-  - rid: 7560140318346839052
   references:
     version: 2
     RefIds:
@@ -34,22 +33,10 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        stat: 6
+        isDebuff: 1
+        stat: 20
         statModifier:
           Flat: 0
-          Percent: 9
-        targetTags:
-        - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}
-    - rid: 7560140318346839052
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: Infinity
-          baseValue: Infinity
-          minValue: 0
-        stat: 11
-        statModifier:
-          Flat: 0
-          Percent: 25
+          Percent: 15
         targetTags:
         - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}

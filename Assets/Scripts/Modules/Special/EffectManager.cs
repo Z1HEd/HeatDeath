@@ -24,6 +24,23 @@ public class EffectManager : MonoBehaviour
     // effect still waiting to land doesn't count.
     public bool HasDebuffs => hitEffects.Exists(e => e.IsDebuff);
 
+    // How many kinds of debuff it carries, told apart by their looks, so a stun from two weapons counts once (Full
+    // Exploit). At least 1 while debuffed, for a debuff without a look.
+    public int DebuffKinds
+    {
+        get
+        {
+            if (!HasDebuffs)
+                return 0;
+            debuffLooks.Clear();
+            foreach (var effect in hitEffects)
+                if (effect is VisualEffect look && look.Prefab != null)
+                    debuffLooks.Add(look.Prefab);
+            return Mathf.Max(1, debuffLooks.Count);
+        }
+    }
+    private readonly HashSet<StatusVisual> debuffLooks = new HashSet<StatusVisual>();
+
     private void Awake()
     {
         ship = GetComponent<Ship>();
@@ -39,11 +56,15 @@ public class EffectManager : MonoBehaviour
             if (!activeEffects.Contains(effect))
                 continue;
             // A waiting effect's time runs, but it doesn't act: a waiting DOT doesn't tick.
+            int stacks = effect.Stacks;
             bool running = waitingEffects.Contains(effect)
                 ? effect.Elapse(Time.deltaTime)
                 : effect.Update(Time.deltaTime);
             if (!running)
                 RemoveEffect(effect);
+            // A stack faded (Effect.Elapse), which changes its strength.
+            else if (effect.Stacks != stacks)
+                shouldRecalculate = true;
         }
 
         // Every effect is asked, so each one notes its condition's new state.
@@ -112,7 +133,11 @@ public class EffectManager : MonoBehaviour
         {
             if (current.Template == effect.Template && IsEquallyStrong(current, effect))
             {
+                // A new stack changes its strength (a mark).
+                int stacks = current.Stacks;
                 current.OnRepeated(effect);
+                if (current.Stacks != stacks)
+                    shouldRecalculate = true;
                 return;
             }
         }
@@ -143,8 +168,8 @@ public class EffectManager : MonoBehaviour
 
     // Makes the owner's effects exactly these copies, so calling it again replaces them instead of adding more.
     // A copy equal to one the owner already has (same asset effect, strength, and duration) restarts the existing
-    // one, so nothing is reapplied. A changed copy replaces the old one, and the owner's effects missing from the
-    // list are removed.
+    // one, so nothing is reapplied, and adds a stack if it's stackable (a trigger firing again: Spin-Up Motor). A
+    // changed copy replaces the old one, and the owner's effects missing from the list are removed.
     public void SetEffects(object source, IReadOnlyList<Effect> effects)
     {
         var previous = sourcedEffects.TryGetValue(source, out List<Effect> current)
@@ -163,6 +188,8 @@ public class EffectManager : MonoBehaviour
                 if (IsSameCopy(old, effect))
                 {
                     old.Restart();
+                    if (old.AddStack())
+                        shouldRecalculate = true;
                     continue;
                 }
 
@@ -204,6 +231,18 @@ public class EffectManager : MonoBehaviour
 
     // Whether any effect the owner set is still running.
     public bool HasEffects(object source) => sourcedEffects.ContainsKey(source);
+
+    // How long until the owner's last timed effect runs out, stacks that fade one by one included: a trigger's buff
+    // length. 0 for none.
+    public float LongestTimeLeft(object source)
+    {
+        float longest = 0f;
+        if (sourcedEffects.TryGetValue(source, out List<Effect> effects))
+            foreach (var effect in effects)
+                if (!float.IsPositiveInfinity(effect.Duration))
+                    longest = Mathf.Max(longest, effect.TotalTimeLeft);
+        return longest;
+    }
 
     // A hit is about to destroy the ship: the first trigger that fires on a lethal hit saves it (a cheat death).
     // Indexed, since firing recalculates and so rebuilds the list.

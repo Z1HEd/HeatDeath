@@ -182,6 +182,7 @@ MonoBehaviour:
           currentValue: 0.4
           baseValue: 0.4
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -198,6 +199,7 @@ MonoBehaviour:
           currentValue: 0.4
           baseValue: 0.4
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
     - rid: 7560140318346840602
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -206,6 +208,7 @@ MonoBehaviour:
           currentValue: 0.4
           baseValue: 0.4
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -222,6 +225,7 @@ MonoBehaviour:
           currentValue: 0.4
           baseValue: 0.4
           minValue: 0
+        isDebuff: 1
         stat: 52
         statModifier:
           Flat: 1
@@ -238,6 +242,7 @@ MonoBehaviour:
           currentValue: 4
           baseValue: 4
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 8810de24d1a14e54b04dde9a9fdd8609, type: 3}
     - rid: 7560140318346840604
       type: {class: DamageOverTimeEffect, ns: , asm: Assembly-CSharp}
@@ -246,6 +251,7 @@ MonoBehaviour:
           currentValue: 4
           baseValue: 4
           minValue: 0
+        isDebuff: 1
         percentMaxHullPerSecond: 2
     - rid: 7560140318346840605
       type: {class: MultiplyRigidbodyVelocityEffect, ns: , asm: Assembly-CSharp}
@@ -254,6 +260,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         multiplier: 0.1
 --- !u!1 &3014855846730604681
 GameObject:

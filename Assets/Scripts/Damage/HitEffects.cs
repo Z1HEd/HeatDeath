@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A shot's on-hit effects, fixed when it's fired: the module's own, and the sets upgrades grant, each with its chance
+// An attack's on-hit effects, fixed when it's made: the module's own, and the sets upgrades grant, each with its chance
 // and an optional hit condition. Every hit rolls the chances again, so each ship a shot pierces or a blast catches,
 // and each blast of a mine, rolls.
 public sealed class HitEffects
@@ -17,7 +17,8 @@ public sealed class HitEffects
 
     // One hit's effects on its target: the own ones, and each granted set whose condition holds and that passes its
     // roll. The target copies each one.
-    public IEnumerable<Effect> Roll(Hit hit, Ship target) => Roll(condition => condition.Holds(hit, target));
+    public IEnumerable<Effect> Roll(Attack attack, IHittable target) =>
+        Roll(condition => condition.Holds(attack, target));
 
     // The same without a hit (Chain Grappler's chain, RammedShipEffect): a set with a hit condition has nothing to check,
     // so it doesn't apply.

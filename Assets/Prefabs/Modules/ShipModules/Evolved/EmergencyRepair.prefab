@@ -58,6 +58,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 53
         statModifier:
           Flat: 1
@@ -74,6 +75,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 53
         statModifier:
           Flat: 2

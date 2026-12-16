@@ -33,7 +33,7 @@ public class ShockSparks : MonoBehaviour
             return;
 
         timeToNextShock = Random.Range(minInterval, maxInterval);
-        ShipLightningOverlay.SpawnRegional(ship, regionRadius, Random.Range(1, maxFlickers + 1), flickerLength,
+        ShipLightningOverlay.SpawnRegional(ship.transform, regionRadius, Random.Range(1, maxFlickers + 1), flickerLength,
             material, sortingLayerID, 10);
     }
 }

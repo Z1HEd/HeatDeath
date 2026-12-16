@@ -9,51 +9,50 @@ public class ThunderSpearModule : TeslaModule
     [Tooltip("Seconds between the bolts of one strike.")]
     [SerializeField] private float boltInterval = 0.1f;
 
-    private Ship lockedTarget;
+    private IHittable lockedTarget;
 
     protected override void Awake()
     {
         base.Awake();
-        rangeDetector.OnShipExitedRange += OnShipExitedRange;
+        rangeDetector.OnTargetExitedRange += OnTargetExitedRange;
     }
 
-    protected override Ship PickTarget()
+    protected override IHittable PickTarget()
     {
         if (lockedTarget == null || lockedTarget.IsDead || !lockedTarget.IsTargetable)
             lockedTarget = MostShieldedInRange();
         return lockedTarget;
     }
 
-    protected override void Strike(Ship target, in HitPayload payload)
+    protected override void Strike(IHittable target, Attack attack)
     {
-        HitPayload shot = payload;
-        StartCoroutine(RepeatStrikes(boltInterval, (_, damageScale) =>
+        StartCoroutine(RepeatStrikes(attack, boltInterval, (_, each) =>
         {
             if (target == null || target.IsDead)
                 return false;
 
-            var bolt = new List<Ship> { target };
-            ApplyChainDamage(bolt, shot, damageScale);
+            var bolt = new List<IHittable> { target };
+            ApplyChainDamage(bolt, each);
             ShowLightning(bolt);
             return true;
         }));
     }
 
-    private Ship MostShieldedInRange()
+    private IHittable MostShieldedInRange()
     {
-        Ship best = null;
+        IHittable best = null;
         int bestShields = -1;
         float bestSqr = float.MaxValue;
-        foreach (Ship ship in rangeDetector.Targets)
+        foreach (IHittable target in rangeDetector.Targets)
         {
-            if (ship.IsDead)
+            if (target.IsDead)
                 continue;
 
-            int shields = ship.CoreModule.CurrentMaxShields;
-            float sqr = (ship.transform.position - transform.position).sqrMagnitude;
+            int shields = Mathf.RoundToInt(target.MaxShields);
+            float sqr = (target.transform.position - transform.position).sqrMagnitude;
             if (shields > bestShields || (shields == bestShields && sqr < bestSqr))
             {
-                best = ship;
+                best = target;
                 bestShields = shields;
                 bestSqr = sqr;
             }
@@ -61,9 +60,9 @@ public class ThunderSpearModule : TeslaModule
         return best;
     }
 
-    private void OnShipExitedRange(Ship ship)
+    private void OnTargetExitedRange(IHittable target)
     {
-        if (ship == lockedTarget)
+        if (target == lockedTarget)
             lockedTarget = null;
     }
 }

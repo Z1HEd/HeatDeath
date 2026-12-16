@@ -58,6 +58,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 27
         statModifier:
           Flat: 0.45
@@ -70,6 +71,7 @@ MonoBehaviour:
     - rid: 1900
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         condition:
           rid: 1003
         mode: 2
@@ -83,5 +85,6 @@ MonoBehaviour:
     - rid: 1004
       type: {class: RepairEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         hull: 1
         shields: 0

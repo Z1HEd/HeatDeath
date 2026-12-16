@@ -27,6 +27,7 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: 4fb8ae92169d4e368a82d54dedc5505d, type: 2}
         effects:
@@ -39,6 +40,7 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
+        isDebuff: 1
         effects:
         - rid: 1002
     - rid: 1002
@@ -49,6 +51,7 @@ MonoBehaviour:
           baseValue: 4
           minValue: 0
         stacking: 0
+        isDebuff: 1
         stat: 6
         statModifier:
           Flat: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Locked On
   key: upgrade.tesla.lockedon
-  description: +2% damage per hit in a row on the same enemy, up to 5 hits
+  description: 'Hits mark the enemy for 3 s: +2% Tesla damage per mark, up to 5'
   boundModule: {fileID: 11400000, guid: c3f5e2a31b65fc54a940668ad06e4813, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 49b7f145072d4160a64f9a026a58262e, type: 2}
@@ -22,23 +22,48 @@ MonoBehaviour:
   maxStacks: 4
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840891
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840891
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+    - rid: 1000
+      type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        stat: 39
+        stacking: 0
+        isDebuff: 1
+        targetTags:
+        - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
+        chance: 1
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 3
+          baseValue: 3
+          minValue: 0
+        stacking: 0
+        isStackable: 1
+        maxStacks: 5
+        isDebuff: 0
+        stat: 32
         statModifier:
-          Flat: 2
-          Percent: 0
+          Flat: 0
+          Percent: 2
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        condition:
+          rid: 1002
+    - rid: 1002
+      type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
+      data:
+        tags:
         - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}

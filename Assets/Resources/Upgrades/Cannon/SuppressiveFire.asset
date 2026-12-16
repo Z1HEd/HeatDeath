@@ -34,6 +34,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}
         chance: 0.15
@@ -48,6 +49,7 @@ MonoBehaviour:
           baseValue: 0.5
           minValue: 0
         stacking: 3
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
     - rid: 7560140318346840112
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -57,6 +59,7 @@ MonoBehaviour:
           baseValue: 0.5
           minValue: 0
         stacking: 3
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0

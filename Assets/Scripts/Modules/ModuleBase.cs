@@ -1,17 +1,38 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+// The kinds of event a module counts (ModuleBase.RecordEvent), for ModuleEventCondition. Serialized as integers:
+// never renumber.
+public enum ModuleEvent
+{
+    Own = 0,  // Whatever the module counts for itself: Chain Grappler, each ship its chains take hold of.
+    Shot = 1, // A weapon fired (a whole volley once).
+    Kill = 2  // A weapon's hit destroyed a ship.
+}
+
 public abstract class ModuleBase: MonoBehaviour
 {
+    // The stats read per hit (ScalarStat.For). Modifiers with a hit condition count only on these.
+    private static readonly HashSet<StatType> PerHitStats = new HashSet<StatType>
+    {
+        StatType.Damage, StatType.ShieldDamageMultiplier, StatType.HPDamageMultiplier, StatType.Knockback,
+        StatType.ProjectileKnockback, StatType.DamageTakenMultiplier, StatType.ShieldDamageTaken,
+        StatType.HullDamageTaken, StatType.Lifesteal,
+    };
+    private static readonly int EventKinds = System.Enum.GetValues(typeof(ModuleEvent)).Length;
+
     [SerializeField] private ModuleDefinition moduleDefinition;
+    [Tooltip("Effects on this module's stats alone, whatever its tags, for as long as it exists: the Behemoth Rifle's " +
+             "percent of max hull. Stat modifiers, unconditional or with a hit condition (ship conditions on them " +
+             "aren't watched).")]
+    [SerializeReference, SubclassSelector] private List<Effect> builtInEffects = new();
 
     protected Ship ship;
     public Ship Ship => ship;
     public ModuleDefinition ModuleDefinition => moduleDefinition;
-    // Events this module counts, whatever they are for it (Chain Grappler: each ship its chains take hold of, through
-    // ModuleEventEffect), for ModuleEventCondition. A replaced module (evolution) starts again from 0.
-    public int EventCount { get; private set; }
-    public float LastEventTime { get; private set; } = float.NegativeInfinity;
+    // Events this module counts, by kind, for ModuleEventCondition. A replaced module (evolution) starts again from 0.
+    private int[] eventCounts;
+    private float[] lastEventTimes;
     // The modifiers effects give this module's stats, rebuilt on every recalculation.
     private readonly StatModifiers currentModifiers = new StatModifiers();
     // On-hit effects that effects (upgrades) give this module, rebuilt on every recalculation like the modifiers.
@@ -20,9 +41,14 @@ public abstract class ModuleBase: MonoBehaviour
     private readonly List<BuffEffectsEffect> grantedBuffEffects = new List<BuffEffectsEffect>();
     private readonly List<IStat> collectedStats = new List<IStat>();
     private readonly HashSet<StatType> warnedHitModifiers = new HashSet<StatType>();
+    private bool warnedTrueDamagePercent;
 
     protected virtual void Awake()
     {
+        eventCounts = new int[EventKinds];
+        lastEventTimes = new float[EventKinds];
+        System.Array.Fill(lastEventTimes, float.NegativeInfinity);
+
         CollectStats(collectedStats);
         foreach (var stat in collectedStats)
             stat.Initialize();
@@ -51,6 +77,8 @@ public abstract class ModuleBase: MonoBehaviour
         foreach (var effect in effects)
             if (effect.IsApplicableTo(moduleDefinition))
                 effect.ApplyToModule(this);
+        foreach (var effect in builtInEffects)
+            effect?.ApplyToModule(this);
 
         foreach (var stat in collectedStats)
             stat.Recalculate(currentModifiers);
@@ -61,12 +89,19 @@ public abstract class ModuleBase: MonoBehaviour
     // Combines with the stat's other modifiers: flats add, percents multiply.
     public void AddModifier(StatType stat, StatModifier modifier) => currentModifiers.Add(stat, modifier);
 
-    // A modifier that counts only for hits that meet its condition. Only a HitStat reads it, so on any other stat it
-    // would do nothing: that's a content error, logged once per stat.
+    // A modifier that counts for each hit as much as its condition says. Only stats read per hit count it, so on any
+    // other stat it would do nothing: that's a content error, logged once per stat. So is a Percent on a percent of
+    // something (true damage, a Flat), logged once: it would multiply the whole damage into true damage.
     public void AddHitModifier(StatType stat, HitCondition condition, StatModifier modifier)
     {
-        if (!collectedStats.Exists(s => s is HitStat hitStat && hitStat.Type == stat) && warnedHitModifiers.Add(stat))
+        if (!PerHitStats.Contains(stat) && warnedHitModifiers.Add(stat))
             Debug.LogWarning($"{name}: {stat} isn't read per hit, so modifiers with a hit condition do nothing on it", this);
+        if (condition is PercentOfCondition && modifier.Percent != 0f && !warnedTrueDamagePercent)
+        {
+            warnedTrueDamagePercent = true;
+            Debug.LogWarning($"{name}: a {condition.GetType().Name} is true damage, set as a Flat; its Percent " +
+                             "would turn the whole damage into true damage", this);
+        }
         currentModifiers.AddForHits(stat, condition, modifier);
     }
 
@@ -77,10 +112,13 @@ public abstract class ModuleBase: MonoBehaviour
 
     public StatModifiers Modifiers => currentModifiers;
 
-    public void RecordEvent()
+    public int EventCount(ModuleEvent kind) => eventCounts[(int)kind];
+    public float LastEventTime(ModuleEvent kind) => lastEventTimes[(int)kind];
+
+    public void RecordEvent(ModuleEvent kind = ModuleEvent.Own)
     {
-        EventCount++;
-        LastEventTime = Time.time;
+        eventCounts[(int)kind]++;
+        lastEventTimes[(int)kind] = Time.time;
     }
 
     // Ready to use at once: a weapon's next shot, a burst (InstantReloadEffect). Modules without a reload ignore it.
@@ -108,7 +146,7 @@ public abstract class ModuleBase: MonoBehaviour
 
     public void GrantHitEffects(HitEffectsEffect granted) => grantedHitEffects.Add(granted);
 
-    // Copies for one shot: the module's own on-hit effects (times the strength) plus the granted sets with their
+    // Copies for one attack: the module's own on-hit effects (times the strength) plus the granted sets with their
     // chances, which each hit rolls.
     public HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float times = 1f)
     {

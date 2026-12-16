@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A lingering area left by an explosive shot (Nuke's toxic cloud). Every 0.5 s it hits each enemy inside with a share
-// of its max hull, typeless, credited to the weapon that fired. It hurts enemies only and fades out over its life.
+// of its max hull as true damage, credited to the weapon that fired. It hurts enemies only and fades out over its
+// life.
 // The prefab's sprite is a circle 1 unit across; the zone scales it to its radius.
 public class HazardZone : MonoBehaviour
 {
@@ -15,18 +16,21 @@ public class HazardZone : MonoBehaviour
              "its full radius from the start.")]
     [SerializeField] private float spreadTime = 0.6f;
 
-    private HitPayload payload;
+    // Credited to the attack that left it.
+    private ModuleDefinition source;
+    private Ship attacker;
     private float radius;
     private int targetMask;
     private float age;
     private DamageTicks ticks;
     private SpriteRenderer spriteRenderer;
     private Color baseColor;
-    private readonly HashSet<Ship> hitThisTick = new();
+    private readonly HashSet<IHittable> hitThisTick = new();
 
-    public void Initialize(in HitPayload shot, float blastRadius, int detectLayer)
+    public void Initialize(Attack attack, float blastRadius, int detectLayer)
     {
-        payload = HitPayload.PercentOfMaxHull(percentMaxHullPerSecond * DamageTicks.Interval, shot.Source, shot.Attacker);
+        source = attack.Source;
+        attacker = attack.Attacker;
         radius = blastRadius * radiusOfBlast;
         // The shot's detect layer is two above the layer of the ships it hits, as for explosions.
         targetMask = 1 << (detectLayer - 2);
@@ -53,18 +57,20 @@ public class HazardZone : MonoBehaviour
             baseColor.a * spread * (1f - age / duration));
     }
 
-    // A ship can have several colliders on its layer: each is hit once per tick.
+    // A target can have several colliders on its layer: each is hit once per tick.
     private void Tick()
     {
         hitThisTick.Clear();
         foreach (var collider in Physics2D.OverlapCircleAll(transform.position, radius, targetMask))
         {
-            Ship ship = collider.GetComponent<Ship>();
-            if (ship == null || ship.IsDead || !hitThisTick.Add(ship))
+            var target = collider.GetComponent<IHittable>();
+            if (target == null || target.IsDead || !hitThisTick.Add(target))
                 continue;
 
-            Vector2 at = ship.transform.position;
-            ship.TakeHit(new Hit(payload, at, at, Vector2.zero, 0, null));
+            // Fired from the target's own position: no backstab, no knockback, no distance bonus.
+            Vector2 at = target.transform.position;
+            target.TakeHit(Attack.PercentOfMaxHull(percentMaxHullPerSecond * DamageTicks.Interval, source, attacker,
+                at));
         }
     }
 }

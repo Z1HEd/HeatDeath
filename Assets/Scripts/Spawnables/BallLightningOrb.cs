@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An orb of Ball Lightning: flies straight, striking the ships around it every interval, and crawls while any enemy
+// An orb of Ball Lightning: flies straight, striking the targets around it every interval, and crawls while any enemy
 // is within its reach. It grows from nothing to its full reach right after it's launched. Everything it strikes with
 // is fixed when it's launched, so it keeps going after its weapon is gone (evolved away, its ship destroyed; user).
 // It ends when its time runs out or when it leaves the play area.
@@ -17,8 +17,7 @@ public class BallLightningOrb : MonoBehaviour
     [Tooltip("Seconds it takes to grow to its full reach after launch. Its strikes reach as far as it has grown.")]
     [SerializeField, Min(0f)] private float growTime = 0.2f;
 
-    private HitPayload payload;
-    private HitEffects effects;
+    private Attack attack;
     private TeslaModule.BoltLook look;
     private int targetMask;
     private Vector2 direction;
@@ -26,12 +25,10 @@ public class BallLightningOrb : MonoBehaviour
     private int targets;
     private float nextStrike;
 
-    public void Launch(in HitPayload payload, HitEffects effects, TeslaModule.BoltLook look, int targetMask,
-        Vector2 direction, float speed, float strikingSpeedShare, float lifetime, float strikeInterval, int targets,
-        float radius)
+    public void Launch(Attack attack, TeslaModule.BoltLook look, int targetMask, Vector2 direction, float speed,
+        float strikingSpeedShare, float lifetime, float strikeInterval, int targets, float radius)
     {
-        this.payload = payload;
-        this.effects = effects;
+        this.attack = attack;
         this.look = look;
         this.targetMask = targetMask;
         this.direction = direction;
@@ -79,19 +76,23 @@ public class BallLightningOrb : MonoBehaviour
         transform.position += (Vector3)(direction * (currentSpeed * Time.deltaTime));
     }
 
-    // Bolts to up to that many ships within the reach, closest first. Hits are reported to the weapon while it's there.
+    // Bolts to up to that many targets within the reach, closest first. Hits are reported to the weapon while it's
+    // there.
     private void Strike(float reach)
     {
         Vector2 at = transform.position;
-        List<Ship> ships = TeslaModule.ShipsAround(at, reach, targetMask);
-        int count = Mathf.Min(ships.Count, targets);
+        // Fired from where the orb is now. The targets struck before in the same strike count for multi-hit bonuses
+        // (Surge).
+        Attack strike = attack.FiredAt(at);
+        List<IHittable> found = TeslaModule.HittablesAround(at, reach, targetMask);
+        int count = Mathf.Min(found.Count, targets);
         for (int i = 0; i < count; i++)
         {
-            Ship target = ships[i];
+            IHittable target = found[i];
             look.Show(transform, target);
-            // The ships struck before this one in the same strike count for multi-hit bonuses (Surge).
-            DamageTaken taken = target.TakeHit(new Hit(payload, at, at, Vector2.zero, i, effects));
-            payload.ReportHit(target.CoreModule, taken);
+            DamageTaken taken = target.TakeHit(strike);
+            strike.ReportHit(target, taken);
+            strike.EnemiesHit++;
         }
     }
 

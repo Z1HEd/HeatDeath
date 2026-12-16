@@ -34,6 +34,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: eb85db8c3096465aa4d737eb0462ff7b, type: 2}
         effects:
@@ -45,6 +46,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         explosion:
           prefab: {fileID: 1133005923261843929, guid: 37a5f90da4b84679b72f12c1f6dee69d, type: 3}
           diameter:

@@ -6560,6 +6560,7 @@ MonoBehaviour:
     - rid: 1002
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         condition:
           rid: 1001
         mode: 1
@@ -6578,6 +6579,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         effects:
         - rid: 1020
         - rid: 1021
@@ -6591,6 +6593,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -6607,6 +6610,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -6623,6 +6627,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0
@@ -6639,6 +6644,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 7b12364721314512a2fbb5d04e185b57, type: 3}
     - rid: 1020
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -6647,6 +6653,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -6663,6 +6670,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
     - rid: 1022
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
@@ -6671,6 +6679,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 3a9a32ccc996481da081359fffbc0253, type: 3}
     - rid: 1023
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -6679,6 +6688,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         stat: 32
         statModifier:
           Flat: 0
@@ -6695,6 +6705,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 7644bce36dd2442187c606b088fcd43c, type: 3}
     - rid: 1014
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
@@ -6703,4 +6714,5 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: f34a39a55dc5400a83de3a1fd2b8fb7a, type: 3}

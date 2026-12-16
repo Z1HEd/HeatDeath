@@ -58,6 +58,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 1
         statModifier:
           Flat: 150
@@ -75,6 +76,7 @@ MonoBehaviour:
     - rid: 1004
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         condition:
           rid: 1003
         mode: 2
@@ -92,6 +94,7 @@ MonoBehaviour:
           currentValue: 3
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0
@@ -108,6 +111,7 @@ MonoBehaviour:
           currentValue: 3
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -124,6 +128,7 @@ MonoBehaviour:
           currentValue: 3
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 6
         statModifier:
           Flat: 0
@@ -140,6 +145,7 @@ MonoBehaviour:
           currentValue: 3
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
         chance: 1
@@ -158,6 +164,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 3b4012ab344d43acbd477dd35186e258, type: 3}
     - rid: 1010
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -166,6 +173,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -182,6 +190,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
     - rid: 1011
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
@@ -190,6 +199,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -206,6 +216,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         stat: 52
         statModifier:
           Flat: 1
@@ -222,4 +233,5 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         multiplier: 0.1

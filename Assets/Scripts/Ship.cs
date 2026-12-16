@@ -38,10 +38,11 @@ public class Ship : MonoBehaviour, IHittable
     // push: it fades with drag, like any speed the ship doesn't thrust against.
     public Vector2 KnockbackVelocity { get; private set; }
     // Purple shields are up: no knockback, no on-hit effects.
-    private bool BlocksControl => coreModule != null && coreModule.BlocksControl;
+    public bool BlocksControl => coreModule != null && coreModule.BlocksControl;
     // Its movement froze it in place (Anchored: Fortress, Chain Grappler's lock), so pushes don't move it.
     private bool IsAnchored => (shipRigidbody.constraints & RigidbodyConstraints2D.FreezePosition) != 0;
-    public bool IsDead => dead;
+    // Destroyed counts too: held as an IHittable, a destroyed ship isn't == null.
+    public bool IsDead => dead || this == null;
     private static int ghostLayer = -1;
     // On the Ghost layer (GhostEffect): it collides with nothing, and no weapon picks it as a target.
     public bool IsGhost
@@ -55,6 +56,14 @@ public class Ship : MonoBehaviour, IHittable
     }
     // Weapons pick it as a target: not a ghost, and not untargetable (Reaper's ambush).
     public bool IsTargetable => !IsGhost && (coreModule == null || !coreModule.Untargetable);
+    // What hit conditions and targeting read (IHittable), from its core and effects.
+    public float MaxHull => coreModule.MaxHealth;
+    public float HullShare => coreModule.HealthFraction;
+    public float MaxShields => coreModule.MaxShields;
+    public float Shields => coreModule.ActiveShields;
+    public float HullAndShieldsShare => coreModule.PoolFraction;
+    public bool IsDebuffed => EffectManager.HasDebuffs;
+    public int DebuffKinds => EffectManager.DebuffKinds;
     // Events, for conditions and triggers: this ship's kills by any hit it dealt, and the hits it took, by the part
     // they damaged. The counts let a trigger fire once per event, however many land in one frame. The times of
     // kills and of hits (any part) are kept for 30 s, for streaks.
@@ -68,7 +77,7 @@ public class Ship : MonoBehaviour, IHittable
     public int HitCount(DamagedPart part) => hitCounts[(int)part];
     public float LastHitTime(DamagedPart part) => lastHitTimes[(int)part];
     // The rams this ship dealt (clinch hits don't count), for RammedCondition, and the ship it rammed last, for
-    // effects on it (RammedShipEffect).
+    // effects on it (RammedShipEffect): none when the last thing it rammed wasn't a ship.
     public int RamCount { get; private set; }
     public float LastRamTime { get; private set; } = float.NegativeInfinity;
     public Ship LastRammed { get; private set; }
@@ -77,7 +86,7 @@ public class Ship : MonoBehaviour, IHittable
     public ModuleManager ModuleManager { get; private set; }
     public EffectManager EffectManager { get; private set; }
     public UpgradeManager UpgradeManager { get; private set; }
-    // Each ship this one is in contact with after ramming it, and when its next clinch hit lands.
+    // Each target this ship is in contact with after ramming it, and when its next clinch hit lands.
     private readonly Dictionary<IHittable, float> clinches = new Dictionary<IHittable, float>();
     // The prefab's name, for statistics. A plain field, so it stays readable after the ship is destroyed.
     public string Kind { get; private set; }
@@ -138,14 +147,15 @@ public class Ship : MonoBehaviour, IHittable
         KnockbackVelocity = faded.sqrMagnitude > 0.0001f ? faded : Vector2.zero;
     }
 
-    // One hit, always in this order: damage; death; flash; on-hit effects; knockback. Purple shields are checked
-    // after the damage, so the hit that breaks them still applies its effects and pushes.
-    public DamageTaken TakeHit(in Hit hit)
+    // One hit of an attack on this ship, pushed along push (its length scales the push). Always in this order: damage;
+    // death; flash; on-hit effects; knockback. Purple shields are checked after the damage, so the hit that breaks them
+    // still applies its effects and pushes.
+    public DamageTaken TakeHit(Attack attack, Vector2 push = default)
     {
         if (dead || coreModule == null)
             return default;
 
-        DamageTaken taken = coreModule.ApplyDamage(hit);
+        DamageTaken taken = coreModule.ApplyDamage(attack);
         if (taken.Shields > 0f)
             RecordHit(DamagedPart.Shields);
         if (taken.Hull > 0f)
@@ -155,8 +165,8 @@ public class Ship : MonoBehaviour, IHittable
         if (coreModule.CurrentHealth <= 0f)
         {
             // The attacker may be gone by now (a shot still flying, damage over time).
-            if (taken.Killed && hit.Payload.Attacker != null)
-                hit.Payload.Attacker.RecordKill();
+            if (taken.Killed && attack.Attacker != null)
+                attack.Attacker.RecordKill();
             Die();
             return taken;
         }
@@ -167,8 +177,8 @@ public class Ship : MonoBehaviour, IHittable
                 StopCoroutine(flashRoutine);
             flashRoutine = StartCoroutine(DamageFlash());
         }
-        ApplyHitEffects(hit);
-        ApplyKnockback(hit.Push, hit.Payload.Knockback);
+        ApplyHitEffects(attack);
+        ApplyKnockback(push, attack.Stats.Knockback.For(attack, this));
         return taken;
     }
 
@@ -207,13 +217,13 @@ public class Ship : MonoBehaviour, IHittable
         return count;
     }
 
-    // In contact with a ship it rammed. A destroyed ship may still be listed until contact ends.
+    // In contact with something it rammed. A destroyed one may still be listed until contact ends.
     public bool IsClinching
     {
         get
         {
             foreach (IHittable target in clinches.Keys)
-                if (target is UnityEngine.Object unityObject && unityObject != null)
+                if (!target.IsDead)
                     return true;
             return false;
         }
@@ -289,12 +299,12 @@ public class Ship : MonoBehaviour, IHittable
     }
 
     // Rolled for this hit, and each ship gets its own copies: one explosion can hit several ships with the same effects.
-    private void ApplyHitEffects(in Hit hit)
+    private void ApplyHitEffects(Attack attack)
     {
-        if (hit.Effects == null || BlocksControl)
+        if (attack.Effects == null || BlocksControl)
             return;
 
-        foreach (var effect in hit.Effects.Roll(hit, this))
+        foreach (var effect in attack.Effects.Roll(attack, this))
             EffectManager.AddHitEffect(effect.Copy());
     }
 
@@ -346,7 +356,8 @@ public class Ship : MonoBehaviour, IHittable
     }
 
 
-    // A ram on contact, pushing the other ship away; its damage scales with how fast the ships closed in.
+    // A ram on contact: an ordinary hit of the core's ram attack, pushing what it hits away. Its damage scales with how
+    // fast the two closed in.
     private void OnCollisionEnter2D(Collision2D collision)
     {
         StopKnockbackAgainst(collision);
@@ -355,14 +366,14 @@ public class Ship : MonoBehaviour, IHittable
 
         ContactPoint2D contact = collision.GetContact(0);
         float closingSpeed = Mathf.Abs(Vector2.Dot(collision.relativeVelocity, contact.normal));
-        target.TakeHit(coreModule.RamHit(-contact.normal, closingSpeed));
+        target.TakeHit(coreModule.Ram(closingSpeed), -contact.normal);
         clinches[target] = Time.time + coreModule.ClinchInterval;
         RamCount++;
         LastRamTime = Time.time;
         LastRammed = target as Ship;
     }
 
-    // A clinch: while the ships stay in contact, a weaker hit at a steady pace.
+    // A clinch: while the two stay in contact, a weaker hit at a steady pace.
     private void OnCollisionStay2D(Collision2D collision)
     {
         StopKnockbackAgainst(collision);
@@ -371,7 +382,7 @@ public class Ship : MonoBehaviour, IHittable
             return;
 
         clinches[target] = nextHit + coreModule.ClinchInterval;
-        target.TakeHit(coreModule.ClinchHit());
+        target.TakeHit(coreModule.Clinch());
     }
 
     private void OnCollisionExit2D(Collision2D collision)
@@ -381,7 +392,7 @@ public class Ship : MonoBehaviour, IHittable
             clinches.Remove(target);
     }
 
-    // Ships on the same layer (allies) don't ram each other.
+    // What it runs into and can hit. Things on the same layer (allies) aren't rammed.
     private bool TryGetRamTarget(Collision2D collision, out IHittable target)
     {
         target = null;

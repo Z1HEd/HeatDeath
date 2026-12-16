@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Siege Slugs
   key: upgrade.railgun.siegeslugs
-  description: +5% damage per hit in a row on the same enemy, up to 5
+  description: 'Hits mark the enemy for 8 s: +5% Railgun damage per mark, up to 5'
   boundModule: {fileID: 11400000, guid: 90240251ac9882a4e8ff2cb834625980, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 005800c513b54a84a1af9379ab07f5e1, type: 2}
@@ -28,19 +28,43 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 1000
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
         stacking: 0
-        stat: 39
+        isDebuff: 1
+        targetTags:
+        - {fileID: 11400000, guid: 65c0da86c909fd34d9e0f9b5856da51d, type: 2}
+        chance: 1
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 8
+          baseValue: 8
+          minValue: 0
+        stacking: 0
+        isStackable: 1
+        maxStacks: 5
+        isDebuff: 0
+        stat: 32
         statModifier:
-          Flat: 5
-          Percent: 0
+          Flat: 0
+          Percent: 5
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        condition:
+          rid: 1002
+    - rid: 1002
+      type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
+      data:
+        tags:
         - {fileID: 11400000, guid: 65c0da86c909fd34d9e0f9b5856da51d, type: 2}

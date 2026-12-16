@@ -8,6 +8,8 @@ public class VisualEffect : Effect
 {
     [SerializeField] private StatusVisual prefab;
 
+    public StatusVisual Prefab => prefab;
+
     public override void ApplyToAppearance(ShipAppearance appearance) => appearance.Show(prefab);
 
     // Looks never wait behind each other: every one shows, and effects with the same prefab share one instance of it.

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -8,7 +9,7 @@ public class Projectile : MonoBehaviour
     [SerializeField] private GameObject sparksPrefab;
     [Tooltip("Explosive shots only: left where the shot explodes, sized by its blast. Leave empty for none.")]
     [SerializeField] private HazardZone hazardPrefab;
-    [Tooltip("Electric shots: lightning over the hull of each ship hit, as after a Tesla strike. Leave empty for none.")]
+    [Tooltip("Electric shots: lightning over the hull of each target hit, as after a Tesla strike. Leave empty for none.")]
     [SerializeField] private Material shockMaterial;
     [SerializeField, Min(0f)] private float shockDuration = 0.2f;
     [Tooltip("How often the shock's strands re-roll, in seconds.")]
@@ -18,17 +19,20 @@ public class Projectile : MonoBehaviour
     [Tooltip("How much the spark direction leans toward the surface normal vs. continuing along the bullet's travel direction. 0 = pure travel direction, 1 = pure normal.")]
     private float sparkNormalBias = 0.3f;
 
-    // What the shot carries, fixed when fired, where it was fired from, and the enemies it has hit (pierce).
-    public HitPayload Payload { get; private set; }
-    public Vector2 FiredFrom { get; private set; }
-    private int enemiesHit;
-    // Rolled again on every hit, so each ship it pierces and each blast it sets off rolls.
-    protected HitEffects HitEffects { get; private set; }
+    // The attack it carries, fired with it. It moves the attack on as it hits: from where it is, one more enemy hit
+    // each time (pierce). The on-hit effects are rolled again on every hit, so each ship it pierces and each blast it
+    // sets off rolls.
+    public Attack Attack { get; private set; }
     protected Rigidbody2D rb;
     protected SpriteRenderer spriteRenderer;
     public bool IsDead { get; protected set; }
     private int remainingPierceHits;
     private bool hasInfinitePierce;
+    // Ricochet, from the weapon as fired: the chance per hit (0-1) and how far it looks. And the targets the shot has
+    // struck, so it never hits one twice.
+    private float ricochetChance;
+    private float ricochetRange;
+    private readonly HashSet<IHittable> struck = new HashSet<IHittable>();
 
     protected virtual void Awake()
     {
@@ -42,11 +46,11 @@ public class Projectile : MonoBehaviour
         if (rb != null)
             rb.linearVelocity = direction * speed;
 
-        Payload = sourceModule.CreatePayload();
-        FiredFrom = transform.position;
-        enemiesHit = 0;
-        HitEffects = sourceModule.GetHitEffects();
+        Attack = sourceModule.CreateAttack(transform.position);
         ConfigurePiercing(sourceModule.Piercing);
+        ricochetChance = sourceModule.RicochetChance / 100f;
+        ricochetRange = sourceModule.RicochetRange;
+        struck.Clear();
     }
 
     private void ConfigurePiercing(float piercing)
@@ -81,26 +85,23 @@ public class Projectile : MonoBehaviour
     }
 
     // What the shot does to what it runs into: damage here, a blast for an explosive shot.
-    protected virtual void Strike(IHittable hittable, Collider2D collision)
+    protected virtual void Strike(IHittable target, Collider2D collision)
     {
-        // Pushes along the shot. A laser has no velocity, and no knockback either.
-        DamageTaken taken = hittable.TakeHit(new Hit(Payload, FiredFrom, transform.position,
-            rb.linearVelocity.normalized, enemiesHit, HitEffects));
-        if (hittable is Ship ship)
-        {
-            Payload.ReportHit(ship.CoreModule, taken);
-            SpawnShock(ship);
-        }
-        enemiesHit++;
+        // From where it is, pushing along its flight. A laser has no velocity, and no knockback either.
+        Attack.From = transform.position;
+        DamageTaken taken = target.TakeHit(Attack, rb.linearVelocity.normalized);
+        Attack.ReportHit(target, taken);
+        SpawnShock(target);
+        Attack.EnemiesHit++;
 
         SpawnSparks(collision);
     }
 
-    private void SpawnShock(Ship ship)
+    private void SpawnShock(IHittable target)
     {
-        if (shockMaterial == null || ship.IsDead)
+        if (shockMaterial == null || target.IsDead)
             return;
-        ShipLightningOverlay.Spawn(ship, shockDuration, shockJitter, shockMaterial,
+        ShipLightningOverlay.Spawn(target.transform, shockDuration, shockJitter, shockMaterial,
             spriteRenderer.sortingLayerID, spriteRenderer.sortingOrder - 1);
     }
 
@@ -109,7 +110,7 @@ public class Projectile : MonoBehaviour
     {
         if (hazardPrefab != null)
             Instantiate(hazardPrefab, explosion.transform.position, Quaternion.identity)
-                .Initialize(Payload, explosion.BlastRadius, gameObject.layer);
+                .Initialize(Attack, explosion.BlastRadius, gameObject.layer);
     }
 
     // Each hit spends a pierce charge; the hit after the last one ends the shot.
@@ -154,11 +155,36 @@ public class Projectile : MonoBehaviour
         if (IsDead)
             return;
 
-        var hittable = collision.GetComponent<IHittable>();
-        if (hittable == null || hittable.IsDead)
+        var target = collision.GetComponent<IHittable>();
+        if (target == null || target.IsDead || !struck.Add(target))
             return;
 
-        Strike(hittable, collision);
-        ConsumeCharge();
+        Strike(target, collision);
+        if (!Ricochet())
+            ConsumeCharge();
     }
+
+    // Rolls Ricochet. On a success the shot turns toward the closest enemy within reach that it hasn't struck, at the
+    // same speed, without spending a pierce charge.
+    private bool Ricochet()
+    {
+        if (IsDead || ricochetChance <= 0f || Random.value >= ricochetChance)
+            return false;
+
+        foreach (IHittable next in TeslaModule.HittablesAround(transform.position, ricochetRange,
+                     1 << (gameObject.layer - 2)))
+        {
+            if (struck.Contains(next) || !next.IsTargetable)
+                continue;
+
+            Vector2 direction = ((Vector2)next.transform.position - rb.position).normalized;
+            rb.linearVelocity = direction * rb.linearVelocity.magnitude;
+            OnRicochet(direction);
+            return true;
+        }
+        return false;
+    }
+
+    // After a bounce: a shot that points along its flight turns with it.
+    protected virtual void OnRicochet(Vector2 direction) { }
 }

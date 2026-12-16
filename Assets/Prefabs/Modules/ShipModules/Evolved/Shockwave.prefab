@@ -45,12 +45,40 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: 83b70f08c83b4351801d9dc99765a534, type: 2}
+  builtInEffects:
+  - rid: 1100
   effects:
   - rid: 1001
   - rid: 1004
   references:
     version: 2
     RefIds:
+    - rid: 1100
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        isDebuff: 1
+        stat: 6
+        statModifier:
+          Flat: 2
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags: []
+        condition:
+          rid: 1101
+    - rid: 1101
+      type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
+      data:
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
@@ -58,6 +86,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 1
         statModifier:
           Flat: 150
@@ -75,6 +104,7 @@ MonoBehaviour:
     - rid: 1004
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         condition:
           rid: 1003
         mode: 2
@@ -91,6 +121,7 @@ MonoBehaviour:
           currentValue: 3
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0
@@ -107,6 +138,7 @@ MonoBehaviour:
           currentValue: 3
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -123,10 +155,12 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 3b4012ab344d43acbd477dd35186e258, type: 3}
     - rid: 1008
       type: {class: ExplodeEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         explosion:
           prefab: {fileID: 5675550285233396970, guid: 3a228cbda7b267348aea17b2327d9602, type: 3}
           diameter:
@@ -137,10 +171,6 @@ MonoBehaviour:
             currentValue: 0
             baseValue: 0
             minValue: 0
-          percentMaxHullDamage:
-            currentValue: 0
-            baseValue: 2
-            minValue: 0
           shieldDamageMultiplier:
             currentValue: 0
             baseValue: 1
@@ -149,10 +179,6 @@ MonoBehaviour:
             currentValue: 0
             baseValue: 1
             minValue: -1
-          backstabMultiplier:
-            currentValue: 0
-            baseValue: 1
-            minValue: 0
           knockback:
             currentValue: 0
             baseValue: 10

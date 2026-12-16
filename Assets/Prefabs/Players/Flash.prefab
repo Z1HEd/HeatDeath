@@ -9974,7 +9974,8 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
-        stat: 10
+        isDebuff: 1
+        stat: 6
         statModifier:
           Flat: 0
           Percent: 50
@@ -9984,9 +9985,15 @@ MonoBehaviour:
         targetTags:
         - {fileID: 11400000, guid: e7f46ea9b622afa45bbdae890f8c5508, type: 2}
         - {fileID: 11400000, guid: 65c2c2d09c4c8984097657f3721a900c, type: 2}
+        condition:
+          rid: 7682644111872493901
+    - rid: 7682644111872493901
+      type: {class: FromBehindCondition, ns: , asm: Assembly-CSharp}
+      data:
     - rid: 7682644111872491810
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         visual: {fileID: 0}
         duration:
           currentValue: 0
@@ -10041,6 +10048,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -10054,6 +10062,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0
@@ -10067,6 +10076,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -10080,6 +10090,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: df6a3cc455384096b800416cb9fc1d6b, type: 3}
 --- !u!1 &4005121729113178305
 GameObject:

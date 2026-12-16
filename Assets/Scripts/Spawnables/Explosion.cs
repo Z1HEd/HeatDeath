@@ -4,8 +4,8 @@ using System.Collections.Generic;
 
 public class Explosion : MonoBehaviour
 {
-    // Each ship it hits, after the hit (Chain Field flings a chain to each).
-    public event Action<Ship> OnShipHit;
+    // Each target it hits, after the hit (Chain Field flings a chain to each).
+    public event Action<IHittable> OnHit;
 
     [Tooltip("Screen shake for a base missile's blast (radius 1.25). Bigger blasts shake harder and longer, in " +
              "proportion. 0: no shake.")]
@@ -13,13 +13,9 @@ public class Explosion : MonoBehaviour
     [Tooltip("Screen shake for a base missile's blast (radius 1.25). Bigger blasts shake harder and longer, in proportion.")]
     [SerializeField] private float shakeStrength = 0.1f;
     private const float ShakeReferenceRadius = 1.25f;
-    // From whatever exploded (a missile, a mine, an ability), with where it was fired from, so distance counts from
-    // there.
-    private HitPayload payload;
-    private Vector2 firedFrom;
-    private HitEffects appliesEffects;
-    // Share of the payload's damage: a Tesla pulse after the first is weaker.
-    private float damageScale;
+    // Its own copy of the attack of whatever exploded (a missile, a mine, an ability), so distance counts from where it
+    // was fired, and the blasts of one mine count their hits apart.
+    private Attack attack;
 
     // The blast grows for this long and hits what it reaches meanwhile, then fades.
     private const float ExpansionDuration = 0.2f;
@@ -36,16 +32,15 @@ public class Explosion : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private CircleCollider2D circleCollider;
 
-    private readonly HashSet<Ship> hitShips = new();
+    private readonly HashSet<IHittable> struck = new();
 
     // scale: the prefab's size when fully grown. Blast prefabs have a collider radius of 0.5, so it's the diameter.
-    public void Initialize(in HitPayload payload, Vector2 firedFrom, HitEffects effects, float scale, int detectLayer,
-        float damageScale = 1f)
+    // The blast hits from its centre, at the attack's share of the damage (a Tesla pulse after the first is weaker).
+    public void Initialize(Attack attack, float scale, int detectLayer)
     {
-        this.payload = payload;
-        this.firedFrom = firedFrom;
-        appliesEffects = effects;
-        this.damageScale = damageScale;
+        this.attack = attack.Copy();
+        this.attack.From = transform.position;
+        this.attack.EnemiesHit = 0;
 
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         circleCollider = GetComponent<CircleCollider2D>();
@@ -53,7 +48,7 @@ public class Explosion : MonoBehaviour
         targetScale = scale;
         this.detectLayer = detectLayer;
 
-        hitShips.Clear();
+        struck.Clear();
 
         transform.localScale = Vector3.zero;
 
@@ -112,25 +107,23 @@ public class Explosion : MonoBehaviour
         if (other.gameObject.layer != detectLayer - 2)
             return;
 
-        Ship ship = other.GetComponent<Ship>();
-
-        if (ship == null || ship.IsDead || !hitShips.Add(ship))
+        var target = other.GetComponent<IHittable>();
+        if (target == null || target.IsDead || !struck.Add(target))
             return;
 
-        // hitShips already holds this ship, so it caught one fewer before.
-        DamageTaken taken = ship.TakeHit(new Hit(payload, firedFrom, transform.position, PushOn(ship),
-            hitShips.Count - 1, appliesEffects, damageScale));
-        payload.ReportHit(ship.CoreModule, taken);
-        OnShipHit?.Invoke(ship);
+        DamageTaken taken = target.TakeHit(attack, PushOn(target));
+        attack.ReportHit(target, taken);
+        attack.EnemiesHit++;
+        OnHit?.Invoke(target);
     }
 
     // The blast's full radius in world units, once Initialize has run.
     public float BlastRadius => circleCollider.radius * targetScale;
 
     // Away from the centre: full knockback at the centre, EdgePush of it at the blast's full radius.
-    private Vector2 PushOn(Ship ship)
+    private Vector2 PushOn(IHittable target)
     {
-        Vector2 offset = ship.transform.position - transform.position;
+        Vector2 offset = target.transform.position - transform.position;
         float blastRadius = BlastRadius;
         float towardEdge = blastRadius > 0f ? Mathf.Clamp01(offset.magnitude / blastRadius) : 1f;
         return offset.normalized * Mathf.Lerp(1f, EdgePush, towardEdge);

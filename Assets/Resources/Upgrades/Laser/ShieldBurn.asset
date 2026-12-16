@@ -34,6 +34,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 6
         statModifier:
           Flat: 0
@@ -50,7 +51,8 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        stat: 45
+        isDebuff: 1
+        stat: 6
         statModifier:
           Flat: 2
           Percent: 0
@@ -59,3 +61,8 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: TargetShieldsCondition, ns: , asm: Assembly-CSharp}
+      data:

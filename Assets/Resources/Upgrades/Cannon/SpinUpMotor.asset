@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Spin-Up Motor
   key: upgrade.cannon.spinupmotor
-  description: +9% fire rate
+  description: Fires up to 10% faster the longer it keeps firing, in full after 3 s
   boundModule: {fileID: 11400000, guid: 12025bb4045e8b446bf8bb38f7229639, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 25db0807eaae45088f65617666078983, type: 2}
@@ -27,15 +27,49 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 7560140318346839041
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        isDebuff: 1
+        condition:
+          rid: 2000
+        mode: 2
+        cooldown: 0.3
+        effects:
+        - rid: 2001
+    - rid: 2000
+      type: {class: ModuleEventCondition, ns: , asm: Assembly-CSharp}
+      data:
+        module: {fileID: 11400000, guid: 12025bb4045e8b446bf8bb38f7229639, type: 2}
+        kind: 1
+        seconds: 0.25
+    - rid: 2001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 0.4
+          baseValue: 0.4
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 1
+        maxStacks: 10
+        stacksFadeOneByOne: 1
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
-          Percent: 9
+          Percent: 1
+        perLevel:
+          Flat: 0
+          Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 28af73c3530ab0548974d85091f934b0, type: 2}

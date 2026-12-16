@@ -84,12 +84,24 @@ public class ModuleManager : MonoBehaviour
     {
         if (definition == null) return null;
         foreach (var module in modules)
-        {
-            ModuleDefinition installed = module != null ? module.ModuleDefinition : null;
-            if (installed != null && (installed == definition || installed.BaseDefinition == definition))
+            if (IsInstanceOf(module, definition))
                 return module;
-        }
         return null;
+    }
+
+    // Adds every installed module with that definition or one built on it to result: a weapon and Yamato's copy.
+    public void FindInstances(ModuleDefinition definition, List<ModuleBase> result)
+    {
+        if (definition == null) return;
+        foreach (var module in modules)
+            if (IsInstanceOf(module, definition))
+                result.Add(module);
+    }
+
+    private static bool IsInstanceOf(ModuleBase module, ModuleDefinition definition)
+    {
+        ModuleDefinition installed = module != null ? module.ModuleDefinition : null;
+        return installed != null && (installed == definition || installed.BaseDefinition == definition);
     }
 
     public WeaponModule AddWeapon(WeaponDefinition definition)

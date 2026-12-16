@@ -240,6 +240,7 @@ MonoBehaviour:
           currentValue: 1
           baseValue: 1
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0
@@ -258,6 +259,7 @@ MonoBehaviour:
           currentValue: 1
           baseValue: 1
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -276,6 +278,7 @@ MonoBehaviour:
           currentValue: 1
           baseValue: 1
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 3a9a32ccc996481da081359fffbc0253, type: 3}
 --- !u!1 &3520480188482334996
 GameObject:
@@ -5681,6 +5684,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
         chance: 1
@@ -5699,6 +5703,7 @@ MonoBehaviour:
           currentValue: 0.1
           baseValue: 0.1
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -5715,6 +5720,7 @@ MonoBehaviour:
           currentValue: 0.1
           baseValue: 0.1
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -5731,6 +5737,7 @@ MonoBehaviour:
           currentValue: 0.1
           baseValue: 0.1
           minValue: 0
+        isDebuff: 1
         stat: 52
         statModifier:
           Flat: 1
@@ -5747,6 +5754,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         multiplier: 0.5
     - rid: 1015
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
@@ -5755,6 +5763,7 @@ MonoBehaviour:
           currentValue: 0.1
           baseValue: 0.1
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
     - rid: 1000
       type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
@@ -5763,6 +5772,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
         chance: 0.1
@@ -5778,6 +5788,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
@@ -5796,6 +5807,7 @@ MonoBehaviour:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
 --- !u!114 &7033119405330998455
 MonoBehaviour:

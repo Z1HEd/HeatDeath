@@ -58,6 +58,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         stat: 1
         statModifier:
           Flat: 100
@@ -72,6 +73,7 @@ MonoBehaviour:
     - rid: 4590642332209336325
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
+        isDebuff: 1
         condition:
           rid: 8037739034715783367
         mode: 2
@@ -87,6 +89,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0
@@ -100,6 +103,7 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -113,4 +117,5 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 3
           minValue: 0
+        isDebuff: 1
         prefab: {fileID: 6110000000000000003, guid: 3b4012ab344d43acbd477dd35186e258, type: 3}

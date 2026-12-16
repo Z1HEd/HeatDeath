@@ -33,6 +33,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: c3e1e5a4b5a942489f0fafa866790e7b, type: 2}
         part: 0
@@ -46,6 +47,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         stat: 4
         statModifier:
           Flat: 0
@@ -62,6 +64,7 @@ MonoBehaviour:
           currentValue: 5
           baseValue: 5
           minValue: 0
+        isDebuff: 1
         stat: 5
         statModifier:
           Flat: 0

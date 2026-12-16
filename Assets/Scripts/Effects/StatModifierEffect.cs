@@ -12,20 +12,22 @@ public class StatModifierEffect : Effect
     [SerializeField] private StatModifier perLevel;
     [SerializeField] private List<TagDefinition> targetTags = new List<TagDefinition>();
     [Tooltip("Applies only while this holds. None: always. A ship condition (shields up, hull below a share, ...) " +
-             "works on any stat. A hit condition (source tags) works only on a stat that is read per hit: the core's " +
-             "damage-taken stats.")]
+             "works on any stat. A hit condition counts for each hit as much as it says (fully, not at all, or an " +
+             "amount: per unit of distance, per enemy hit before), and works only on a stat read per hit: damage, " +
+             "damage types, knockback, damage taken, resistances, lifesteal.")]
     [SerializeReference, SubclassSelector] private Condition condition;
     // Whether the ship condition held when this copy was last applied or checked.
     [NonSerialized] private bool conditionHeld;
 
-    // The modifier at the player's current level, up to the cap. The player's effects are recalculated on each level-up.
+    // The modifier at the player's current level, up to the cap, once per stack (a mark hit again). The player's
+    // effects are recalculated on each level-up.
     public StatModifier CurrentModifier
     {
         get
         {
             int level = GameController.Instance != null ? GameController.Instance.ScalingLevel : 0;
             return new StatModifier(statModifier.Flat + perLevel.Flat * level,
-                                    statModifier.Percent + perLevel.Percent * level);
+                                    statModifier.Percent + perLevel.Percent * level) * Stacks;
         }
     }
     public StatModifierEffect(){}

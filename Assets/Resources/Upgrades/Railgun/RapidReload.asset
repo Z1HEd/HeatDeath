@@ -24,7 +24,6 @@ MonoBehaviour:
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
-  - rid: 1001
   references:
     version: 2
     RefIds:
@@ -36,29 +35,21 @@ MonoBehaviour:
           baseValue: Infinity
           minValue: 0
         stacking: 0
-        stat: 41
+        isDebuff: 1
+        stat: 22
         statModifier:
-          Flat: 15
-          Percent: 0
+          Flat: 0
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 65c0da86c909fd34d9e0f9b5856da51d, type: 2}
-    - rid: 1001
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: ModuleEventCondition, ns: , asm: Assembly-CSharp}
       data:
-        duration:
-          currentValue: Infinity
-          baseValue: Infinity
-          minValue: 0
-        stacking: 3
-        stat: 42
-        statModifier:
-          Flat: 1
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 65c0da86c909fd34d9e0f9b5856da51d, type: 2}
+        module: {fileID: 11400000, guid: 90240251ac9882a4e8ff2cb834625980, type: 2}
+        kind: 2
+        seconds: 4
