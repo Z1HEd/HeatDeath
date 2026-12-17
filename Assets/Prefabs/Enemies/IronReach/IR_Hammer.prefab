@@ -4978,22 +4978,27 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 0
     minValue: 0
-  damage:
-    currentValue: 0
-    baseValue: 15
-    minValue: 0
-  percentMaxHullDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  knockbackPower:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
-  backstabMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
+  ramming:
+    damage:
+      currentValue: 0
+      baseValue: 15
+      minValue: 0
+    shieldDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 1
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   appliesEffects: []
   ramFullDamageSpeed: 6
   clinchInterval: 0.2

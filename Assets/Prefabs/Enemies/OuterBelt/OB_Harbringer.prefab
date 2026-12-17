@@ -70,26 +70,27 @@ MonoBehaviour:
     currentValue: 10
     baseValue: 10
     minValue: 0
-  damage:
-    currentValue: 8
-    baseValue: 8
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 3
-    baseValue: 3
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 8
+      baseValue: 8
+      minValue: 0
+    shieldDamage:
+      currentValue: 1
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 1
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 3
+      baseValue: 3
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   projectilePiercing:
     currentValue: 0
     baseValue: 0
@@ -5251,26 +5252,27 @@ MonoBehaviour:
     currentValue: 10
     baseValue: 10
     minValue: 0
-  damage:
-    currentValue: 8
-    baseValue: 8
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 3
-    baseValue: 3
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 8
+      baseValue: 8
+      minValue: 0
+    shieldDamage:
+      currentValue: 1
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 1
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 3
+      baseValue: 3
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   projectilePiercing:
     currentValue: 0
     baseValue: 0
@@ -5498,26 +5500,27 @@ MonoBehaviour:
     currentValue: 10
     baseValue: 10
     minValue: 0
-  damage:
-    currentValue: 8
-    baseValue: 8
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 3
-    baseValue: 3
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 8
+      baseValue: 8
+      minValue: 0
+    shieldDamage:
+      currentValue: 1
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 1
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 3
+      baseValue: 3
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   projectilePiercing:
     currentValue: 0
     baseValue: 0
@@ -5721,26 +5724,27 @@ MonoBehaviour:
     currentValue: 8
     baseValue: 7
     minValue: 0
-  damage:
-    currentValue: 30
-    baseValue: 30
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 0.5
-    baseValue: 0.5
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 1.5
-    baseValue: 1.5
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 6
-    baseValue: 6
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 30
+      baseValue: 30
+      minValue: 0
+    shieldDamage:
+      currentValue: 0.5
+      baseValue: 0.5
+      minValue: -1
+    hullDamage:
+      currentValue: 1.5
+      baseValue: 1.5
+      minValue: -1
+    knockback:
+      currentValue: 6
+      baseValue: 6
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   projectilePiercing:
     currentValue: 0
     baseValue: 0
@@ -5885,22 +5889,31 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 1
     minValue: 0
-  damage:
-    currentValue: 0
-    baseValue: 10
-    minValue: 0
   knockbackResistance:
     currentValue: 0
     baseValue: 50
     minValue: 0
-  knockbackPower:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
-  backstabMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
+  ramming:
+    damage:
+      currentValue: 0
+      baseValue: 10
+      minValue: 0
+    shieldDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 1
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   appliesEffects: []
   shieldScale: 1.12
   references:

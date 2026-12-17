@@ -64,26 +64,27 @@ MonoBehaviour:
   canAim:
     currentValue: 0
     baseValue: 0
-  damage:
-    currentValue: 0
-    baseValue: 90
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 0
-    baseValue: 1.4
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 0
-    baseValue: 4
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
+    shieldDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 0
+      baseValue: 1.4
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 4
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   projectilePrefab: {fileID: 5836984443405498466, guid: 0b5cdfe8416e4c8bb978a8900501eb51, type: 3}
   projectileSpeed:
     currentValue: 0

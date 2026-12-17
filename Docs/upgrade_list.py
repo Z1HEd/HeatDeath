@@ -274,9 +274,10 @@ def describe_effect(rid, refs, names):
                     f" on-hit effects, up to {data.get('maxJumps', '2')} jumps, never the same ship twice")
     if kind == "ExplodeEffect":
         blast = data.get("explosion", {})
+        hitter = blast.get("hitterStats", {})
 
         def base(key):
-            return number(blast.get(key, {}).get("baseValue", "0"))
+            return number((blast if key == "diameter" else hitter).get(key, {}).get("baseValue", "0"))
         hits = [f"{base('damage')} damage" if base("damage") else "",
                 f"knockback {base('knockback')}" if base("knockback") else ""]
         hits = ", ".join(hit for hit in hits if hit) or "no damage"

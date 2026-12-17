@@ -53,30 +53,27 @@ MonoBehaviour:
             currentValue: 0
             baseValue: 4
             minValue: 0.01
-          damage:
-            currentValue: 0
-            baseValue: 0
-            minValue: 0
-          percentMaxHullDamage:
-            currentValue: 0
-            baseValue: 0
-            minValue: 0
-          shieldDamageMultiplier:
-            currentValue: 0
-            baseValue: 1
-            minValue: -1
-          hpDamageMultiplier:
-            currentValue: 0
-            baseValue: 1
-            minValue: -1
-          backstabMultiplier:
-            currentValue: 0
-            baseValue: 1
-            minValue: 0
-          knockback:
-            currentValue: 0
-            baseValue: 0
-            minValue: 0
+          hitterStats:
+            damage:
+              currentValue: 0
+              baseValue: 0
+              minValue: 0
+            shieldDamage:
+              currentValue: 0
+              baseValue: 1
+              minValue: -1
+            hullDamage:
+              currentValue: 0
+              baseValue: 1
+              minValue: -1
+            knockback:
+              currentValue: 0
+              baseValue: 0
+              minValue: 0
+            backstabAngle:
+              currentValue: 0
+              baseValue: 90
+              minValue: 0
           detectLayer: 9
         hitEffects: []
         hitLook: {fileID: 6140000000000000003, guid: 139d88907b024acd96dd7217c70a44fd, type: 3}

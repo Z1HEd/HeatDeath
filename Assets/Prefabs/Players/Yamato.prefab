@@ -5320,18 +5320,27 @@ MonoBehaviour:
   invincibility:
     currentValue: 0
     baseValue: 0
-  damage:
-    currentValue: 0
-    baseValue: 10
-    minValue: 0
-  knockbackPower:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
-  backstabMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
+  ramming:
+    damage:
+      currentValue: 0
+      baseValue: 10
+      minValue: 0
+    shieldDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 1
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
 --- !u!212 &573201795644266485
 SpriteRenderer:
   serializedVersion: 2

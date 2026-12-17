@@ -100,34 +100,27 @@ MonoBehaviour:
   - rid: 1005
   - rid: 1006
   - rid: 1007
-  damage:
-    currentValue: 0
-    baseValue: 5
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 1.5
-    baseValue: 1.5
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 0.75
-    baseValue: 0.75
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentMaxHullDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentShieldsDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 0
+      baseValue: 5
+      minValue: 0
+    shieldDamage:
+      currentValue: 1.5
+      baseValue: 1.5
+      minValue: -1
+    hullDamage:
+      currentValue: 0.75
+      baseValue: 0.75
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 0
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   distanceDamage:
     currentValue: 0
     baseValue: 0
@@ -10178,34 +10171,27 @@ MonoBehaviour:
   appliesEffects:
   - rid: 1000
   - rid: 1001
-  damage:
-    currentValue: 0
-    baseValue: 50
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 0
-    baseValue: 1.5
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 0
-    baseValue: 0.75
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentMaxHullDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentShieldsDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 0
+      baseValue: 50
+      minValue: 0
+    shieldDamage:
+      currentValue: 0
+      baseValue: 1.5
+      minValue: -1
+    hullDamage:
+      currentValue: 0
+      baseValue: 0.75
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 0
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   distanceDamage:
     currentValue: 0
     baseValue: 0
@@ -10482,34 +10468,27 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 0
   appliesEffects: []
-  damage:
-    currentValue: 0
-    baseValue: 12
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 1.5
-    baseValue: 1.5
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 0.75
-    baseValue: 0.75
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentMaxHullDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentShieldsDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 0
+      baseValue: 12
+      minValue: 0
+    shieldDamage:
+      currentValue: 1.5
+      baseValue: 1.5
+      minValue: -1
+    hullDamage:
+      currentValue: 0.75
+      baseValue: 0.75
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 0
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   distanceDamage:
     currentValue: 0
     baseValue: 0
@@ -10865,22 +10844,27 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 0
     minValue: 0
-  damage:
-    currentValue: 0
-    baseValue: 10
-    minValue: 0
-  percentMaxHullDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  knockbackPower:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
-  backstabMultiplier:
-    currentValue: 0
-    baseValue: 1
-    minValue: 0
+  ramming:
+    damage:
+      currentValue: 0
+      baseValue: 10
+      minValue: 0
+    shieldDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 1
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   appliesEffects: []
   ramFullDamageSpeed: 6
   clinchInterval: 0.2
@@ -16548,34 +16532,27 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 0
   appliesEffects: []
-  damage:
-    currentValue: 0
-    baseValue: 12
-    minValue: 0
-  shieldDamageMultiplier:
-    currentValue: 1.5
-    baseValue: 1.5
-    minValue: -1
-  hpDamageMultiplier:
-    currentValue: 0.75
-    baseValue: 0.75
-    minValue: -1
-  backstabMultiplier:
-    currentValue: 1
-    baseValue: 1
-    minValue: 0
-  knockback:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentMaxHullDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  percentShieldsDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
+  hitterStats:
+    damage:
+      currentValue: 0
+      baseValue: 12
+      minValue: 0
+    shieldDamage:
+      currentValue: 1.5
+      baseValue: 1.5
+      minValue: -1
+    hullDamage:
+      currentValue: 0.75
+      baseValue: 0.75
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 0
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
   distanceDamage:
     currentValue: 0
     baseValue: 0
