@@ -18,10 +18,15 @@ public sealed class Attack
     // destroyed by the time it lands.
     public readonly Ship Attacker;
     public readonly WeaponModule Weapon;
-    // Where it was fired from (distance bonuses), and how fast the attacking ship flew then, against its cruising speed
-    // (FiredSlowlyCondition).
-    public readonly Vector2 FiredFrom;
+    // How fast the attacking ship flew when it was fired, against its cruising speed (FiredSlowlyCondition).
     public readonly float FiredSpeed;
+    // The weapon's range when it was fired, for bonuses measured against it (Point Blank); 0 without a weapon.
+    public readonly float FiredRange;
+
+    // How far it has flown, for distance bonuses (user: "count distance traveled"): the stretches before its last
+    // bounce, then a straight line from where that stretch began (where it was fired from, or its last bounce).
+    public float FlownBefore { get; private set; }
+    public Vector2 FlownFrom { get; private set; }
 
     // Moved on by its carrier as it goes. Where its next hit comes from (backstab, the shield ripple): a projectile
     // from where it is, a chain from its last link. Where it was fired from until then.
@@ -33,15 +38,32 @@ public sealed class Attack
 
     public Attack(HitterStats stats, HitEffects effects, ModuleDefinition source, Ship attacker, WeaponModule weapon,
         Vector2 firedFrom, float firedSpeed)
+        : this(stats, effects, source, attacker, weapon, firedFrom, firedSpeed, weapon != null ? weapon.Range : 0f) { }
+
+    // Copies keep the range it was first fired with, even once the weapon is gone.
+    private Attack(HitterStats stats, HitEffects effects, ModuleDefinition source, Ship attacker, WeaponModule weapon,
+        Vector2 firedFrom, float firedSpeed, float firedRange)
     {
         Stats = stats;
         Effects = effects;
         Source = source;
         Attacker = attacker;
         Weapon = weapon;
-        FiredFrom = firedFrom;
         FiredSpeed = firedSpeed;
+        FiredRange = firedRange;
+        FlownFrom = firedFrom;
         From = firedFrom;
+    }
+
+    // How far it flew to this target: everything before its last bounce, then straight from there to the target.
+    public float DistanceTo(IHittable target) =>
+        FlownBefore + Vector2.Distance(FlownFrom, target.transform.position);
+
+    // A projectile turning here toward another enemy (Ricochet): the stretch it flew so far counts from now on.
+    public void Bounce(Vector2 at)
+    {
+        FlownBefore += Vector2.Distance(FlownFrom, at);
+        FlownFrom = at;
     }
 
     // True damage of a fixed amount: no modifier changes it. No knockback, no effects, no weapon. Still credited to its
@@ -58,17 +80,17 @@ public sealed class Attack
     private static readonly TargetMaxHullCondition MaxHull = new TargetMaxHullCondition();
 
     // A copy as it stands now, for something that carries it further.
-    public Attack Copy() => new Attack(Stats, Effects, Source, Attacker, Weapon, FiredFrom, FiredSpeed)
-        { From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale };
+    public Attack Copy() => new Attack(Stats, Effects, Source, Attacker, Weapon, FlownFrom, FiredSpeed, FiredRange)
+        { FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale };
 
-    // The same attack fired again from elsewhere, with nothing hit yet: a Ball Lightning orb's strike from where it
-    // is, a Shock Field pulse from the ship.
-    public Attack FiredAt(Vector2 at) => new Attack(Stats, Effects, Source, Attacker, Weapon, at, FiredSpeed)
-        { DamageScale = DamageScale };
+    // The same attack fired again from elsewhere, with nothing hit or flown yet: a Ball Lightning orb's strike from
+    // where it is, a Shock Field pulse from the ship.
+    public Attack FiredAt(Vector2 at) => new Attack(Stats, Effects, Source, Attacker, Weapon, at, FiredSpeed,
+        FiredRange) { DamageScale = DamageScale };
 
     // A copy without on-hit effects: Shock Field's pulses after the first.
-    public Attack WithoutEffects() => new Attack(Stats, null, Source, Attacker, Weapon, FiredFrom, FiredSpeed)
-        { From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale };
+    public Attack WithoutEffects() => new Attack(Stats, null, Source, Attacker, Weapon, FlownFrom, FiredSpeed,
+        FiredRange) { FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale };
 
     // Tells the weapon that sent it, if it still exists, what a hit took: it counts kills (Quick Reload, Tesla's
     // Discharge).

@@ -165,7 +165,7 @@ public class Projectile : MonoBehaviour
     }
 
     // Rolls Ricochet. On a success the shot turns toward the closest enemy within reach that it hasn't struck, at the
-    // same speed, without spending a pierce charge.
+    // same speed, without spending a pierce charge. Distance bonuses count the stretch it flew before the bounce.
     private bool Ricochet()
     {
         if (IsDead || ricochetChance <= 0f || Random.value >= ricochetChance)
@@ -177,6 +177,7 @@ public class Projectile : MonoBehaviour
             if (struck.Contains(next) || !next.IsTargetable)
                 continue;
 
+            Attack.Bounce(rb.position);
             Vector2 direction = ((Vector2)next.transform.position - rb.position).normalized;
             rb.linearVelocity = direction * rb.linearVelocity.magnitude;
             OnRicochet(direction);

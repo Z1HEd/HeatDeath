@@ -21,6 +21,8 @@ TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on e
                  "on a lethal hit (left at 1 hull)"]
 # ModuleEventCondition.kind (ModuleEvent): what the module counts.
 MODULE_EVENTS = ["event", "shot", "kill"]
+# DamagedCondition.part (DamagedPart): what the hit took.
+DAMAGED_PARTS = ["shields or hull", "shields", "hull"]
 GUID = re.compile(r"guid: ([0-9a-f]{32})")
 
 
@@ -172,7 +174,7 @@ def describe_condition(condition, names):
         return f"for {number(data.get('seconds', '0.25')):g} s after each {names.asset(data.get('module'))} {event}"
     # Hit conditions that count an amount: the modifier counts once per unit of it.
     if kind == "FiredDistanceCondition":
-        return "per unit between where the shot was fired and the target"
+        return "per unit the shot flew to the target, bounces included"
     if kind == "EnemiesHitBeforeCondition":
         return f"per enemy the shot hit before (up to {data.get('maxCounted', '5')})"
     if kind == "TargetHullMissingCondition":
@@ -193,6 +195,13 @@ def describe_condition(condition, names):
         return "against debuffed targets"
     if kind == "FromBehindCondition":
         return "on hits from behind (backstab)"
+    if kind == "RangeFalloffCondition":
+        within = number(data.get("fullWithin", "0.4")) * 100
+        end = number(data.get("atRangeEnd", "-0.5"))
+        return f"in full within {within:g}% of the weapon's range, falling to {end:g} times that at its end and beyond"
+    if kind == "DamagedCondition":
+        part = DAMAGED_PARTS[int(data.get("part", 0))]
+        return f"for {number(data.get('seconds', '0.25')):g} s after the ship takes a hit to {part}"
     fields = ", ".join(f"{k} {v}" for k, v in data.items() if not isinstance(v, (dict, list)))
     name = re.sub(r"Condition$", "", kind)
     return f"while {name}" + (f" ({fields})" if fields else "")
@@ -253,6 +262,8 @@ def describe_effect(rid, refs, names):
         if condition and mode == 2 and condition["type"] == "ModuleEventCondition":
             event = MODULE_EVENTS[int(condition.get("data", {}).get("kind", 0))]
             when = f"on each {names.asset(condition['data'].get('module'))} {event}"
+        elif condition and mode == 2 and condition["type"] == "DamagedCondition":
+            when = f"on each hit to the ship's {DAMAGED_PARTS[int(condition.get('data', {}).get('part', 0))]}"
         elif condition:
             when = f"{when}, {describe_condition(condition, names)}"
         return join(f"trigger {when}, every {number(data.get('cooldown', '10'))} s:", nested("effects"))

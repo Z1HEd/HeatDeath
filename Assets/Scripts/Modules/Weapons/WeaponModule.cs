@@ -11,7 +11,8 @@ public abstract class WeaponModule : ModuleBase
     [SerializeField] protected ResourceStat fireCooldown = new ResourceStat(StatType.Cooldown, 1f, 0f);
     [SerializeField] protected ScalarStat timeScale = new ScalarStat(StatType.TimeScale, 1f, 0f);
     [SerializeField] protected ScalarStat range = new ScalarStat(StatType.Range, 15f, 0f);
-    
+    public float Range => range;
+
     [SerializeField] protected BoolStat canAim = new BoolStat(StatType.CanAim, true);
     [Tooltip("Applied to each ship this weapon hits.")]
     [SerializeReference, SubclassSelector] private List<Effect> appliesEffects = new();

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Every condition checked against an attack and its target as it lands (see HitCondition). Distances run from where
-// the attack was fired to what it hits. Damage over time, hazard zones, and Discharge are fired from the target's own
-// position, so they always count as close.
+// Every condition checked against an attack and its target as it lands (see HitCondition). Distances are how far the
+// attack flew to what it hits (Attack.DistanceTo): from where it was fired, each ricochet adding its stretch. Damage
+// over time, hazard zones, and Discharge are fired from the target's own position, so they always count as close.
 
 // Hits from a module with one of these tags: Explosive for explosive weapons, ShipCore for rams, Electrical.
 [Serializable]
@@ -24,7 +24,7 @@ public class FiredWithinCondition : HitCondition
     [SerializeField] private float range = 3f;
 
     public override float Amount(Attack attack, IHittable target) =>
-        FiredDistanceCondition.Of(attack, target) <= range ? 1f : 0f;
+        attack.DistanceTo(target) <= range ? 1f : 0f;
 }
 
 // Hits fired from at least this distance of what they hit: on an on-hit set, long shots (Far Shot).
@@ -34,18 +34,34 @@ public class FiredBeyondCondition : HitCondition
     [SerializeField] private float range = 6f;
 
     public override float Amount(Attack attack, IHittable target) =>
-        FiredDistanceCondition.Of(attack, target) >= range ? 1f : 0f;
+        attack.DistanceTo(target) >= range ? 1f : 0f;
 }
 
-// Counts once per unit between where the attack was fired and what it hits: per-unit damage. A negative modifier
-// falls off with distance.
+// Counts once per unit the attack flew to what it hits: per-unit damage (Long Barrel). A negative modifier falls off
+// with distance.
 [Serializable]
 public class FiredDistanceCondition : HitCondition
 {
-    public override float Amount(Attack attack, IHittable target) => Of(attack, target);
+    public override float Amount(Attack attack, IHittable target) => attack.DistanceTo(target);
+}
 
-    public static float Of(Attack attack, IHittable target) =>
-        Vector2.Distance(attack.FiredFrom, target.transform.position);
+// Measured against the weapon's range when it fired (Point Blank): counts fully within a share of the range, then less
+// and less, down to atRangeEnd at the range's end, and stays there beyond it. A negative atRangeEnd turns the bonus
+// into a penalty for long shots. Nothing for attacks without a weapon.
+[Serializable]
+public class RangeFalloffCondition : HitCondition
+{
+    [SerializeField, Range(0f, 1f)] private float fullWithin = 0.4f;
+    [SerializeField] private float atRangeEnd = -0.5f;
+
+    public override float Amount(Attack attack, IHittable target)
+    {
+        if (attack.FiredRange <= 0f)
+            return 0f;
+
+        float shareOfRange = attack.DistanceTo(target) / attack.FiredRange;
+        return Mathf.Lerp(1f, atRangeEnd, Mathf.InverseLerp(fullWithin, 1f, shareOfRange));
+    }
 }
 
 // Counts once per enemy the attack hit before this one, up to a limit: pierced, caught earlier in a blast, or earlier

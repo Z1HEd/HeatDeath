@@ -14,32 +14,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Drum Magazine
   key: upgrade.shotgun.drummagazine
-  description: +9% fire rate
+  description: After this weapon kills, it fires 15% faster for 3 s
   boundModule: {fileID: 11400000, guid: 250a7571d34a251468762ef99fd40cad, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: aa0e308eb47545ae98b720ce15c26c8a, type: 2}
   rarity: 0
   maxStacks: 4
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840281
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840281
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 22
         statModifier:
           Flat: 0
-          Percent: 9
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: ab8bc2c2ea4af464784ba49640668476, type: 2}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: ModuleEventCondition, ns: , asm: Assembly-CSharp}
+      data:
+        module: {fileID: 11400000, guid: 250a7571d34a251468762ef99fd40cad, type: 2}
+        kind: 2
+        seconds: 3

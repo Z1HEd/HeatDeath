@@ -10,49 +10,33 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: RepulsorRing
+  m_Name: BackBreaker
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Repulsor Ring
-  key: upgrade.shotgun.repulsorring
-  description: +9% damage, +20% knockback
+  displayName: Back Breaker
+  key: upgrade.shotgun.backbreaker
+  description: +20% damage on hits from behind
   boundModule: {fileID: 11400000, guid: 250a7571d34a251468762ef99fd40cad, type: 2}
-  role: 1
-  evolutionPath: {fileID: 11400000, guid: 58b669bc39314b1dae1e3a638e7656ae, type: 2}
+  role: 3
+  evolutionPath: {fileID: 0}
   rarity: 0
-  maxStacks: 4
+  maxStacks: 6
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840291
-  - rid: 7560140318346840292
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840291
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 6
-        statModifier:
-          Flat: 0
-          Percent: 9
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: ab8bc2c2ea4af464784ba49640668476, type: 2}
-    - rid: 7560140318346840292
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: Infinity
-          baseValue: Infinity
-          minValue: 0
-        isDebuff: 1
-        stat: 11
         statModifier:
           Flat: 0
           Percent: 20
@@ -61,3 +45,8 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: ab8bc2c2ea4af464784ba49640668476, type: 2}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: FromBehindCondition, ns: , asm: Assembly-CSharp}
+      data:

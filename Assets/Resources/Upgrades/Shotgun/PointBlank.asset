@@ -14,26 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Point Blank
   key: upgrade.shotgun.pointblank
-  description: +50% damage, -15% range
+  description: +50% damage up close, falling to -25% at the end of the range
   boundModule: {fileID: 11400000, guid: 250a7571d34a251468762ef99fd40cad, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 2
   maxStacks: 2
+  evolvedForm: {fileID: 11400000, guid: e4f14500a6f64e7c9a67dbeb8279d822, type: 2}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840231
-  - rid: 7560140318346840232
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840231
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 6
         statModifier:
@@ -44,20 +45,10 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: ab8bc2c2ea4af464784ba49640668476, type: 2}
-    - rid: 7560140318346840232
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: RangeFalloffCondition, ns: , asm: Assembly-CSharp}
       data:
-        duration:
-          currentValue: Infinity
-          baseValue: Infinity
-          minValue: 0
-        isDebuff: 1
-        stat: 13
-        statModifier:
-          Flat: 0
-          Percent: -15
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: ab8bc2c2ea4af464784ba49640668476, type: 2}
+        fullWithin: 0.4
+        atRangeEnd: -0.5

@@ -10,36 +10,38 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: HeavyPellets
+  m_Name: RisingPressure
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Heavy Pellets
-  key: upgrade.shotgun.heavypellets
-  description: +9% damage
+  displayName: Rising Pressure
+  key: upgrade.shotgun.risingpressure
+  description: +0.5% damage per player level, up to level 100
   boundModule: {fileID: 11400000, guid: 250a7571d34a251468762ef99fd40cad, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
-  rarity: 0
-  maxStacks: 4
+  rarity: 2
+  maxStacks: 2
+  evolvedForm: {fileID: 11400000, guid: fc8a2fe30d4a48c4a6b6b1473b204cec, type: 2}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840201
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840201
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 6
         statModifier:
           Flat: 0
-          Percent: 9
+          Percent: 0
         perLevel:
           Flat: 0
-          Percent: 0
+          Percent: 0.5
         targetTags:
         - {fileID: 11400000, guid: ab8bc2c2ea4af464784ba49640668476, type: 2}
