@@ -29,7 +29,7 @@ public class ExplodeEffect : Effect
             return;
         }
         Explosion blast = explosion.ResolvedBy(module).Release(module, ship.transform.position,
-            module.EmitHitEffects(hitEffects));
+            module.EmitHitEffects(hitEffects), ship);
         if (hitLook != null)
             blast.OnHit += target => FlingTo(ship, target);
     }

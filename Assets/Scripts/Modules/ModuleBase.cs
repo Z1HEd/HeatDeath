@@ -17,7 +17,7 @@ public abstract class ModuleBase: MonoBehaviour
     {
         StatType.Damage, StatType.ShieldDamageMultiplier, StatType.HPDamageMultiplier, StatType.Knockback,
         StatType.ProjectileKnockback, StatType.DamageTakenMultiplier, StatType.ShieldDamageTaken,
-        StatType.HullDamageTaken, StatType.Lifesteal,
+        StatType.HullDamageTaken, StatType.Lifesteal, StatType.ShieldLifesteal,
     };
     private static readonly int EventKinds = System.Enum.GetValues(typeof(ModuleEvent)).Length;
 
@@ -39,6 +39,8 @@ public abstract class ModuleBase: MonoBehaviour
     private readonly List<HitEffectsEffect> grantedHitEffects = new List<HitEffectsEffect>();
     // Effects that effects (upgrades) add to this module's buffs, rebuilt the same way.
     private readonly List<BuffEffectsEffect> grantedBuffEffects = new List<BuffEffectsEffect>();
+    // Target priorities that effects (upgrades) put before a weapon's own, rebuilt the same way.
+    private readonly List<TargetPriority> grantedTargetPriorities = new List<TargetPriority>();
     private readonly List<IStat> collectedStats = new List<IStat>();
     private readonly HashSet<StatType> warnedHitModifiers = new HashSet<StatType>();
     private bool warnedTrueDamagePercent;
@@ -74,6 +76,7 @@ public abstract class ModuleBase: MonoBehaviour
         currentModifiers.Clear();
         grantedHitEffects.Clear();
         grantedBuffEffects.Clear();
+        grantedTargetPriorities.Clear();
         foreach (var effect in effects)
             if (effect.IsApplicableTo(moduleDefinition))
                 effect.ApplyToModule(this);
@@ -146,24 +149,34 @@ public abstract class ModuleBase: MonoBehaviour
 
     public void GrantHitEffects(HitEffectsEffect granted) => grantedHitEffects.Add(granted);
 
+    public void GrantTargetPriorities(IEnumerable<TargetPriority> granted) => grantedTargetPriorities.AddRange(granted);
+    protected IReadOnlyList<TargetPriority> GrantedTargetPriorities => grantedTargetPriorities;
+
     // Copies for one attack: the module's own on-hit effects (times the strength) plus the granted sets with their
     // chances, which each hit rolls.
     public HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float times = 1f)
     {
-        var granted = new List<(float chance, HitCondition condition, List<Effect> effects)>(grantedHitEffects.Count);
-        foreach (var set in grantedHitEffects)
-            granted.Add((set.Chance, set.Condition, EmitEffects(set.Effects)));
+        var granted = new List<HitEffects.Set>(grantedHitEffects.Count);
+        AddGrantedSets(granted);
         return new HitEffects(EmitEffects(own, times), granted);
     }
 
     // The same, plus one more set rolled at its own chance: a weapon's built-in chance effect (Ball Lightning's slow).
     protected HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float extraChance, IReadOnlyList<Effect> extra)
     {
-        var granted = new List<(float chance, HitCondition condition, List<Effect> effects)>(grantedHitEffects.Count + 1)
-            { (extraChance, null, EmitEffects(extra)) };
-        foreach (var set in grantedHitEffects)
-            granted.Add((set.Chance, set.Condition, EmitEffects(set.Effects)));
+        var granted = new List<HitEffects.Set>(grantedHitEffects.Count + 1)
+            { new HitEffects.Set(extraChance, null, EmitEffects(extra)) };
+        AddGrantedSets(granted);
         return new HitEffects(EmitEffects(own), granted);
+    }
+
+    // Each set upgrades grant, its effects copied for one attack. Its source is the upgrade's asset effect, whatever
+    // the stacks, so a ship immune to it stays immune when the stacks change.
+    private void AddGrantedSets(List<HitEffects.Set> granted)
+    {
+        foreach (var set in grantedHitEffects)
+            granted.Add(new HitEffects.Set(set.Chance, set.Condition, EmitEffects(set.Effects), set.Template,
+                set.Immunity));
     }
 
     public void GrantBuffEffects(BuffEffectsEffect granted) => grantedBuffEffects.Add(granted);

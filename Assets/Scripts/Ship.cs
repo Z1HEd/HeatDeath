@@ -304,7 +304,7 @@ public class Ship : MonoBehaviour, IHittable
         if (attack.Effects == null || BlocksControl)
             return;
 
-        foreach (var effect in attack.Effects.Roll(attack, this))
+        foreach (var effect in attack.Effects.Roll(attack, this, EffectManager))
             EffectManager.AddHitEffect(effect.Copy());
     }
 

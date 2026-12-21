@@ -14,6 +14,11 @@ public abstract class WeaponModule : ModuleBase
     public float Range => range;
 
     [SerializeField] protected BoolStat canAim = new BoolStat(StatType.CanAim, true);
+    [Tooltip("Degrees per second it turns toward its target. 0: it faces it at once.")]
+    [SerializeField, Min(0f)] private float turnSpeed;
+    [Tooltip("How it ranks the targets in range, in order: the first decides, the next breaks its ties, and so on; " +
+             "the closest breaks the last ties. Empty: the closest. Upgrades may put theirs first.")]
+    [SerializeReference, SubclassSelector] private List<TargetPriority> targetPriorities = new();
     [Tooltip("Applied to each ship this weapon hits.")]
     [SerializeReference, SubclassSelector] private List<Effect> appliesEffects = new();
 
@@ -51,6 +56,11 @@ public abstract class WeaponModule : ModuleBase
         EmitHitEffects(appliesEffects, extraChance, extra);
 
     protected RangeDetector rangeDetector;
+    // What PickTarget ranks by: the granted priorities, then its own, rebuilt on every recalculation.
+    private readonly List<TargetPriority> priorities = new();
+    private IHittable currentTarget;
+    // Its angle on its mount before it ever aims: where it turns back to with no target.
+    private float restAngle;
     // Every frame, with CooldownLeft: the HUD button follows it.
     public event Action<float> OnCooldownChanged;
 
@@ -60,6 +70,7 @@ public abstract class WeaponModule : ModuleBase
     {
         base.Awake();
         firePoint = transform.GetChild(0);
+        restAngle = transform.localEulerAngles.z;
 
         // Player weapons detect enemies, enemy weapons the player.
         DetectLayer = LayerMask.NameToLayer(ship is Player ? "DetectEnemy" : "DetectPlayer");
@@ -68,6 +79,11 @@ public abstract class WeaponModule : ModuleBase
         rangeDetector = RangeDetector.FindOrCreate(transform);
         rangeDetector.gameObject.layer = DetectLayer;
         rangeDetector.Initialize(range);
+        rangeDetector.OnTargetExitedRange += exited =>
+        {
+            if (exited == currentTarget)
+                currentTarget = null;
+        };
     }
 
     protected override void Start()
@@ -79,7 +95,8 @@ public abstract class WeaponModule : ModuleBase
             ship.AddFlashRenderer(sprite);
     }
 
-    protected bool IsStunned => timeScale <= 0f;
+    // Stunned or jammed: its fire rate is cut to nothing.
+    public bool IsStunned => timeScale <= 0f;
     public virtual bool CanFire => !IsStunned && fireCooldown.CurrentValue <= 0f;
     // The share of the cooldown left: 1 just after firing, 0 when ready.
     public float CooldownLeft => fireCooldown.Fraction;
@@ -100,15 +117,36 @@ public abstract class WeaponModule : ModuleBase
         RecordEvent(ModuleEvent.Shot);
     }
 
-    // Turns the weapon so its fire point faces the target, unless it can't aim or is stunned.
+    // Its target, kept until it dies, leaves range, or can't be targeted, unless the best target in range outranks it
+    // by a priority set to retarget. Null with nothing in range.
+    protected IHittable PickTarget()
+    {
+        IHittable best = rangeDetector.BestTarget(priorities);
+        if (currentTarget == null || currentTarget.IsDead || !currentTarget.IsTargetable)
+            currentTarget = best;
+        else if (best != null && TargetPriority.Compare(best, currentTarget, priorities, transform.position,
+                     out TargetPriority decidedBy) > 0 && decidedBy != null && decidedBy.Retarget)
+            currentTarget = best;
+        return currentTarget;
+    }
+
+    // Turns the weapon so its fire point faces the target, at its turn speed, unless it can't aim or is stunned. With no
+    // target it turns back to how it sat on its mount, so the player's guns point up and an enemy's down, the way each
+    // ship faces (user, F2).
     protected void AimAt(IHittable target)
     {
         if (!canAim || IsStunned)
             return;
 
-        Vector2 currentAim = firePoint.position - transform.position;
-        Vector2 towardsTarget = target.transform.position - transform.position;
-        transform.Rotate(0f, 0f, Vector2.SignedAngle(currentAim, towardsTarget));
+        float angle = target != null
+            ? Vector2.SignedAngle(firePoint.position - transform.position, target.transform.position - transform.position)
+            : Mathf.DeltaAngle(transform.localEulerAngles.z, restAngle);
+        if (turnSpeed > 0f)
+        {
+            float step = turnSpeed * Time.deltaTime;
+            angle = Mathf.Clamp(angle, -step, step);
+        }
+        transform.Rotate(0f, 0f, angle);
     }
 
 #if UNITY_EDITOR
@@ -133,6 +171,15 @@ public abstract class WeaponModule : ModuleBase
         hitterStats.CollectStats(stats);
     }
 
-    protected override void OnStatsChanged() => rangeDetector.SetRadius(range);
+    // The priorities upgrades grant come before its own.
+    protected override void OnStatsChanged()
+    {
+        rangeDetector.SetRadius(range);
+        priorities.Clear();
+        priorities.AddRange(GrantedTargetPriorities);
+        foreach (TargetPriority priority in targetPriorities)
+            if (priority != null)
+                priorities.Add(priority);
+    }
 }
 

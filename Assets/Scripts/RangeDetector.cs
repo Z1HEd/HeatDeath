@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -36,20 +37,16 @@ public class RangeDetector : MonoBehaviour
 
     public void SetRadius(float radius) => circleCollider.radius = radius;
 
-    public IHittable GetClosestTarget()
+    public IHittable GetClosestTarget() => BestTarget(Array.Empty<TargetPriority>());
+
+    // The target that ranks highest by the priorities in order, the closest of equals (TargetPriority.Compare).
+    public IHittable BestTarget(IReadOnlyList<TargetPriority> priorities)
     {
-        IHittable closest = null;
-        float closestSqr = float.MaxValue;
+        IHittable best = null;
         foreach (var target in Targets)
-        {
-            float sqr = (target.transform.position - transform.position).sqrMagnitude;
-            if (sqr < closestSqr)
-            {
-                closestSqr = sqr;
-                closest = target;
-            }
-        }
-        return closest;
+            if (best == null || TargetPriority.Compare(target, best, priorities, transform.position, out _) > 0)
+                best = target;
+        return best;
     }
 
     // Everything in range that can be targeted: dead, destroyed, ghost, and untargetable ones left out. Copy it before

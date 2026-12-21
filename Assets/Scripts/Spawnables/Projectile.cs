@@ -22,7 +22,7 @@ public class Projectile : MonoBehaviour
     // The attack it carries, fired with it. It moves the attack on as it hits: from where it is, one more enemy hit
     // each time (pierce). The on-hit effects are rolled again on every hit, so each ship it pierces and each blast it
     // sets off rolls.
-    public Attack Attack { get; private set; }
+    public Attack Attack { get; protected set; }
     protected Rigidbody2D rb;
     protected SpriteRenderer spriteRenderer;
     public bool IsDead { get; protected set; }

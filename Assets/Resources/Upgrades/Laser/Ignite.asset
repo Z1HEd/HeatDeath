@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: Ignite
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Ignite
+  key: upgrade.laser.ignite
+  description: 'Burns set the enemy on fire for 2 s: 0.5%/stack of its max hull per second'
+  boundModule: {fileID: 11400000, guid: eac5fc4af100cc34b8ee896e3cf22781, type: 2}
+  role: 0
+  evolutionPath: {fileID: 0}
+  rarity: 1
+  maxStacks: 3
+  evolvedForm: {fileID: 11400000, guid: 23886fc0fc454885914713e5669fe71f, type: 2}
+  mutuallyExclusiveWith: []
+  effects:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
+        targetTags:
+        - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
+        chance: 1
+        effects:
+        - rid: 1001
+        - rid: 1002
+        immunity: 0
+    - rid: 1001
+      type: {class: DamageOverTimeEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 2
+          baseValue: 2
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
+        percentMaxHullPerSecond: 0.5
+    - rid: 1002
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 2
+          baseValue: 2
+          minValue: 0
+        stacking: 3
+        isDebuff: 1
+        prefab: {fileID: 6110000000000000003, guid: 6e9a4f0c3f5346bf8b69bd0e03b064e8, type: 3}

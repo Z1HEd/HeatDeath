@@ -21,6 +21,7 @@ MonoBehaviour:
   evolutionPaths:
   - {fileID: 11400000, guid: d34cdffb70ca4f4095ea226c37a505f8, type: 2}
   - {fileID: 11400000, guid: d01c51005d654461ba4e48864929d051, type: 2}
+  - {fileID: 11400000, guid: 531ddd14b73a4c2894a02ab055997403, type: 2}
   baseDefinition: {fileID: 0}
   investment: {fileID: 11400000, guid: 85545c9682284e80a54e2751aad820ab, type: 2}
   key: weapon.laser

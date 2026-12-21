@@ -123,8 +123,7 @@ MonoBehaviour:
   sparksPrefab: {fileID: 0}
   sparkNormalBias: 0.3
   <Damage>k__BackingField: 10
-  lifeTime: 0.25
-  baseColor: {r: 1, g: 1, b: 1, a: 1}
+  baseColor: {r: 0.18, g: 0.4, b: 1, a: 1}
 --- !u!1 &8609777888533767894
 GameObject:
   m_ObjectHideFlags: 0

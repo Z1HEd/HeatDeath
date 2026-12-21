@@ -19,38 +19,18 @@ public class ProjectileModule : WeaponModule
     [SerializeField] protected ScalarStat ricochetChance = new ScalarStat(StatType.RicochetChance, 0f, 0f);
     [SerializeField, Min(0f)] private float ricochetRange = 4f;
 
-    private IHittable currentTarget;
-
     public float Piercing => projectilePiercing;
     public float RicochetChance => ricochetChance;
     public float RicochetRange => ricochetRange;
-
-    protected override void Awake()
-    {
-        base.Awake();
-        rangeDetector.OnTargetExitedRange += OnTargetExitedRange;
-    }
-
 
     protected override void Update()
     {
         base.Update();
 
-        if (currentTarget == null || currentTarget.IsDead || !currentTarget.IsTargetable)
-            currentTarget = rangeDetector.GetClosestTarget();
-
-        if (currentTarget == null)
-            return;
-
-        AimAt(currentTarget);
-        if (CanFire)
+        IHittable target = PickTarget();
+        AimAt(target);
+        if (target != null && CanFire)
             Fire();
-    }
-
-    private void OnTargetExitedRange(IHittable exited)
-    {
-        if (exited == currentTarget)
-            currentTarget = null;
     }
 
     protected override void Fire()

@@ -76,7 +76,9 @@ public class BurstThrusterModule : MovementModule
     {
         point = default;
         var pointer = UnityEngine.InputSystem.Pointer.current;
-        if (pointer == null || !pointer.press.wasPressedThisFrame || GameUIController.Instance.IsCursorOverUI())
+        // No UI in test scenes (LookTestBench).
+        if (pointer == null || !pointer.press.wasPressedThisFrame
+            || (GameUIController.Instance != null && GameUIController.Instance.IsCursorOverUI()))
             return false;
 
         point = Camera.main.ScreenToWorldPoint(pointer.position.ReadValue());

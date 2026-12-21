@@ -31,7 +31,9 @@ public class Enemy: Ship
         if (IsDead)
             return;
 
-        GameController.Instance.AddXP(xpReward * xpMultiplier);
+        // No run in test scenes (LookTestBench).
+        if (GameController.Instance != null)
+            GameController.Instance.AddXP(xpReward * xpMultiplier);
         base.Die();
     }
 }

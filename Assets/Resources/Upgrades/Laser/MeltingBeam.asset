@@ -14,25 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Melting Beam
   key: upgrade.laser.meltingbeam
-  description: Hits deal +1.5% of the target's max hull
+  description: Each burn deals +1.5% of the target's current shields
   boundModule: {fileID: 11400000, guid: eac5fc4af100cc34b8ee896e3cf22781, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 2
   maxStacks: 2
+  evolvedForm: {fileID: 11400000, guid: 4f62e4d084184e7f85f9076ea86ac2c0, type: 2}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840741
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840741
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 6
         statModifier:
@@ -46,5 +48,5 @@ MonoBehaviour:
         condition:
           rid: 2000
     - rid: 2000
-      type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
+      type: {class: TargetShieldsCondition, ns: , asm: Assembly-CSharp}
       data:

@@ -11,6 +11,7 @@ public class StatusVisual : MonoBehaviour
     public enum Placement { Hull = 0, Weapons = 1, HullAndWeapons = 2 }
 
     private static readonly int VelocityId = Shader.PropertyToID("_Velocity");
+    private static readonly int SeedId = Shader.PropertyToID("_Seed");
 
     [Tooltip("Empty for a look drawn only by other components on the prefab (ShockSparks).")]
     [SerializeField] private Material material;
@@ -28,6 +29,8 @@ public class StatusVisual : MonoBehaviour
     private readonly List<SpriteRenderer> parts = new List<SpriteRenderer>();
     private readonly HashSet<WeaponModule> coveredWeapons = new HashSet<WeaponModule>();
     private MaterialPropertyBlock block;
+    // A random number for the look's shader (_Seed), so two ships with one look don't look alike (Burning's patches).
+    private float seed;
     private float shown;
     private bool ending;
 
@@ -48,6 +51,7 @@ public class StatusVisual : MonoBehaviour
 
         body = ship.GetComponent<Rigidbody2D>();
         block = new MaterialPropertyBlock();
+        seed = Random.Range(0f, 100f);
         if (material != null && placement != Placement.Weapons)
         {
             Cover(ship.GetComponent<SpriteRenderer>(), transform);
@@ -100,6 +104,9 @@ public class StatusVisual : MonoBehaviour
         part.sortingLayerID = source.sortingLayerID;
         part.sortingOrder = source.sortingOrder + sortingOffset;
         part.color = new Color(1f, 1f, 1f, 0f);
+        part.GetPropertyBlock(block);
+        block.SetFloat(SeedId, seed);
+        part.SetPropertyBlock(block);
         parts.Add(part);
         return part;
     }

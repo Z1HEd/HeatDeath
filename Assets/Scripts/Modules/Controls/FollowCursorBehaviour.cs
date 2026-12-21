@@ -13,7 +13,8 @@ public class FollowCursorBehaviour : ControlBehaviour
 
         if (type == EventType.MouseDown)
         {
-            if (Time.timeScale <= 0f || GameUIController.Instance.IsCursorOverUI())
+            // No UI in test scenes (LookTestBench).
+            if (Time.timeScale <= 0f || (GameUIController.Instance != null && GameUIController.Instance.IsCursorOverUI()))
                 return;
 
             isDragging = true;

@@ -208,6 +208,10 @@ public class GameUIController : MonoBehaviour
         var pointer = UnityEngine.InputSystem.Pointer.current;
         if (runOver && pointer != null && pointer.press.wasPressedThisFrame)
             GameController.Instance.RestartRun();
+
+        // The shield bar flashes while the shields are offline (Disrupted).
+        if (player != null)
+            shieldFill.style.opacity = player.CoreModule.ShieldsOffline ? ShipCoreModule.OfflineShieldFlash : 1f;
     }
 
     private void PauseUnpause()

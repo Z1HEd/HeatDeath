@@ -123,6 +123,9 @@ MonoBehaviour:
   canAim:
     currentValue: 1
     baseValue: 1
+  turnSpeed: 0
+  targetPriorities:
+  - rid: 7560140318346840950
   hitterStats:
     damage:
       currentValue: 18
@@ -156,7 +159,11 @@ MonoBehaviour:
   dischargeLightningMaterial: {fileID: 2100000, guid: f0240bfe0439404ca1033e09f50f23c8, type: 2}
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 7560140318346840950
+      type: {class: Closest, ns: , asm: Assembly-CSharp}
+      data:
+        retarget: 1
 --- !u!1 &3014855846730604681
 GameObject:
   m_ObjectHideFlags: 0

@@ -42,6 +42,9 @@ public class ShipCoreModule : ModuleBase
     public static readonly Color HardenedShieldColor = new Color(0.32f, 0.02f, 0.55f);
     // An enemy's thin bar over its hull: the dark fill colour barely shows there, so a brighter violet.
     public static readonly Color HardenedBarColor = new Color(0.75f, 0.35f, 1f);
+    // Offline shields (Disrupted) flash on the bars, the HUD's and the enemies', instead of showing solid (user,
+    // 2026-12-21): the bar's opacity now, 4 flashes a second.
+    public static float OfflineShieldFlash => Mathf.Lerp(0.2f, 1f, Mathf.PingPong(Time.time * 8f, 1f));
     // Purple shields stand out more than blue ones: a dark shroud that covers the hull, a stronger flash, and a
     // bright rim. The ripples take the rim colour and glow like blue ones, transparent.
     private static readonly Color HardenedRimColor = new Color(0.85f, 0.4f, 1f);
@@ -94,6 +97,8 @@ public class ShipCoreModule : ModuleBase
     [Tooltip("Percent of the damage this ship's hits deal (shields and hull) that it repairs as hull. Upgrades pick " +
              "which hits with a hit condition: a ShipCore source tag for rams and clinches.")]
     [SerializeField] private ScalarStat lifesteal = new ScalarStat(StatType.Lifesteal, 0f, 0f);
+    [Tooltip("The same as Lifesteal, recharging shields instead (Shield Siphon).")]
+    [SerializeField] private ScalarStat shieldLifesteal = new ScalarStat(StatType.ShieldLifesteal, 0f, 0f);
     [Tooltip("Percent less knockback from every push (Flat 50 = half). 100 or more ignores knockback.")]
     [SerializeField] private ScalarStat knockbackResistance = new ScalarStat(StatType.KnockbackResistance, 0f, 0f);
     [Tooltip("Multiplies all scrap the player gains. Unused on enemies.")]
@@ -145,6 +150,7 @@ public class ShipCoreModule : ModuleBase
     public float PoolFraction => (health.CurrentValue + ActiveShields) / Mathf.Max(0.0001f, health.MaxValue + shields.MaxValue);
     public float ShieldFraction => shields.Fraction;
     public bool HasHardenedShields => hardenedShields;
+    public bool ShieldsOffline => shieldsOffline;
     public bool Untargetable => untargetable;
     // Purple shields that are up: Ship ignores knockback and on-hit effects.
     public bool BlocksControl => hardenedShields && ActiveShields > 0f;
@@ -302,13 +308,17 @@ public class ShipCoreModule : ModuleBase
         OnHPShieldsChanged?.Invoke();
     }
 
-    // A hit this ship dealt took shields or hull from target: lifesteal repairs its share as hull.
+    // A hit this ship dealt took shields or hull from target: lifesteal repairs its share as hull, shield lifesteal
+    // recharges its share as shields.
     private void Leech(Attack attack, IHittable target, in DamageTaken taken)
     {
-        float share = lifesteal.For(attack, target) / 100f;
-        if (share <= 0f)
+        float dealt = taken.Shields + taken.Hull;
+        float toHull = dealt * lifesteal.For(attack, target) / 100f;
+        float toShields = dealt * shieldLifesteal.For(attack, target) / 100f;
+        if (toHull <= 0f && toShields <= 0f)
             return;
-        health.AddCurrent((taken.Shields + taken.Hull) * share);
+        health.AddCurrent(toHull);
+        shields.AddCurrent(toShields);
         OnHPShieldsChanged?.Invoke();
     }
 
@@ -416,6 +426,7 @@ public class ShipCoreModule : ModuleBase
         stats.Add(shieldDamageReflection);
         stats.Add(knockbackResistance);
         stats.Add(lifesteal);
+        stats.Add(shieldLifesteal);
         stats.Add(xpGain);
         stats.Add(upgradeLuck);
         ramming.CollectStats(stats);

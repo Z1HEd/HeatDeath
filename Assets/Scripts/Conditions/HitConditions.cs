@@ -154,6 +154,15 @@ public class TargetShieldsCondition : PercentOfCondition
     protected override float Whole(Attack attack, IHittable target) => target.Shields;
 }
 
+// A percent of the max shields of the ship a blast went off at (Attack.Origin): Unstable Shields' burst, from the
+// enemy whose shields broke. Nothing for attacks without one, so on a weapon's own shots it adds nothing.
+[Serializable]
+public class OriginMaxShieldsCondition : PercentOfCondition
+{
+    protected override float Whole(Attack attack, IHittable target) =>
+        attack.Origin != null ? attack.Origin.MaxShields : 0f;
+}
+
 // A percent of the attacking ship's own max hull (Crushing Weight's rams). Nothing once the attacker is gone.
 [Serializable]
 public class AttackerMaxHullCondition : PercentOfCondition

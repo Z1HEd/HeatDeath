@@ -3,9 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Lightning that never misses: a bolt to the closest enemy that jumps on to the closest target not yet hit. Evolutions
-// that strike differently (ShockFieldModule, ThunderSpearModule) override PickTarget and Strike; one that fires
-// differently (BallLightningModule) overrides Operate.
+// Lightning that never misses: a bolt to its target (the closest, switching as others come closer: its prefab's
+// priority) that jumps on to the closest target not yet hit. Evolutions that strike differently (ShockFieldModule,
+// ThunderSpearModule) override Strike; one that fires differently (BallLightningModule) overrides Operate.
 public class TeslaModule : WeaponModule
 {
     // Damage, the damage types, and knockback (0: the bolt doesn't push) come from WeaponModule.
@@ -49,19 +49,14 @@ public class TeslaModule : WeaponModule
     protected virtual void Operate()
     {
         IHittable target = PickTarget();
-        if (target == null)
-            return;
-
         AimAt(target);
-        if (CanFire)
+        if (target != null && CanFire)
         {
             Fire();
             // One attack for the whole strike, repeats included: what it hits with doesn't change once fired.
             Strike(target, CreateAttack());
         }
     }
-
-    protected virtual IHittable PickTarget() => rangeDetector.GetClosestTarget();
 
     protected virtual void Strike(IHittable target, Attack attack)
     {

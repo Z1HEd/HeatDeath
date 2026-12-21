@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VoidBeamMaterial
+  m_Shader: {fileID: 4800000, guid: 23daca153f0040f69b2cdde0ecc02bd0, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties:
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _CapLength: 0.5
+    - _EdgeChange: 3
+    - _EdgeCrawl: 3
+    - _EdgeRun: 8
+    - _EdgeSteps: 0.2
+    - _EmberLife: 0.4
+    - _EmberReach: 4.5
+    - _EmberShare: 0.03
+    - _GlowStrength: 0.28
+    - _Margin: 0.1
+    - _PixelsPerUnit: 50
+    - _PulseLength: 0.6
+    - _PulseSpacing: 2.4
+    - _PulseSpeed: 12
+    - _StreakCell: 0.35
+    - _StreakShare: 0.6
+    - _StreakSpeed: 8
+    - _Throb: 0.25
+    - _ThrobRate: 2.5
+    m_Colors: []
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

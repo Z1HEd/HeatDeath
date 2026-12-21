@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Prism: the Laser split into a fixed fan. Each beam takes its share of the spectrum, so the fan runs from red on the
 // left toward violet on the right. The colours show with a rainbow beam material (LaserBeam shader, _Rainbow).
-public class PrismModule : ProjectileModule
+public class PrismModule : LaserModule
 {
     private static readonly int HueStartId = Shader.PropertyToID("_HueStart");
     private static readonly int HueEndId = Shader.PropertyToID("_HueEnd");
@@ -13,6 +13,7 @@ public class PrismModule : ProjectileModule
 
     protected override void OnProjectileSpawned(Projectile projectile, int direction, int directions)
     {
+        base.OnProjectileSpawned(projectile, direction, directions);
         var beam = projectile.GetComponentInChildren<SpriteRenderer>();
         if (beam == null)
             return;

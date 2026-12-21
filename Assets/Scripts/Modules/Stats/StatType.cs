@@ -1,4 +1,4 @@
-// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 10, 34-38, 40-42, 45, 48, 69, 70,
+// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 34, 36-38, 40-42, 45, 48, 69, 70,
 // 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
 public enum StatType
 {
@@ -12,6 +12,9 @@ public enum StatType
     Knockback = 7,
     Cooldown = 8,
     ProjectileSpeed = 9,
+    // Seconds between hits on one target by something that keeps hitting it: a laser's burns on an enemy in its beam
+    // (Focused Beam shortens it with the beam). Meant for anything that hits again and again (user, F2).
+    HitInterval = 10,
     ProjectileKnockback = 11,
     ProjectileCount = 12,
     Range = 13,
@@ -35,6 +38,8 @@ public enum StatType
     HardenedShields = 31,
     DamageTakenMultiplier = 32,
     ChainTargets = 33,
+    // Percent of the damage this ship's hits deal that recharges its shields (Shield Siphon); Lifesteal repairs hull.
+    ShieldLifesteal = 35,
     // Percent chance a shot bounces on to another enemy after a hit (Ricochet).
     RicochetChance = 39,
     ProjectileDirections = 43,

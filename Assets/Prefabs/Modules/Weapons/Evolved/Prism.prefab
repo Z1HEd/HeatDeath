@@ -51,7 +51,7 @@ MonoBehaviour:
   firePoint: {fileID: 3116449676911722161}
   fireCooldown:
     currentValue: 0
-    baseValue: 1
+    baseValue: 2.5
     minValue: 0
   timeScale:
     currentValue: 0
@@ -67,7 +67,7 @@ MonoBehaviour:
   hitterStats:
     damage:
       currentValue: 0
-      baseValue: 22
+      baseValue: 11
       minValue: 0
     shieldDamage:
       currentValue: 0
@@ -110,6 +110,15 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 45
     minValue: 0
+  beamWidth: 0.3
+  beamDuration:
+    currentValue: 0
+    baseValue: 1
+    minValue: 0.05
+  hitInterval:
+    currentValue: 0
+    baseValue: 0.2
+    minValue: 0.02
 --- !u!212 &6659646579570941113
 SpriteRenderer:
   serializedVersion: 2

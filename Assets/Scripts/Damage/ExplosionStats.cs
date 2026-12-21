@@ -39,9 +39,11 @@ public class ExplosionStats
     }
 
     // Fired from where it goes off, credited to the owner's module and ship. No weapon, so no kills counted for one.
-    public Explosion Release(ModuleBase owner, Vector2 at, HitEffects effects)
+    // origin: the ship it goes off at, if any (Attack.Origin).
+    public Explosion Release(ModuleBase owner, Vector2 at, HitEffects effects, IHittable origin = null)
     {
-        var attack = new Attack(hitterStats.Resolved(), effects, owner.ModuleDefinition, owner.Ship, null, at, 1f);
+        var attack = new Attack(hitterStats.Resolved(), effects, owner.ModuleDefinition, owner.Ship, null, at, 1f)
+            { Origin = origin };
         Explosion instance = UnityEngine.Object.Instantiate(prefab, at, owner.transform.rotation);
         instance.Initialize(attack, diameter, detectLayer);
         return instance;

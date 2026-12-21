@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Keeps ships in the play area: walls a little beyond the camera's sides and top, and at the bottom HUD's edge,
 // so no ship hides under the buttons and bars. The walls follow the game area and the HUD. Enemies spawn outside and fly in:
-// until they're fully inside, they pass the walls and ignore knockback.
+// until they're fully inside, they're ghosts, which pass the walls and can't be hit or targeted.
 public class ShipBounds : MonoBehaviour
 {
     private const float WallThickness = 1f;
@@ -19,7 +19,7 @@ public class ShipBounds : MonoBehaviour
 
     // Left, right, bottom, top.
     private readonly BoxCollider2D[] walls = new BoxCollider2D[4];
-    // Ships flying in, with the colliders that pass the walls until they're inside.
+    // Ships flying in, with their solid colliders, which must all be inside before the ship stops being a ghost.
     private readonly Dictionary<Ship, Collider2D[]> entering = new();
 
     private void Awake()
@@ -56,7 +56,8 @@ public class ShipBounds : MonoBehaviour
         Mathf.Clamp(point.x, Area.xMin, Area.xMax),
         Mathf.Clamp(point.y, Area.yMin, Area.yMax));
 
-    // The ship passes the walls and ignores knockback until it's fully inside.
+    // The ship is a ghost until it's fully inside: it passes the walls, and nothing hits or targets it before it's on
+    // screen (user, 2026-12-21: enemies were killed before they appeared).
     public void LetIn(Ship ship)
     {
         var colliders = new List<Collider2D>();
@@ -64,8 +65,9 @@ public class ShipBounds : MonoBehaviour
             if (!collider.isTrigger)
                 colliders.Add(collider);
 
-        SetPassesWalls(colliders, true);
-        ship.IgnoresKnockback = true;
+        ship.EffectManager.SetEffects(this, new Effect[] { new GhostEffect() });
+        // Now, not on the next frame, so it's a ghost from the first physics step.
+        ship.EffectManager.RecalculateNow();
         entering[ship] = colliders.ToArray();
     }
 
@@ -78,12 +80,9 @@ public class ShipBounds : MonoBehaviour
 
         foreach (Ship ship in inside)
         {
-            Collider2D[] colliders = entering[ship];
             entering.Remove(ship);
-            if (ship == null)
-                continue;
-            SetPassesWalls(colliders, false);
-            ship.IgnoresKnockback = false;
+            if (ship != null)
+                ship.EffectManager.ClearEffects(this);
         }
     }
 
@@ -96,13 +95,6 @@ public class ShipBounds : MonoBehaviour
                 return false;
         }
         return true;
-    }
-
-    private void SetPassesWalls(IEnumerable<Collider2D> colliders, bool passes)
-    {
-        foreach (Collider2D collider in colliders)
-            foreach (BoxCollider2D wall in walls)
-                Physics2D.IgnoreCollision(collider, wall, passes);
     }
 
     // The camera's view above the HUD, widened by the overhang at the sides and top.

@@ -35,6 +35,9 @@ public sealed class Attack
     public int EnemiesHit;
     // The share of its damage it deals, true damage included: a Tesla jump, a ram's closing speed, a clinch.
     public float DamageScale = 1f;
+    // The ship a blast went off at (ExplodeEffect), for damage that's a percent of it (OriginMaxShieldsCondition:
+    // Unstable Shields' burst). Null for everything else.
+    public IHittable Origin;
 
     public Attack(HitterStats stats, HitEffects effects, ModuleDefinition source, Ship attacker, WeaponModule weapon,
         Vector2 firedFrom, float firedSpeed)
@@ -81,7 +84,7 @@ public sealed class Attack
 
     // A copy as it stands now, for something that carries it further.
     public Attack Copy() => new Attack(Stats, Effects, Source, Attacker, Weapon, FlownFrom, FiredSpeed, FiredRange)
-        { FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale };
+        { FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale, Origin = Origin };
 
     // The same attack fired again from elsewhere, with nothing hit or flown yet: a Ball Lightning orb's strike from
     // where it is, a Shock Field pulse from the ship.

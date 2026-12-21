@@ -41,6 +41,14 @@ public class EffectManager : MonoBehaviour
     }
     private readonly HashSet<StatusVisual> debuffLooks = new HashSet<StatusVisual>();
 
+    // Upgrades' on-hit sets this ship ignores for now, and when each stops (HitEffectsEffect's immunity).
+    private readonly Dictionary<object, float> immuneUntil = new Dictionary<object, float>();
+
+    public bool IsImmuneTo(object source) =>
+        source != null && immuneUntil.TryGetValue(source, out float until) && Time.time < until;
+
+    public void MakeImmune(object source, float seconds) => immuneUntil[source] = Time.time + seconds;
+
     private void Awake()
     {
         ship = GetComponent<Ship>();

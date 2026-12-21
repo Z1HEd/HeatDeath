@@ -14,30 +14,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Line Burn
   key: upgrade.laser.lineburn
-  description: +15% damage per enemy the beam hit before
+  description: +10%/stack damage per other enemy the beam has burned, up to 5
   boundModule: {fileID: 11400000, guid: eac5fc4af100cc34b8ee896e3cf22781, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 1
   maxStacks: 3
+  evolvedForm: {fileID: 11400000, guid: ac2dc4d3e79042779ef07f21860800c0, type: 2}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840721
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840721
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 6
         statModifier:
           Flat: 0
-          Percent: 15
+          Percent: 10
         perLevel:
           Flat: 0
           Percent: 0

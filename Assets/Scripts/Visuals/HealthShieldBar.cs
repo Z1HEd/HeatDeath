@@ -32,7 +32,15 @@ public class HealthShieldBar : MonoBehaviour
                 healthBar.localScale.y,healthBar.localScale.z);
         shieldBar.localScale = new Vector3(Mathf.Clamp01(shipCore.ShieldFraction),
                 healthBar.localScale.y,healthBar.localScale.z);
-        shieldRenderer.color = shipCore.HasHardenedShields
+    }
+
+    // Every frame, so the shield part can flash while the shields are offline (Disrupted).
+    private void Update()
+    {
+        Color color = shipCore.HasHardenedShields
             ? ShipCoreModule.WithAlpha(ShipCoreModule.HardenedBarColor, defaultShieldColor.a) : defaultShieldColor;
+        if (shipCore.ShieldsOffline)
+            color.a *= ShipCoreModule.OfflineShieldFlash;
+        shieldRenderer.color = color;
     }
 }

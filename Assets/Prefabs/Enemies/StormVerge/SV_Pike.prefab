@@ -4895,9 +4895,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4755410657114726934}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c743f8faaee6ec40b59bee7f55a932e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ProjectileModule
+  m_Script: {fileID: 11500000, guid: 172e078f19b54f419f166df69e7ed1bc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LaserModule
   moduleDefinition: {fileID: 11400000, guid: eac5fc4af100cc34b8ee896e3cf22781, type: 2}
   fireCooldown:
     currentValue: 0
@@ -4920,7 +4920,7 @@ MonoBehaviour:
   hitterStats:
     damage:
       currentValue: 0
-      baseValue: 45
+      baseValue: 9
       minValue: 0
     shieldDamage:
       currentValue: 0
@@ -5704,6 +5704,13 @@ MonoBehaviour:
         - rid: 1010
         - rid: 1013
         - rid: 1100
+        interruptedBy:
+          rid: 1200
+    - rid: 1200
+      type: {class: WeaponStunnedCondition, ns: , asm: Assembly-CSharp}
+      data:
+        weaponTags:
+        - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
     - rid: 1100
       type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
       data:

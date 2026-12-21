@@ -17,9 +17,13 @@ public class HitEffectsEffect : Effect
     [Tooltip("Applied to the ship that's hit. Each one's Stacking decides what stacks raise: usually Neither, so a " +
              "debuff keeps the strength and duration it's sized for and stacks only raise the chance.")]
     [SerializeReference, SubclassSelector] private List<Effect> effects = new List<Effect>();
+    [Tooltip("Seconds after its effects end that a ship they landed on ignores this set, repeats included, so a fast " +
+             "weapon can't keep it on (Suppressive Fire on the Minigun). 0: never.")]
+    [SerializeField, Min(0f)] private float immunity;
 
     public float Chance => chance;
     public HitCondition Condition => condition;
+    public float Immunity => immunity;
     public IReadOnlyList<Effect> Effects => effects;
 
     public override bool IsApplicableTo(ModuleDefinition definition) =>

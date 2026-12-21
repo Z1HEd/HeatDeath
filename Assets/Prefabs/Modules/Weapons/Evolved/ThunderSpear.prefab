@@ -123,6 +123,9 @@ MonoBehaviour:
   canAim:
     currentValue: 1
     baseValue: 1
+  turnSpeed: 0
+  targetPriorities:
+  - rid: 7560140318346840913
   appliesEffects:
   - rid: 7560140318346840911
   - rid: 7560140318346840912
@@ -194,6 +197,10 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+    - rid: 7560140318346840913
+      type: {class: MostMaxShields, ns: , asm: Assembly-CSharp}
+      data:
+        retarget: 0
 --- !u!1 &3014855846730604681
 GameObject:
   m_ObjectHideFlags: 0

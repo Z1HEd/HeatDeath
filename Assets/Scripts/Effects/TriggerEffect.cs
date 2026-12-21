@@ -30,6 +30,9 @@ public class TriggerEffect : Effect
              "one; firing again restarts them instead of stacking. Instant effects act every time (a repair, a blast, " +
              "the ability). For an after phase, add a DelayedEffect without a duration.")]
     [SerializeReference, SubclassSelector] private List<Effect> effects = new();
+    [Tooltip("Optional. While the buff runs, this ends it at once, without its after phase: an enemy's aim stops when " +
+             "its weapon is stunned, and the shot it was aiming is lost.")]
+    [SerializeReference, SubclassSelector] private ShipCondition interruptedBy;
 
     // A copy's own state: who handed it out, its ship, and its timing.
     [NonSerialized] private ModuleBase module;
@@ -59,7 +62,13 @@ public class TriggerEffect : Effect
     public override bool Update(float delta)
     {
         bool running = base.Update(delta);
-        if (Time.time >= buffEndsAt)
+        bool buffRunning = !float.IsPositiveInfinity(buffEndsAt);
+        if (buffRunning && interruptedBy != null && interruptedBy.Holds(ship))
+        {
+            buffEndsAt = float.PositiveInfinity;
+            ship.EffectManager.ClearEffects(this);
+        }
+        else if (Time.time >= buffEndsAt)
         {
             buffEndsAt = float.PositiveInfinity;
             ship.EffectManager.EndEffects(this);

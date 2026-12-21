@@ -167,3 +167,22 @@ public class DamagedCondition : EventCondition
     public override bool Holds(Ship ship) => Time.time - ship.LastHitTime(part) <= seconds;
     public override int Count(Ship ship) => ship.HitCount(part);
 }
+
+// One of the ship's weapons with these tags is stunned or jammed (WeaponModule.IsStunned). Stops an enemy's aim
+// (TriggerEffect's interruptedBy).
+[Serializable]
+public class WeaponStunnedCondition : ShipCondition
+{
+    [Tooltip("Empty: any weapon.")]
+    [SerializeField] private List<TagDefinition> weaponTags = new List<TagDefinition>();
+
+    public override bool Holds(Ship ship)
+    {
+        foreach (var module in ship.ModuleManager.Modules)
+            if (module is WeaponModule weapon && weapon != null && weapon.IsStunned
+                && (weaponTags.Count == 0
+                    || (weapon.ModuleDefinition != null && weapon.ModuleDefinition.MatchesAnyTag(weaponTags))))
+                return true;
+        return false;
+    }
+}

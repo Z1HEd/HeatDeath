@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: UnstableShields
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Unstable Shields
+  key: upgrade.laser.unstableshields
+  description: Burns mark the enemy for 2 s. If its shields break while marked, they
+    burst, dealing 25% of its max shields to enemies within 2
+  boundModule: {fileID: 11400000, guid: eac5fc4af100cc34b8ee896e3cf22781, type: 2}
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 531ddd14b73a4c2894a02ab055997403, type: 2}
+  rarity: 3
+  maxStacks: 1
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  effects:
+  - rid: 1000
+  - rid: 1004
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
+        targetTags:
+        - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
+        chance: 1
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 2
+          baseValue: 2
+          minValue: 0
+        stacking: 0
+        isDebuff: 0
+        condition:
+          rid: 1002
+        mode: 0
+        cooldown: 0
+        effects:
+        - rid: 1003
+    - rid: 1002
+      type: {class: ShieldsDownCondition, ns: , asm: Assembly-CSharp}
+      data:
+    - rid: 1003
+      type: {class: ExplodeEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
+        explosion:
+          prefab: {fileID: 5675550285233396970, guid: bb1ad54bce2548d488f95a2e660fbb4e, type: 3}
+          diameter:
+            currentValue: 0
+            baseValue: 4
+            minValue: 0.01
+          hitterStats:
+            damage:
+              currentValue: 0
+              baseValue: 0
+              minValue: 0
+            shieldDamage:
+              currentValue: 0
+              baseValue: 1
+              minValue: -1
+            hullDamage:
+              currentValue: 0
+              baseValue: 1
+              minValue: -1
+            knockback:
+              currentValue: 0
+              baseValue: 0
+              minValue: 0
+            backstabAngle:
+              currentValue: 0
+              baseValue: 90
+              minValue: 0
+          detectLayer: 9
+        hitEffects: []
+        hitLook: {fileID: 0}
+    - rid: 1004
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
+        stat: 6
+        statModifier:
+          Flat: 25
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
+        condition:
+          rid: 1005
+    - rid: 1005
+      type: {class: OriginMaxShieldsCondition, ns: , asm: Assembly-CSharp}
+      data:

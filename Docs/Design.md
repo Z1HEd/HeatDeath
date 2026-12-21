@@ -78,9 +78,10 @@ Damage types: **kinetic** (Cannon, Shotgun, Railgun) hits shields and hull alike
 - **Railgun:** rarely fires a very fast shot straight ahead that pierces enemies; upgrades pierce more.
   - **Particle Accelerator:** faster shots that pierce every enemy in their line.
   - **Behemoth Rifle:** a huge, slow shot with strong knockback and extra damage from the target's max hull.
-- **Laser:** rarely fires a beam straight ahead; the beam stays for a while and damages everything in it.
+- **Laser:** fires a beam straight ahead for a second every three (longer beams can keep it always on); the beam stays on the gun, sweeping as the ship moves, and burns everything in it over and over, so an enemy held in it takes far more than one it only crosses. Built for debuffs across the map (Prism), raw damage against shields (Void Beam), hunting shielded heavies (Seeker Beam), or a long beam held on one enemy.
   - **Prism:** three beams in a fixed fan straight ahead, in rainbow colours.
-  - **Blue Laser:** ignores shields, with extra damage from the target's current shields.
+  - **Void Beam:** a stronger beam that ignores shields.
+  - **Seeker Beam:** a gold beam whose gun slowly turns toward the most shielded enemy nearby and stays on it.
 - **Tesla:** medium fire rate; a bolt jumps between several enemies; strong against shields.
   - **Shock Field:** an EMP-like blast around the ship that stuns everything in range, with weaker follow-up pulses.
   - **Thunder Spear:** locks onto the enemy with the most max shields and keeps striking it until it dies or leaves range, jamming its weapons with every hit.
@@ -183,7 +184,7 @@ Shield-heavy, erratic ships with electric weapons. No enemy carries a weapon tha
 | Bolt | Heavy brawler (a thick sprite). Near band, steady. | Medium hull, medium shields; some knockback resistance. Minigun. | — |
 | Shade | Stealthy assassin (user: "the name suggests a stealthy assassin with a ghost ability"). Near band, lunges. | Medium hull, medium shields, fast. Shotgun. | **Cloak** on a timer: intangible and untargetable with its weapons off, then a burst of extra damage when it reappears, like the player's Ambush. |
 | Storm (mini-boss) | Area control. Close band, steady: closes in and wants the player inside its field. | Medium hull, high shields. Shock Field. | Purple shields; Shock Field **stuns** around it (user: keep the stun). |
-| Pike (mini-boss) | Laser sniper. Long band, right above the player; dashes to reposition. | Medium hull, high shields; burst thruster. Laser. | Purple shields; **aims** like the Warden (engines cut, red targeting line), then fires one beam that jams the player. |
+| Pike (mini-boss) | Laser sniper. Long band, right above the player; dashes to reposition. | Medium hull, high shields; burst thruster. Laser. | Purple shields; **aims** like the Warden (engines cut, red targeting line), then fires one beam that burns and jams the player while it stays in it. |
 | Tempest (boss) | A long-range boss that wreaks havoc from the top of the screen (user, 2026-11-27). | High hull, very high shields. Ball Lightning + 2 Arc Bolters + Laser (user). | Purple shields; aimed laser shots like the Pike's, but it keeps moving while it aims, so the pressure never lets up. No EMP (user, 2026-11-28: removed after playtests). Sprite `Temple(Boss).png`. |
 
 **Ball Lightning** (a third Tesla evolution, for players too): a long-range sniper for crowd control. It doesn't aim: it fires an orb of lightning straight ahead that flies fast while nothing is near it, and slows to a crawl while it strikes the enemies around it, lingering on a group before flying on. Its strikes can slow (user, 2026-11-24).
@@ -199,8 +200,8 @@ Ships that protect each other; killing the support ships first is the sector's p
 | Spark | Fast shield breaker, hard to finish. Erratic. | Low hull, medium shields, fast. Tesla. | At low hull it phases out and darts away. |
 | Shell | Shield sponge. Mid band. | Very low hull, very high shields. Cannon. | Reflects part of the shield damage it takes. |
 | Sentinel (mini-boss) | Controller. Mid band. | Medium hull, high shields. Tesla + support link. | Its links give allies purple shields for a few seconds; a **Jammer** pulse. |
-| Vanguard (mini-boss) | Shield-ignoring striker. Far↔near cycle, above. | Medium hull, high shields. Blue Laser. | **Cloak** on a timer. |
-| Bastion (boss) | Defensive fortress. Long band, above, steady. | High hull, very high shields. Blue Laser + Tesla. | Purple shields; every so often a reflective shell that returns damage and resists explosives, punishing missile builds and burst fire. |
+| Vanguard (mini-boss) | Shield-ignoring striker. Far↔near cycle, above. | Medium hull, high shields. Void Beam. | **Cloak** on a timer. |
+| Bastion (boss) | Defensive fortress. Long band, above, steady. | High hull, very high shields. Void Beam + Tesla. | Purple shields; every so often a reflective shell that returns damage and resists explosives, punishing missile builds and burst fire. |
 
 #### Hive Drift: the swarm
 

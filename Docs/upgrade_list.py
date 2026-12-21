@@ -189,6 +189,8 @@ def describe_condition(condition, names):
         return "per 100 active shields of the target (a percent of them, as true damage)"
     if kind == "AttackerMaxHullCondition":
         return "per 100 max hull of the attacker (a percent of it, as true damage)"
+    if kind == "OriginMaxShieldsCondition":
+        return "per 100 max shields of the ship a blast went off at (a percent of them, as true damage; none on shots)"
     if kind == "TargetAboveCondition":
         return f"against targets above {number(data.get('share', '0.5')) * 100:g}% of their hull and shields"
     if kind == "TargetDebuffedCondition":
@@ -250,7 +252,9 @@ def describe_effect(rid, refs, names):
         condition = refs.get(data.get("condition", {}).get("rid"))
         extra = f", {describe_condition(condition, names)}" if condition else ""
         chance = number(data["chance"]) * 100
-        return join(tags, f"on hit, {chance:g}% chance{extra}: {nested('effects')}")
+        immunity = number(data.get("immunity", 0))
+        after = f"; then the enemy is immune to it for {immunity:g} s" if immunity else ""
+        return join(tags, f"on hit, {chance:g}% chance{extra}: {nested('effects')}{after}")
     if kind == "VisualEffect":
         return join("look", names.asset(data.get("prefab")), timed)
     if kind == "MultiplyRigidbodyVelocityEffect":
@@ -266,7 +270,15 @@ def describe_effect(rid, refs, names):
             when = f"on each hit to the ship's {DAMAGED_PARTS[int(condition.get('data', {}).get('part', 0))]}"
         elif condition:
             when = f"{when}, {describe_condition(condition, names)}"
-        return join(f"trigger {when}, every {number(data.get('cooldown', '10'))} s:", nested("effects"))
+        return join(f"trigger {when}, every {number(data.get('cooldown', '10'))} s:", nested("effects"),
+                    f"(held {timed})" if timed else "")
+    if kind == "TargetPriorityEffect":
+        # TargetPriority classes: the first decides, the next breaks its ties; Retarget switches to a better target.
+        def priority(r):
+            entry = refs.get(r["rid"], {})
+            text = re.sub(r"(?<!^)(?=[A-Z])", " ", entry.get("type", "?")).lower()
+            return text + (" (switching to a better one)" if int(entry.get("data", {}).get("retarget", 0)) else "")
+        return join(tags, "targets first by", ", then ".join(priority(r) for r in data.get("priorities", [])))
     if kind == "RepairEffect":
         hull, shields = number(data.get("hull", "0")), number(data.get("shields", "0"))
         return join("repairs", f"{hull:g}% of max hull" if hull else "", f"{shields:g}% of max shields" if shields else "")

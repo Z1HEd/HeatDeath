@@ -13,6 +13,10 @@ PrefabInstance:
       value: EnemyLaser
       objectReference: {fileID: 0}
     - target: {fileID: 7021255584612261990, guid: c581d32c9c44cd5449cb6a575b253f92, type: 3}
+      propertyPath: baseColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7021255584612261990, guid: c581d32c9c44cd5449cb6a575b253f92, type: 3}
       propertyPath: baseColor.g
       value: 0.3
       objectReference: {fileID: 0}
