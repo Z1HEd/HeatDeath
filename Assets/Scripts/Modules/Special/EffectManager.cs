@@ -262,6 +262,15 @@ public class EffectManager : MonoBehaviour
         return false;
     }
 
+    // A hit is about to land: the first trigger that blocks hits and fires cancels it (Backlash). Indexed, as above.
+    public bool TryBlockHit()
+    {
+        for (int i = 0; i < appliedEffects.Count; i++)
+            if (appliedEffects[i] is TriggerEffect trigger && trigger.BlocksHit())
+                return true;
+        return false;
+    }
+
     private static bool IsEquallyStrong(Effect a, Effect b) => a.IsAtLeastAsStrongAs(b) && b.IsAtLeastAsStrongAs(a);
 
     private static bool IsSameCopy(Effect a, Effect b) => a.Duration == b.Duration && IsEquallyStrong(a, b);

@@ -1,6 +1,7 @@
 // Exposed look (StatusVisual, over the hull): red-hot cracks split across the hull plating, pulsing as if the inside
 // shows through. The cracks are edges of an irregular cell pattern in world units, kept only on some cells so they
-// read as cracks, not a grid; they open wider as the look fades in. Additive, inside the ship's sprite.
+// read as cracks, not a grid; they open wider as the look fades in. _Seed (set by StatusVisual) moves the pattern, so
+// no two exposed ships crack alike. Additive, inside the ship's sprite.
 Shader "Custom/StatusExposed"
 {
     Properties
@@ -16,6 +17,7 @@ Shader "Custom/StatusExposed"
         _PulseSpeed ("Pulse Speed", Float) = 4
         _FlowScale ("Hot Spots Per World Unit", Float) = 1.5
         _FlowSpeed ("Flow Speed", Float) = 0.8
+        _Seed ("Seed", Float) = 0
     }
 
     SubShader
@@ -49,6 +51,7 @@ Shader "Custom/StatusExposed"
             float _PulseSpeed;
             float _FlowScale;
             float _FlowSpeed;
+            float _Seed;
 
             v2f vert(appdata_t IN)
             {
@@ -68,6 +71,8 @@ Shader "Custom/StatusExposed"
                 float2 p = IN.p;
                 if (_PixelsPerUnit > 0)
                     p = (floor(p * _PixelsPerUnit) + 0.5) / _PixelsPerUnit;
+                // Each ship's own stretch of the pattern, up to 64 units away: small enough for the hash to stay exact.
+                p += float2(frac(_Seed * 0.7131), frac(_Seed * 0.3797)) * 64;
 
                 // Distance to the nearest and second-nearest plate centre: their difference is small along cracks.
                 float2 cell = floor(p * _Scale);

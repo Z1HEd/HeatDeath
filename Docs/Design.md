@@ -83,8 +83,8 @@ Damage types: **kinetic** (Cannon, Shotgun, Railgun) hits shields and hull alike
   - **Void Beam:** a stronger beam that ignores shields.
   - **Seeker Beam:** a gold beam whose gun slowly turns toward the most shielded enemy nearby and stays on it.
 - **Tesla:** medium fire rate; a bolt jumps between several enemies; strong against shields.
-  - **Shock Field:** an EMP-like blast around the ship that stuns everything in range, with weaker follow-up pulses.
-  - **Thunder Spear:** locks onto the enemy with the most max shields and keeps striking it until it dies or leaves range, jamming its weapons with every hit.
+  - **Shock Field:** an EMP-like blast around the ship that stops everything in range and slows it.
+  - **Thunder Spear:** locks onto the enemy with the most max shields and keeps striking it in quick, weak bolts until it dies or leaves range, jamming its weapons.
 - **Mines:** drops mines that explode in an area when enemies come close; a limited number at once.
   - **Multicharge Mines:** each mine explodes again and again, rearming after each blast, until a new one replaces it.
   - **Nanite Bombs:** mines that briefly stun and leave nanites that deal damage over time.

@@ -48,6 +48,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Explosion
   shakeScreenDuration: 0
+  edgePush: 1
   fadeDuration: 0.25
 --- !u!212 &4813600566757404590
 SpriteRenderer:

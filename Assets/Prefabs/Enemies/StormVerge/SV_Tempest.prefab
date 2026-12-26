@@ -88,8 +88,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   range:
-    currentValue: 2
-    baseValue: 2
+    currentValue: 1.2
+    baseValue: 1.2
     minValue: 0
   canAim:
     currentValue: 0
@@ -110,8 +110,8 @@ MonoBehaviour:
       baseValue: 1.5
       minValue: -1
     hullDamage:
-      currentValue: 0.75
-      baseValue: 0.75
+      currentValue: 0.5
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0
@@ -169,14 +169,6 @@ MonoBehaviour:
     currentValue: 1
     baseValue: 1
     minValue: 0
-  dischargeDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  dischargeTargets:
-    currentValue: 0
-    baseValue: 2
-    minValue: 0
   lightningDuration: 0.2
   jitterInterval: 0.03
   lightningMaterial: {fileID: 2100000, guid: 4fbc665ff1ac454fb2c27c26ce3e1884, type: 2}
@@ -188,8 +180,8 @@ MonoBehaviour:
     baseValue: 5
     minValue: 0
   orbLifetime:
-    currentValue: 4
-    baseValue: 4
+    currentValue: 15
+    baseValue: 15
     minValue: 0.1
   strikeInterval: 0.25
   strikingSpeedShare: 0.25
@@ -10182,7 +10174,7 @@ MonoBehaviour:
       minValue: -1
     hullDamage:
       currentValue: 0
-      baseValue: 0.75
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0
@@ -10487,8 +10479,8 @@ MonoBehaviour:
       baseValue: 1.5
       minValue: -1
     hullDamage:
-      currentValue: 0.75
-      baseValue: 0.75
+      currentValue: 0.5
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0
@@ -16558,8 +16550,8 @@ MonoBehaviour:
       baseValue: 1.5
       minValue: -1
     hullDamage:
-      currentValue: 0.75
-      baseValue: 0.75
+      currentValue: 0.5
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0

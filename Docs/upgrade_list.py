@@ -18,7 +18,7 @@ ROLES = ["Base", "Evolution", "Infinite", "Evolved"]
 STACKING = {1: "stacks raise duration", 2: "stacks raise strength and duration", 3: "not scaled by stacks"}
 # TriggerEffect.mode (TriggerMode): when it fires.
 TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on each event",
-                 "on a lethal hit (left at 1 hull)"]
+                 "on a lethal hit (left at 1 hull)", "on a hit about to land (blocks it: no damage, effects, or push)"]
 # ModuleEventCondition.kind (ModuleEvent): what the module counts.
 MODULE_EVENTS = ["event", "shot", "kill"]
 # DamagedCondition.part (DamagedPart): what the hit took.
@@ -158,7 +158,12 @@ def describe_modifier(modifier, suffix=""):
 def describe_condition(condition, names):
     kind, data = condition["type"], condition.get("data", {})
     if kind == "SourceTagsCondition":
-        return "on hits from " + names.tags(data.get("tags"))
+        every = "every source but " if int(data.get("allBut", 0)) else ""
+        return f"on hits from {every}" + names.tags(data.get("tags"))
+    if kind == "TargetAloneCondition":
+        return f"against a target with no ally within {number(data.get('radius', '3')):g} units"
+    if kind == "TargetShieldsDownCondition":
+        return "against a target whose shields are down (it has shields, none up)"
     if kind == "FiredWithinCondition":
         return f"on hits fired within {number(data['range'])}"
     if kind == "FiredBeyondCondition":
@@ -270,7 +275,9 @@ def describe_effect(rid, refs, names):
             when = f"on each hit to the ship's {DAMAGED_PARTS[int(condition.get('data', {}).get('part', 0))]}"
         elif condition:
             when = f"{when}, {describe_condition(condition, names)}"
-        return join(f"trigger {when}, every {number(data.get('cooldown', '10'))} s:", nested("effects"),
+        cooldown = number(data.get('cooldown', '10'))
+        every = f", every {cooldown:g} s" if cooldown > 0 else ""
+        return join(f"trigger {when}{every}:", nested("effects"),
                     f"(held {timed})" if timed else "")
     if kind == "TargetPriorityEffect":
         # TargetPriority classes: the first decides, the next breaks its ties; Retarget switches to a better target.
@@ -286,6 +293,12 @@ def describe_effect(rid, refs, names):
         return "starts the ability, even while it recharges"
     if kind == "InstantReloadEffect":
         return join("readies", tags, "at once")
+    if kind == "ModuleEventEffect":
+        return "counts an event for the module that handed it out"
+    if kind == "DischargeEffect":
+        return (f"each enemy the ship kills strikes the {data.get('targets', '2')} closest enemies within "
+                f"{number(data.get('reach', '3')):g} units for {number(data.get('percentOfMaxShields', '25')):g}% of its "
+                f"max shields (true damage); their deaths do the same")
     if kind == "TetherEffect":
         return join(f"tethers the {data.get('count', '2')} nearest allies within {number(data.get('reach', '4')):g} units,"
                     f" pulled {number(data.get('pull', '1')):g} units in", timed)

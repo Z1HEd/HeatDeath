@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Quick Charge
   key: upgrade.tesla.quickcharge
-  description: +9% fire rate
+  description: +10% fire rate
   boundModule: {fileID: 11400000, guid: c3f5e2a31b65fc54a940668ad06e4813, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 0
   maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: fcebe14957564c1c912e210dee9adede, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840811
@@ -37,7 +38,7 @@ MonoBehaviour:
         stat: 22
         statModifier:
           Flat: 0
-          Percent: 9
+          Percent: 10
         perLevel:
           Flat: 0
           Percent: 0

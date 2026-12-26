@@ -4,16 +4,18 @@ using UnityEngine;
 
 // Every condition checked against an attack and its target as it lands (see HitCondition). Distances are how far the
 // attack flew to what it hits (Attack.DistanceTo): from where it was fired, each ricochet adding its stretch. Damage
-// over time, hazard zones, and Discharge are fired from the target's own position, so they always count as close.
+// over time and hazard zones are fired from the target's own position, so they always count as close.
 
-// Hits from a module with one of these tags: Explosive for explosive weapons, ShipCore for rams, Electrical.
+// Hits from a module with one of these tags: Explosive for explosive weapons, ShipCore for rams, Electrical. With All
+// But, every hit except those (Static Charge: everything but the Tesla).
 [Serializable]
 public class SourceTagsCondition : HitCondition
 {
     [SerializeField] private List<TagDefinition> tags = new List<TagDefinition>();
+    [SerializeField] private bool allBut;
 
     public override float Amount(Attack attack, IHittable target) =>
-        attack.Source != null && attack.Source.MatchesAnyTag(tags) ? 1f : 0f;
+        (attack.Source != null && attack.Source.MatchesAnyTag(tags)) != allBut ? 1f : 0f;
 }
 
 // Hits fired (or rams made) from within this distance of what they hit. On a resistance, that's damage from enemies
@@ -88,6 +90,34 @@ public class TargetAboveCondition : HitCondition
     [SerializeField, Range(0f, 1f)] private float share = 0.5f;
 
     public override float Amount(Attack attack, IHittable target) => target.HullAndShieldsShare > share ? 1f : 0f;
+}
+
+// Hits on a target with no other ship of its side within this distance: a lone enemy (Lightning Rod).
+[Serializable]
+public class TargetAloneCondition : HitCondition
+{
+    [SerializeField, Min(0f)] private float radius = 3f;
+
+    public override float Amount(Attack attack, IHittable target)
+    {
+        int side = 1 << target.transform.gameObject.layer;
+        foreach (Collider2D col in Physics2D.OverlapCircleAll(target.transform.position, radius, side))
+        {
+            var other = col.GetComponent<IHittable>();
+            if (other != null && other != target && !other.IsDead)
+                return 0f;
+        }
+        return 1f;
+    }
+}
+
+// Hits on a target that has shields but none up: broken, or offline (Shield Breaker). Never one without shields. On-hit
+// sets roll after the hit's damage, so the hit that breaks them counts.
+[Serializable]
+public class TargetShieldsDownCondition : HitCondition
+{
+    public override float Amount(Attack attack, IHittable target) =>
+        target.MaxShields > 0f && target.Shields <= 0f ? 1f : 0f;
 }
 
 // Hits on a target carrying any on-hit debuff (slow, stun, jam, exposed, disrupted; Effect.IsDebuff).

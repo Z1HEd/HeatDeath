@@ -4,7 +4,9 @@ using UnityEngine;
 // An orb of Ball Lightning: flies straight, striking the targets around it every interval, and crawls while any enemy
 // is within its reach. It grows from nothing to its full reach right after it's launched. Everything it strikes with
 // is fixed when it's launched, so it keeps going after its weapon is gone (evolved away, its ship destroyed; user).
-// It ends when its time runs out or when it leaves the play area.
+// It's one attack for its whole flight, which remembers the enemies it struck, as a laser beam does. Its knockback
+// (Magnetic Orb) reaches every enemy within its reach at each strike, struck or not. It ends when it leaves the play
+// area, or when its time runs out (in test scenes, which have no play area).
 public class BallLightningOrb : MonoBehaviour
 {
     // How far past the play area's edge it may go before it ends, in world units.
@@ -18,16 +20,18 @@ public class BallLightningOrb : MonoBehaviour
     [SerializeField, Min(0f)] private float growTime = 0.2f;
 
     private Attack attack;
+    private readonly HashSet<IHittable> struck = new();
     private TeslaModule.BoltLook look;
     private int targetMask;
     private Vector2 direction;
-    private float speed, strikingSpeedShare, timeLeft, strikeInterval, radius, margin, age;
+    private float speed, strikingSpeedShare, timeLeft, strikeInterval, radius, margin, age, shove;
     private int targets;
     private float nextStrike;
 
     public void Launch(Attack attack, TeslaModule.BoltLook look, int targetMask, Vector2 direction, float speed,
-        float strikingSpeedShare, float lifetime, float strikeInterval, int targets, float radius)
+        float strikingSpeedShare, float lifetime, float strikeInterval, int targets, float radius, float shove)
     {
+        this.shove = shove;
         this.attack = attack;
         this.look = look;
         this.targetMask = targetMask;
@@ -76,23 +80,33 @@ public class BallLightningOrb : MonoBehaviour
         transform.position += (Vector3)(direction * (currentSpeed * Time.deltaTime));
     }
 
-    // Bolts to up to that many targets within the reach, closest first. Hits are reported to the weapon while it's
-    // there.
+    // Bolts to up to that many of the targets found within the reach, closest first. Hits are reported to the weapon
+    // while it's there. The targets past that many still feel its knockback.
     private void Strike(float reach)
     {
         Vector2 at = transform.position;
-        // Fired from where the orb is now. The targets struck before in the same strike count for multi-hit bonuses
-        // (Surge).
-        Attack strike = attack.FiredAt(at);
+        // Each bolt comes from where the orb is now. Its distance counts from the launch, as the orb flew there.
+        attack.From = at;
         List<IHittable> found = TeslaModule.HittablesAround(at, reach, targetMask);
-        int count = Mathf.Min(found.Count, targets);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < found.Count; i++)
         {
             IHittable target = found[i];
+            // Knockback pulls toward the orb's centre, in full at the edge of its reach, and shoves along its flight.
+            Vector2 toCentre = Vector2.ClampMagnitude((at - (Vector2)target.transform.position) / Mathf.Max(reach, 0.01f), 1f);
+            Vector2 push = toCentre + direction * shove;
+            if (i >= targets)
+            {
+                if (target is Ship ship)
+                    ship.Push(attack, push);
+                continue;
+            }
+
             look.Show(transform, target);
-            DamageTaken taken = target.TakeHit(strike);
-            strike.ReportHit(target, taken);
-            strike.EnemiesHit++;
+            // The other enemies this orb struck so far count for multi-hit bonuses (Surge).
+            attack.EnemiesHit = struck.Contains(target) ? struck.Count - 1 : struck.Count;
+            DamageTaken taken = target.TakeHit(attack, push);
+            attack.ReportHit(target, taken);
+            struck.Add(target);
         }
     }
 

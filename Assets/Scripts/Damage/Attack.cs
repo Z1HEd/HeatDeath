@@ -38,6 +38,9 @@ public sealed class Attack
     // The ship a blast went off at (ExplodeEffect), for damage that's a percent of it (OriginMaxShieldsCondition:
     // Unstable Shields' burst). Null for everything else.
     public IHittable Origin;
+    // Damage that lingers on a target rather than one blow (damage over time, hazard zones): a hit block (Backlash)
+    // lets it through without being used up.
+    public bool Lingering { get; private set; }
 
     public Attack(HitterStats stats, HitEffects effects, ModuleDefinition source, Ship attacker, WeaponModule weapon,
         Vector2 firedFrom, float firedSpeed)
@@ -74,26 +77,24 @@ public sealed class Attack
     public static Attack TrueDamage(float damage, ModuleDefinition source, Ship attacker, Vector2 from) =>
         new Attack(HitterStats.Typeless(ScalarStat.TrueDamage(Always, damage)), null, source, attacker, null, from, 1f);
 
-    // The same with a percent of the max hull of each target (damage over time, hazard zones).
+    // The same with a percent of the max hull of each target, lingering (damage over time, hazard zones).
     public static Attack PercentOfMaxHull(float percent, ModuleDefinition source, Ship attacker, Vector2 from) =>
         new Attack(HitterStats.Typeless(ScalarStat.TrueDamage(MaxHull, percent)), null, source, attacker, null, from,
-            1f);
+            1f) { Lingering = true };
 
     private static readonly TrueDamageCondition Always = new TrueDamageCondition();
     private static readonly TargetMaxHullCondition MaxHull = new TargetMaxHullCondition();
 
     // A copy as it stands now, for something that carries it further.
     public Attack Copy() => new Attack(Stats, Effects, Source, Attacker, Weapon, FlownFrom, FiredSpeed, FiredRange)
-        { FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale, Origin = Origin };
+        {
+            FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale, Origin = Origin,
+            Lingering = Lingering
+        };
 
-    // The same attack fired again from elsewhere, with nothing hit or flown yet: a Ball Lightning orb's strike from
-    // where it is, a Shock Field pulse from the ship.
+    // The same attack fired again from elsewhere, with nothing hit or flown yet: Shock Field's blast from the ship.
     public Attack FiredAt(Vector2 at) => new Attack(Stats, Effects, Source, Attacker, Weapon, at, FiredSpeed,
         FiredRange) { DamageScale = DamageScale };
-
-    // A copy without on-hit effects: Shock Field's pulses after the first.
-    public Attack WithoutEffects() => new Attack(Stats, null, Source, Attacker, Weapon, FlownFrom, FiredSpeed,
-        FiredRange) { FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale };
 
     // Tells the weapon that sent it, if it still exists, what a hit took: it counts kills (Quick Reload, Tesla's
     // Discharge).

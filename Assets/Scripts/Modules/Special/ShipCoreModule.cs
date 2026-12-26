@@ -152,6 +152,8 @@ public class ShipCoreModule : ModuleBase
     public bool HasHardenedShields => hardenedShields;
     public bool ShieldsOffline => shieldsOffline;
     public bool Untargetable => untargetable;
+    // Takes no damage from hits (ApplyDamage).
+    public bool Invincible => invincibility;
     // Purple shields that are up: Ship ignores knockback and on-hit effects.
     public bool BlocksControl => hardenedShields && ActiveShields > 0f;
     // Shields per second right now: the trickle always, plus the recharge once the delay has passed.

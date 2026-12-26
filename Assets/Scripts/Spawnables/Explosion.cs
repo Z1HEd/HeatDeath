@@ -19,8 +19,9 @@ public class Explosion : MonoBehaviour
 
     // The blast grows for this long and hits what it reaches meanwhile, then fades.
     private const float ExpansionDuration = 0.2f;
-    // Knockback falls from full at the centre to this share at the edge of the blast.
-    private const float EdgePush = 0.5f;
+    [Tooltip("Knockback falls from full at the centre to this share at the edge of the blast. 1: every target alike " +
+             "(Shock Field's push and pull).")]
+    [SerializeField, Range(0f, 1f)] private float edgePush = 0.5f;
     [SerializeField] private float fadeDuration = 0.3f;
 
     private float timer;
@@ -35,7 +36,7 @@ public class Explosion : MonoBehaviour
     private readonly HashSet<IHittable> struck = new();
 
     // scale: the prefab's size when fully grown. Blast prefabs have a collider radius of 0.5, so it's the diameter.
-    // The blast hits from its centre, at the attack's share of the damage (a Tesla pulse after the first is weaker).
+    // The blast hits from its centre, at the attack's share of the damage.
     public void Initialize(Attack attack, float scale, int detectLayer)
     {
         this.attack = attack.Copy();
@@ -120,12 +121,13 @@ public class Explosion : MonoBehaviour
     // The blast's full radius in world units, once Initialize has run.
     public float BlastRadius => circleCollider.radius * targetScale;
 
-    // Away from the centre: full knockback at the centre, EdgePush of it at the blast's full radius.
+    // Away from the centre (toward it for negative knockback): full knockback at the centre, edgePush of it at the
+    // blast's full radius.
     private Vector2 PushOn(IHittable target)
     {
         Vector2 offset = target.transform.position - transform.position;
         float blastRadius = BlastRadius;
         float towardEdge = blastRadius > 0f ? Mathf.Clamp01(offset.magnitude / blastRadius) : 1f;
-        return offset.normalized * Mathf.Lerp(1f, EdgePush, towardEdge);
+        return offset.normalized * Mathf.Lerp(1f, edgePush, towardEdge);
     }
 }

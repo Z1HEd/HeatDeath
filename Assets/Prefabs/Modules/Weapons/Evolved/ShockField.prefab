@@ -110,7 +110,7 @@ MonoBehaviour:
   firePoint: {fileID: 4762442769049882903}
   fireCooldown:
     currentValue: 0
-    baseValue: 2.5
+    baseValue: 2
     minValue: 0
   timeScale:
     currentValue: 1
@@ -124,28 +124,27 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 0
   appliesEffects:
+  - rid: 7560140318346840904
   - rid: 7560140318346840901
   - rid: 7560140318346840902
-  - rid: 7560140318346840903
-  - rid: 7560140318346840904
   - rid: 7560140318346840905
   hitterStats:
     damage:
-      currentValue: 20
-      baseValue: 20
+      currentValue: 33
+      baseValue: 33
       minValue: 0
     shieldDamage:
       currentValue: 1.5
       baseValue: 1.5
       minValue: -1
     hullDamage:
-      currentValue: 0.75
-      baseValue: 0.75
+      currentValue: 0.5
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0
       baseValue: 0
-      minValue: 0
+      minValue: -10
     backstabAngle:
       currentValue: 0
       baseValue: 90
@@ -198,21 +197,12 @@ MonoBehaviour:
     currentValue: 0.5
     baseValue: 0.5
     minValue: 0
-  dischargeDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  dischargeTargets:
-    currentValue: 0
-    baseValue: 2
-    minValue: 0
   lightningDuration: 0.2
   jitterInterval: 0.03
   lightningMaterial: {fileID: 2100000, guid: cc2ae67600de477bbaa6aa989854bc50, type: 2}
   shipLightningMaterial: {fileID: 2100000, guid: 6cdbfdf397c44c73bb03cdd4cf23a101, type: 2}
   dischargeLightningMaterial: {fileID: 2100000, guid: f0240bfe0439404ca1033e09f50f23c8, type: 2}
   blastPrefab: {fileID: 5675550285233396970, guid: bf32eebc03f14f06b73cfcdc4c39d629, type: 3}
-  pulseInterval: 0.3
   references:
     version: 2
     RefIds:
@@ -220,57 +210,40 @@ MonoBehaviour:
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 0.5
-          baseValue: 0.5
+          currentValue: 1.5
+          baseValue: 1.5
           minValue: 0
         isDebuff: 1
-        stat: 22
+        stat: 5
         statModifier:
           Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
-    - rid: 7560140318346840905
-      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.5
-          baseValue: 0.5
-          minValue: 0
-        isDebuff: 1
-        prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
-    - rid: 7560140318346840902
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.5
-          baseValue: 0.5
-          minValue: 0
-        isDebuff: 1
-        stat: 4
-        statModifier:
-          Flat: 0
-          Percent: -100
+          Percent: -50
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
-    - rid: 7560140318346840903
+    - rid: 7560140318346840905
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 1.5
+          baseValue: 1.5
+          minValue: 0
+        isDebuff: 1
+        prefab: {fileID: 6110000000000000003, guid: 3a9a32ccc996481da081359fffbc0253, type: 3}
+    - rid: 7560140318346840902
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 0.5
-          baseValue: 0.5
+          currentValue: 1.5
+          baseValue: 1.5
           minValue: 0
         isDebuff: 1
-        stat: 52
+        stat: 4
         statModifier:
-          Flat: 1
-          Percent: 0
+          Flat: 0
+          Percent: -50
         perLevel:
           Flat: 0
           Percent: 0

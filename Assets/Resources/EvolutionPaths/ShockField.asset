@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: ShockField
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Shock Field
-  description: Strikes every enemy around at once and stuns them, but fires slowly. Extra chain targets jump on from each of them.
+  description: Every 2 s, a blast hits every enemy around, stopping them and slowing them by 50% for 1.5 s.
   evolvedPrefab: {fileID: 2658622645487082905, guid: 78f31046e1fa4f6091b6f058fa4fdb6a, type: 3}

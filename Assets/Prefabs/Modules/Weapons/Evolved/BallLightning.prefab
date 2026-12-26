@@ -117,8 +117,8 @@ MonoBehaviour:
     baseValue: 1
     minValue: 0
   range:
-    currentValue: 2.7
-    baseValue: 2.7
+    currentValue: 1.62
+    baseValue: 1.62
     minValue: 0
   canAim:
     currentValue: 0
@@ -126,16 +126,16 @@ MonoBehaviour:
   appliesEffects: []
   hitterStats:
     damage:
-      currentValue: 8.5
-      baseValue: 8.5
+      currentValue: 9.5
+      baseValue: 9.5
       minValue: 0
     shieldDamage:
       currentValue: 1.5
       baseValue: 1.5
       minValue: -1
     hullDamage:
-      currentValue: 0.75
-      baseValue: 0.75
+      currentValue: 0.5
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0
@@ -168,11 +168,17 @@ MonoBehaviour:
     baseValue: 6
     minValue: 0
   orbLifetime:
-    currentValue: 4
-    baseValue: 4
+    currentValue: 15
+    baseValue: 15
     minValue: 0.1
+  orbCount:
+    currentValue: 1
+    baseValue: 1
+    minValue: 1
+  orbSpacing: 30
   strikeInterval: 0.2
   strikingSpeedShare: 0.25
+  shove: 0.5
   strikeEffectChance: 0.1
   strikeEffects:
   - rid: 1000

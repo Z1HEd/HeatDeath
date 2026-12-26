@@ -10,36 +10,50 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: Conductor
+  m_Name: FullBacklash
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Conductor
-  key: upgrade.tesla.conductor
-  description: +1 chain target
+  displayName: Full Backlash
+  key: upgrade.tesla.fullbacklash
+  description: Every 5 s, the ship ignores a hit and the Tesla fires at once
   boundModule: {fileID: 11400000, guid: c3f5e2a31b65fc54a940668ad06e4813, type: 2}
-  role: 0
+  role: 3
   evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  rarity: 3
+  maxStacks: 1
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840821
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840821
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+    - rid: 1000
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
-        stat: 33
-        statModifier:
-          Flat: 1
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
+        condition:
+          rid: -2
+        mode: 4
+        cooldown: 5
+        effects:
+        - rid: 1001
+        interruptedBy:
+          rid: -2
+    - rid: 1001
+      type: {class: InstantReloadEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
+    - rid: -2
+      type: {class: , ns: , asm: }

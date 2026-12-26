@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: BallLightning
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Ball Lightning
-  description: Fires an orb of lightning straight ahead that strikes every enemy around it, slowing to a crawl while it strikes, and can slow them.
+  description: Fires an orb of lightning straight ahead that strikes the enemies around it until it leaves the screen, slowing to a crawl while it strikes. Strikes can slow.
   evolvedPrefab: {fileID: 2658622645487082905, guid: ee383e8623144b31aa257cd990337ec4, type: 3}

@@ -10,34 +10,36 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: HighVoltage
+  m_Name: PullingField
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: High Voltage
-  key: upgrade.tesla.highvoltage
-  description: +9% damage
+  displayName: Pulling Field
+  key: upgrade.tesla.pullingfield
+  description: The field pulls enemies 2 units toward the ship
   boundModule: {fileID: 11400000, guid: c3f5e2a31b65fc54a940668ad06e4813, type: 2}
-  role: 0
-  evolutionPath: {fileID: 0}
-  rarity: 0
-  maxStacks: 4
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 1d40999549514c8f83da0d88072de658, type: 2}
+  rarity: 3
+  maxStacks: 1
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840801
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840801
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
-        stat: 6
+        stat: 11
         statModifier:
-          Flat: 0
-          Percent: 9
+          Flat: -4
+          Percent: 0
         perLevel:
           Flat: 0
           Percent: 0

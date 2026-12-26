@@ -128,16 +128,16 @@ MonoBehaviour:
   - rid: 7560140318346840950
   hitterStats:
     damage:
-      currentValue: 18
-      baseValue: 18
+      currentValue: 36
+      baseValue: 36
       minValue: 0
     shieldDamage:
       currentValue: 1.5
       baseValue: 1.5
       minValue: -1
     hullDamage:
-      currentValue: 0.75
-      baseValue: 0.75
+      currentValue: 0.5
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0

@@ -1,27 +1,23 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 // Lightning that never misses: a bolt to its target (the closest, switching as others come closer: its prefab's
-// priority) that jumps on to the closest target not yet hit. Evolutions that strike differently (ShockFieldModule,
-// ThunderSpearModule) override Strike; one that fires differently (BallLightningModule) overrides Operate.
+// priority) that jumps on to the closest target not yet hit. Thunder Spear is this module with other numbers. An
+// evolution that strikes differently (ShockFieldModule) overrides Strike; one that fires differently
+// (BallLightningModule) overrides Operate.
 public class TeslaModule : WeaponModule
 {
     // Damage, the damage types, and knockback (0: the bolt doesn't push) come from WeaponModule.
     [Header("Lightning")]
-    [Tooltip("Targets one bolt hits, the first included. Evolutions repeat the strike instead. Rounded down.")]
+    [Tooltip("Targets one bolt hits, the first included. Ball Lightning: targets each strike of an orb hits. " +
+             "Rounded down.")]
     [SerializeField] protected ScalarStat chainTargets = new ScalarStat(StatType.ChainTargets, 3f, 1f);
     [Tooltip("The first jump reaches this share of the weapon's range, each further jump this share of the one " +
-             "before.")]
+             "before, measured from the enemy it jumps from. Counts as 1 at most: no single jump is longer than the " +
+             "weapon's range, though the chain goes on past it.")]
     [SerializeField] protected ScalarStat chainJumpRange = new ScalarStat(StatType.ChainJumpRange, 0.6f, 0f);
-    [Tooltip("Each jump, or each repeated strike, deals this share of the damage of the hit before it.")]
+    [Tooltip("Each jump deals this share of the damage of the hit before it.")]
     [SerializeField] protected ScalarStat chainJumpDamage = new ScalarStat(StatType.ChainJumpDamage, 1f, 0f);
-    [Tooltip("Percent of the Tesla's damage that an enemy it kills releases as bolts to the closest enemies around " +
-             "it, without on-hit effects. Their deaths discharge again. 0: off.")]
-    [SerializeField] protected ScalarStat dischargeDamage = new ScalarStat(StatType.DischargeDamage, 0f, 0f);
-    [Tooltip("Enemies one discharge strikes, within the first jump's reach. Rounded down.")]
-    [SerializeField] protected ScalarStat dischargeTargets = new ScalarStat(StatType.DischargeTargets, 2f, 0f);
 
     [Header("Visuals")]
     [SerializeField] private float lightningDuration = 0.2f;
@@ -30,7 +26,8 @@ public class TeslaModule : WeaponModule
     [SerializeField] private Material lightningMaterial;
     [Tooltip("Lightning drawn over the hull of each target hit. Leave empty to turn it off.")]
     [SerializeField] private Material shipLightningMaterial;
-    [Tooltip("Lightning for Discharge bolts, so they stand apart from the chain. Empty: the normal lightning.")]
+    [Tooltip("Lightning for Discharge bolts (DischargeEffect), so they stand apart from the chain. Empty: the normal " +
+             "lightning.")]
     [SerializeField] private Material dischargeLightningMaterial;
 
     protected override void Awake()
@@ -65,32 +62,10 @@ public class TeslaModule : WeaponModule
         ShowLightning(chain);
     }
 
-    // For evolutions that repeat their strike: Chain Targets strikes, the interval apart, each weaker by Chain Jump
-    // Damage. Each strike gets its index and its own copy of the attack at its share of the damage, and returns false
-    // to stop early.
-    protected IEnumerator RepeatStrikes(Attack attack, float interval, Func<int, Attack, bool> strike)
-    {
-        int strikes = Mathf.FloorToInt(chainTargets);
-        float damageScale = attack.DamageScale;
-        for (int i = 0; i < strikes; i++)
-        {
-            if (i > 0)
-                yield return new WaitForSeconds(interval);
-            Attack each = attack.Copy();
-            each.DamageScale = damageScale;
-            if (!strike(i, each))
-                yield break;
-            damageScale *= chainJumpDamage;
-        }
-    }
-
-    // Every hit the Tesla lands comes back here: bolts, blasts, and discharges alike.
-    public override void OnHitLanded(IHittable target, in DamageTaken taken)
-    {
-        base.OnHitLanded(target, taken);
-        if (taken.Killed && dischargeDamage > 0f && target != null)
-            Discharge(target);
-    }
+    // The share of the reach before that each jump reaches: Chain Jump Range, held at 1 at most, so upgrades can take
+    // the falloff away (Long Arc) but never make one jump longer than the weapon's range, or each longer than the last.
+    // Jumps start from the enemy before, so the chain still reaches past the weapon's range.
+    private float JumpShare => Mathf.Min(chainJumpRange, 1f);
 
     // The layers of the targets it hits: enemies for the player's weapons, the player for enemies'.
     protected int TargetMask => 1 << (DetectLayer - 2);
@@ -110,35 +85,12 @@ public class TeslaModule : WeaponModule
         return found;
     }
 
-    private void Discharge(IHittable killed)
-    {
-        Vector2 at = killed.transform.position;
-        List<IHittable> targets = HittablesAround(at, range * chainJumpRange, TargetMask);
-
-        // Fired from the enemy that died, without on-hit effects, at the discharge's share of the damage. Each bolt is
-        // the first hit of its own.
-        Attack discharge = CreateAttack(at, null);
-        discharge.DamageScale = dischargeDamage / 100f;
-        int count = Mathf.Min(targets.Count, Mathf.FloorToInt(dischargeTargets));
-        for (int i = 0; i < count; i++)
-        {
-            IHittable target = targets[i];
-            if (target.IsDead)
-                continue;
-
-            var bolt = new List<IHittable> { target };
-            ShowLightning(bolt, killed.transform, dischargeLightningMaterial);
-            DamageTaken taken = target.TakeHit(discharge);
-            OnHitLanded(target, taken);
-        }
-    }
-
     // From the first target, each jump goes to the closest living target not yet hit, within a range that shrinks per
     // jump.
     private List<IHittable> BuildChain(IHittable first)
     {
         var chain = new List<IHittable> { first };
-        float curRange = range * chainJumpRange;
+        float curRange = range * JumpShare;
         int maxTargets = Mathf.FloorToInt(chainTargets);
         while (chain.Count < maxTargets)
         {
@@ -153,7 +105,7 @@ public class TeslaModule : WeaponModule
                 break;
 
             chain.Add(GetClosest(hits, lastPosition).GetComponent<IHittable>());
-            curRange *= chainJumpRange;
+            curRange *= JumpShare;
         }
 
         return chain;
@@ -207,6 +159,9 @@ public class TeslaModule : WeaponModule
         }
     }
 
+    // How Discharge's bolts look (DischargeEffect, which the Discharge upgrade hands out through the Tesla).
+    public BoltLook DischargeLook => Look(dischargeLightningMaterial);
+
     // Its bolts in the given material or the normal lightning, drawn above ships on the weapon's own sorting layer.
     protected BoltLook Look(Material material = null)
     {
@@ -256,7 +211,5 @@ public class TeslaModule : WeaponModule
         stats.Add(chainTargets);
         stats.Add(chainJumpRange);
         stats.Add(chainJumpDamage);
-        stats.Add(dischargeDamage);
-        stats.Add(dischargeTargets);
     }
 }

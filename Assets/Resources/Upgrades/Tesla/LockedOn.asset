@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Locked On
   key: upgrade.tesla.lockedon
-  description: 'Hits mark the enemy for 3 s: +2% Tesla damage per mark, up to 5'
+  description: 'Hits mark the enemy for 3 s: +0.5% Tesla damage per mark, up to 20'
   boundModule: {fileID: 11400000, guid: c3f5e2a31b65fc54a940668ad06e4813, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 49b7f145072d4160a64f9a026a58262e, type: 2}
@@ -49,12 +49,12 @@ MonoBehaviour:
           minValue: 0
         stacking: 0
         isStackable: 1
-        maxStacks: 5
+        maxStacks: 20
         isDebuff: 0
         stat: 32
         statModifier:
           Flat: 0
-          Percent: 2
+          Percent: 0.5
         perLevel:
           Flat: 0
           Percent: 0

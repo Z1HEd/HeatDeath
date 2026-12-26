@@ -138,8 +138,8 @@ MonoBehaviour:
       baseValue: 1.5
       minValue: -1
     hullDamage:
-      currentValue: 0.75
-      baseValue: 0.75
+      currentValue: 0.5
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0
@@ -197,21 +197,12 @@ MonoBehaviour:
     currentValue: 0.5
     baseValue: 0.5
     minValue: 0
-  dischargeDamage:
-    currentValue: 0
-    baseValue: 0
-    minValue: 0
-  dischargeTargets:
-    currentValue: 0
-    baseValue: 2
-    minValue: 0
   lightningDuration: 0.2
   jitterInterval: 0.03
   lightningMaterial: {fileID: 2100000, guid: cc2ae67600de477bbaa6aa989854bc50, type: 2}
   shipLightningMaterial: {fileID: 2100000, guid: 6cdbfdf397c44c73bb03cdd4cf23a101, type: 2}
   dischargeLightningMaterial: {fileID: 2100000, guid: f0240bfe0439404ca1033e09f50f23c8, type: 2}
   blastPrefab: {fileID: 5675550285233396970, guid: bf32eebc03f14f06b73cfcdc4c39d629, type: 3}
-  pulseInterval: 0.3
   references:
     version: 2
     RefIds:

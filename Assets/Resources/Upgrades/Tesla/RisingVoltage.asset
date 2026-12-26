@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Rising Voltage
   key: upgrade.tesla.risingvoltage
-  description: +1.5% damage per player level, up to level 100
+  description: +0.5% damage per player level, up to level 100
   boundModule: {fileID: 11400000, guid: c3f5e2a31b65fc54a940668ad06e4813, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 2
   maxStacks: 2
+  evolvedForm: {fileID: 11400000, guid: 937c23b3d58d448fb8872661143adbfa, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840861
@@ -40,6 +41,6 @@ MonoBehaviour:
           Percent: 0
         perLevel:
           Flat: 0
-          Percent: 1.5
+          Percent: 0.5
         targetTags:
         - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}

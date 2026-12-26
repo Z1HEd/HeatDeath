@@ -75,7 +75,7 @@ MonoBehaviour:
       minValue: -1
     hullDamage:
       currentValue: 0
-      baseValue: 0.75
+      baseValue: 0.5
       minValue: -1
     knockback:
       currentValue: 0

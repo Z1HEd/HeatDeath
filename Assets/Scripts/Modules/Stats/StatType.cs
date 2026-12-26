@@ -1,5 +1,5 @@
-// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 34, 36-38, 40-42, 45, 48, 69, 70,
-// 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
+// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 34, 36-38, 40-42, 45, 48-50, 69,
+// 70, 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
 public enum StatType
 {
     None = 0,
@@ -46,8 +46,6 @@ public enum StatType
     DirectionArc = 44,
     ChainJumpRange = 46,
     ChainJumpDamage = 47,
-    DischargeDamage = 49,
-    DischargeTargets = 50,
     ShieldsOffline = 51,
     Drag = 52,
     HPRegenPercent = 53,

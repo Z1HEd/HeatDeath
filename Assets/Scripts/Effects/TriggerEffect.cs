@@ -9,7 +9,9 @@ public enum TriggerMode
     WhenStarts = 0, // The condition starts to hold: shields just went down.
     WhileHolds = 1, // Whenever it holds and the cooldown is ready: a kill streak that keeps going keeps a buff up.
     EachEvent = 2,  // Once per event of an event condition (each kill, each hull hit), several in one frame included.
-    LethalHit = 3   // A hit that would destroy the ship, if the condition (optional) holds. Firing cancels it.
+    LethalHit = 3,  // A hit that would destroy the ship, if the condition (optional) holds. Firing cancels it.
+    BlockHit = 4    // Any hit about to land, if the condition (optional) holds, except lingering damage (damage over
+                    // time, hazard zones). Firing cancels the whole hit: no damage, effects, or push.
 }
 
 // A condition and the effects it hands out when the condition calls for it (see TriggerMode), once per cooldown.
@@ -74,7 +76,7 @@ public class TriggerEffect : Effect
             ship.EffectManager.EndEffects(this);
         }
 
-        if (condition == null || mode == TriggerMode.LethalHit)
+        if (condition == null || mode == TriggerMode.LethalHit || mode == TriggerMode.BlockHit)
             return running;
 
         if (mode == TriggerMode.EachEvent)
@@ -98,6 +100,10 @@ public class TriggerEffect : Effect
     // Asked by the core when a hit would destroy the ship. Firing saves it: the core leaves it at 1 hull.
     public bool SavesFromDeath() =>
         mode == TriggerMode.LethalHit && (condition == null || condition.Holds(ship)) && TryFire();
+
+    // Asked by the ship when a hit is about to land. Firing blocks it: the ship takes nothing from it.
+    public bool BlocksHit() =>
+        mode == TriggerMode.BlockHit && (condition == null || condition.Holds(ship)) && TryFire();
 
     private bool TryFire()
     {

@@ -10,20 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: LastingCharge
+  m_Name: PowerSurge
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Lasting Charge
-  key: upgrade.tesla.lastingcharge
-  description: +9% damage, orbs last 8% longer
+  displayName: Power Surge
+  key: upgrade.tesla.powersurge
+  description: +15% damage per enemy the lightning hit before
   boundModule: {fileID: 11400000, guid: c3f5e2a31b65fc54a940668ad06e4813, type: 2}
-  role: 1
-  evolutionPath: {fileID: 11400000, guid: b281fc9e53e04b889e7eb5df7b1df119, type: 2}
-  rarity: 0
-  maxStacks: 4
+  role: 3
+  evolutionPath: {fileID: 0}
+  rarity: 1
+  maxStacks: 5
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
-  - rid: 1001
   references:
     version: 2
     RefIds:
@@ -34,30 +34,20 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 6
         statModifier:
           Flat: 0
-          Percent: 9
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
-    - rid: 1001
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: EnemiesHitBeforeCondition, ns: , asm: Assembly-CSharp}
       data:
-        duration:
-          currentValue: Infinity
-          baseValue: Infinity
-          minValue: 0
-        isDebuff: 1
-        stat: 17
-        statModifier:
-          Flat: 0
-          Percent: 8
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
+        maxCounted: 5

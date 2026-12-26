@@ -147,12 +147,16 @@ public class Ship : MonoBehaviour, IHittable
         KnockbackVelocity = faded.sqrMagnitude > 0.0001f ? faded : Vector2.zero;
     }
 
-    // One hit of an attack on this ship, pushed along push (its length scales the push). Always in this order: damage;
-    // death; flash; on-hit effects; knockback. Purple shields are checked after the damage, so the hit that breaks them
-    // still applies its effects and pushes.
+    // One hit of an attack on this ship, pushed along push (its length scales the push). Always in this order: hit
+    // block; damage; death; flash; on-hit effects; knockback. Purple shields are checked after the damage, so the hit
+    // that breaks them still applies its effects and pushes.
     public DamageTaken TakeHit(Attack attack, Vector2 push = default)
     {
         if (dead || coreModule == null)
+            return default;
+        // A trigger that blocks hits (Backlash) cancels the whole hit: no damage, effects, or push. Lingering damage
+        // goes through without using it up, and so does every hit while the ship takes no damage anyway.
+        if (!attack.Lingering && !coreModule.Invincible && EffectManager.TryBlockHit())
             return default;
 
         DamageTaken taken = coreModule.ApplyDamage(attack);
@@ -229,9 +233,18 @@ public class Ship : MonoBehaviour, IHittable
         }
     }
 
+    // An attack's knockback along the push without its hit (Ball Lightning moves the enemies inside an orb that it
+    // didn't strike), under the same rules as a hit's: resistance, the cap, purple shields, anchoring.
+    public void Push(Attack attack, Vector2 push)
+    {
+        if (!dead)
+            ApplyKnockback(push, attack.Stats.Knockback.For(attack, this));
+    }
+
+    // Negative knockback pulls: against the push, toward where the hit came from (Pulling Field).
     private void ApplyKnockback(Vector2 push, float power)
     {
-        if (IgnoresKnockback || BlocksControl || IsAnchored || power <= 0f)
+        if (IgnoresKnockback || BlocksControl || IsAnchored || power == 0f)
             return;
 
         // A hit without a direction pushes down, as before.
