@@ -101,13 +101,24 @@ public abstract class Effect
             elapsed = Duration - time;
     }
 
-    // An on-hit repeat landed while this one runs (EffectManager.AddHitEffect). By default it extends this one, and
-    // adds a stack if it's stackable.
+    // An on-hit repeat landed while this one runs (EffectManager.AddHitEffect): one at most as strong. By default it
+    // extends this one, and adds a stack if it's stackable.
     public virtual void OnRepeated(Effect repeat)
     {
         ExtendTo(repeat.TimeLeft);
         AddStack();
     }
+
+    // Replacing an older copy of the same effect (a stronger one hit): it keeps the stacks the old one built.
+    public void TakeStacksFrom(Effect old)
+    {
+        if (isStackable)
+            extraStacks = Mathf.Min(old.extraStacks, maxStacks - 1);
+    }
+
+    // Whether another on-hit effect is this one on a ship, so it replaces or extends it (EffectManager.AddHitEffect):
+    // a copy of the same asset effect. Damage over time also counts one of its kind (EffectKind).
+    public virtual bool IsSameEffectAs(Effect other) => other != null && other.Template == Template;
 
     // Whether carrying it as an on-hit effect makes the ship debuffed, for damage bonuses against debuffed targets.
     public virtual bool IsDebuff => isDebuff;

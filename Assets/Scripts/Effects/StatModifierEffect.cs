@@ -16,6 +16,10 @@ public class StatModifierEffect : Effect
              "amount: per unit of distance, per enemy hit before), and works only on a stat read per hit: damage, " +
              "damage types, knockback, damage taken, resistances, lifesteal.")]
     [SerializeReference, SubclassSelector] private Condition condition;
+    [Tooltip("True damage, for a Damage Flat: added after every multiplier, so nothing changes it, not damage " +
+             "bonuses, the target's damage taken, damage types, or resistances; only the hit's share. A fixed amount " +
+             "without a condition, or a percent of something with one (TargetMaxHull: Flat 4 is 4% of max hull).")]
+    [SerializeField] private bool trueDamage;
     // Whether the ship condition held when this copy was last applied or checked.
     [NonSerialized] private bool conditionHeld;
 
@@ -47,21 +51,32 @@ public class StatModifierEffect : Effect
 
     public override void ApplyToModule(ModuleBase module)
     {
-        switch (condition)
+        if (condition is ShipCondition shipCondition)
         {
-            case HitCondition hitCondition:
-                module.AddHitModifier(stat, hitCondition, CurrentModifier);
-                break;
-            case ShipCondition shipCondition:
-                conditionHeld = shipCondition.Holds(module.Ship);
-                if (conditionHeld)
-                    module.AddModifier(stat, CurrentModifier);
-                break;
-            default:
-                module.AddModifier(stat, CurrentModifier);
-                break;
+            conditionHeld = shipCondition.Holds(module.Ship);
+            if (!conditionHeld)
+                return;
         }
+        if (IsPerHit)
+            module.AddHitModifier(stat, condition as HitCondition, CurrentModifier, trueDamage);
+        else
+            module.AddModifier(stat, CurrentModifier);
     }
+
+    // Adds its modifier to stats outside a module: damage over time's own bonuses (DamageOverTimeEffect). Nothing
+    // watches ship conditions there, so with one it adds nothing.
+    public void AddTo(StatModifiers modifiers)
+    {
+        if (condition is ShipCondition)
+            return;
+        if (IsPerHit)
+            modifiers.AddForHits(stat, condition as HitCondition, CurrentModifier, trueDamage);
+        else
+            modifiers.Add(stat, CurrentModifier);
+    }
+
+    // Counted for each hit: with a hit condition, or as true damage, which comes after the plain modifiers.
+    private bool IsPerHit => condition is HitCondition || trueDamage;
 
     public override bool ConditionChanged(Ship ship)
     {

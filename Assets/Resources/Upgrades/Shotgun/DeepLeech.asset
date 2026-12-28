@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Deep Leech
   key: upgrade.shotgun.deepleech
-  description: Hits repair hull for 1% of the damage they deal
+  description: Repairs hull for 1% of the damage this weapon deals
   boundModule: {fileID: 11400000, guid: 250a7571d34a251468762ef99fd40cad, type: 2}
   role: 3
   evolutionPath: {fileID: 0}

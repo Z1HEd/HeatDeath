@@ -4,7 +4,10 @@ using UnityEngine;
 
 // Every condition checked against an attack and its target as it lands (see HitCondition). Distances are how far the
 // attack flew to what it hits (Attack.DistanceTo): from where it was fired, each ricochet adding its stretch. Damage
-// over time and hazard zones are fired from the target's own position, so they always count as close.
+// over time and hazard zones come from nowhere, so no distance or position condition counts for them
+// (PositionCondition). A percent of something is a modifier whose Flat is that percent (Flat 4 with TargetMaxHull is
+// 4% of the target's max hull); most are marked true damage (StatModifierEffect's switch), so modifiers can't
+// multiply them into one-shots (user, 2026-12-16: "a percent part with enough multipliers would oneshot everything").
 
 // Hits from a module with one of these tags: Explosive for explosive weapons, ShipCore for rams, Electrical. With All
 // But, every hit except those (Static Charge: everything but the Tesla).
@@ -21,42 +24,42 @@ public class SourceTagsCondition : HitCondition
 // Hits fired (or rams made) from within this distance of what they hit. On a resistance, that's damage from enemies
 // close by when they fired.
 [Serializable]
-public class FiredWithinCondition : HitCondition
+public class FiredWithinCondition : PositionCondition
 {
     [SerializeField] private float range = 3f;
 
-    public override float Amount(Attack attack, IHittable target) =>
+    protected override float AmountFrom(Attack attack, IHittable target) =>
         attack.DistanceTo(target) <= range ? 1f : 0f;
 }
 
 // Hits fired from at least this distance of what they hit: on an on-hit set, long shots (Far Shot).
 [Serializable]
-public class FiredBeyondCondition : HitCondition
+public class FiredBeyondCondition : PositionCondition
 {
     [SerializeField] private float range = 6f;
 
-    public override float Amount(Attack attack, IHittable target) =>
+    protected override float AmountFrom(Attack attack, IHittable target) =>
         attack.DistanceTo(target) >= range ? 1f : 0f;
 }
 
 // Counts once per unit the attack flew to what it hits: per-unit damage (Long Barrel). A negative modifier falls off
 // with distance.
 [Serializable]
-public class FiredDistanceCondition : HitCondition
+public class FiredDistanceCondition : PositionCondition
 {
-    public override float Amount(Attack attack, IHittable target) => attack.DistanceTo(target);
+    protected override float AmountFrom(Attack attack, IHittable target) => attack.DistanceTo(target);
 }
 
 // Measured against the weapon's range when it fired (Point Blank): counts fully within a share of the range, then less
 // and less, down to atRangeEnd at the range's end, and stays there beyond it. A negative atRangeEnd turns the bonus
 // into a penalty for long shots. Nothing for attacks without a weapon.
 [Serializable]
-public class RangeFalloffCondition : HitCondition
+public class RangeFalloffCondition : PositionCondition
 {
     [SerializeField, Range(0f, 1f)] private float fullWithin = 0.4f;
     [SerializeField] private float atRangeEnd = -0.5f;
 
-    public override float Amount(Attack attack, IHittable target)
+    protected override float AmountFrom(Attack attack, IHittable target)
     {
         if (attack.FiredRange <= 0f)
             return 0f;
@@ -141,72 +144,46 @@ public class DebuffKindsCondition : HitCondition
 // Counts for how slowly the attacking ship flew when the attack was fired: fully up to a third of its cruising speed,
 // falling to 0 at full speed (Steady Aim).
 [Serializable]
-public class FiredSlowlyCondition : HitCondition
+public class FiredSlowlyCondition : ShotCondition
 {
-    public override float Amount(Attack attack, IHittable target) =>
-        1f - Mathf.InverseLerp(1f / 3f, 1f, attack.FiredSpeed);
-}
-
-// A percent of something, as true damage: the modifier's Flat is that percent (Flat 4 is 4% of the target's max
-// hull). True damage comes after every multiplier and lands as it is, so no modifier changes it: not damage
-// percents, damage taken, damage types, or resistances (user, 2026-12-16: "a percent part with enough multipliers
-// would oneshot everything"; "lets keep those bonuses unaffected by modifiers. we can call that 'true damage'").
-[Serializable]
-public abstract class PercentOfCondition : HitCondition
-{
-    public override float Amount(Attack attack, IHittable target) => Whole(attack, target) / 100f;
-    public override int Step => TrueDamageStep;
-
-    // What the percent is of.
-    protected abstract float Whole(Attack attack, IHittable target);
-}
-
-// Always holds, and its modifier is true damage: the modifier's Flat is added after every multiplier, so nothing
-// changes it (reflected damage; user, 2026-12-16).
-[Serializable]
-public class TrueDamageCondition : HitCondition
-{
-    public override float Amount(Attack attack, IHittable target) => 1f;
-    public override int Step => TrueDamageStep;
+    public override float Amount(Attack attack) => 1f - Mathf.InverseLerp(1f / 3f, 1f, attack.FiredSpeed);
 }
 
 // A percent of the target's max hull.
 [Serializable]
-public class TargetMaxHullCondition : PercentOfCondition
+public class TargetMaxHullCondition : HitCondition
 {
-    protected override float Whole(Attack attack, IHittable target) => target.MaxHull;
+    public override float Amount(Attack attack, IHittable target) => target.MaxHull / 100f;
 }
 
 // A percent of the target's active shields.
 [Serializable]
-public class TargetShieldsCondition : PercentOfCondition
+public class TargetShieldsCondition : HitCondition
 {
-    protected override float Whole(Attack attack, IHittable target) => target.Shields;
+    public override float Amount(Attack attack, IHittable target) => target.Shields / 100f;
 }
 
 // A percent of the max shields of the ship a blast went off at (Attack.Origin): Unstable Shields' burst, from the
 // enemy whose shields broke. Nothing for attacks without one, so on a weapon's own shots it adds nothing.
 [Serializable]
-public class OriginMaxShieldsCondition : PercentOfCondition
+public class OriginMaxShieldsCondition : ShotCondition
 {
-    protected override float Whole(Attack attack, IHittable target) =>
-        attack.Origin != null ? attack.Origin.MaxShields : 0f;
+    public override float Amount(Attack attack) => attack.Origin != null ? attack.Origin.MaxShields / 100f : 0f;
 }
 
 // A percent of the attacking ship's own max hull (Crushing Weight's rams). Nothing once the attacker is gone.
 [Serializable]
-public class AttackerMaxHullCondition : PercentOfCondition
+public class AttackerMaxHullCondition : ShotCondition
 {
-    protected override float Whole(Attack attack, IHittable target) =>
-        attack.Attacker != null ? attack.Attacker.MaxHull : 0f;
+    public override float Amount(Attack attack) => attack.Attacker != null ? attack.Attacker.MaxHull / 100f : 0f;
 }
 
 // Backstab, a critical hit: the hit comes from within the attack's backstab angle of straight above the target, its
-// back (enemies face down). A hit from the target's own position (damage over time) never does.
+// back (enemies face down). A hit from the target's own position never does.
 [Serializable]
-public class FromBehindCondition : HitCondition
+public class FromBehindCondition : PositionCondition
 {
-    public override float Amount(Attack attack, IHittable target)
+    protected override float AmountFrom(Attack attack, IHittable target)
     {
         Vector2 offset = attack.From - (Vector2)target.transform.position;
         return offset.sqrMagnitude > 0.0001f && Vector2.Angle(Vector2.up, offset) < attack.Stats.BackstabAngle

@@ -33,6 +33,9 @@ public class Projectile : MonoBehaviour
     private float ricochetChance;
     private float ricochetRange;
     private readonly HashSet<IHittable> struck = new HashSet<IHittable>();
+    // What the hazard zone's ticks hit with, made by the weapon as it fires, as the shot's attack is; null without a
+    // zone.
+    private Attack hazardAttack;
 
     protected virtual void Awake()
     {
@@ -47,6 +50,7 @@ public class Projectile : MonoBehaviour
             rb.linearVelocity = direction * speed;
 
         Attack = sourceModule.CreateAttack(transform.position);
+        hazardAttack = hazardPrefab != null ? hazardPrefab.CreateAttack(sourceModule) : null;
         ConfigurePiercing(sourceModule.Piercing);
         ricochetChance = sourceModule.RicochetChance / 100f;
         ricochetRange = sourceModule.RicochetRange;
@@ -108,9 +112,9 @@ public class Projectile : MonoBehaviour
     // After an explosion: leaves the shot's hazard zone, if it has one, over the blast.
     protected void LeaveHazard(Explosion explosion)
     {
-        if (hazardPrefab != null)
+        if (hazardAttack != null)
             Instantiate(hazardPrefab, explosion.transform.position, Quaternion.identity)
-                .Initialize(Attack, explosion.BlastRadius, gameObject.layer);
+                .Initialize(hazardAttack, explosion.BlastRadius, gameObject.layer);
     }
 
     // Each hit spends a pierce charge; the hit after the last one ends the shot.

@@ -9,7 +9,8 @@ public enum TriggerMode
     WhenStarts = 0, // The condition starts to hold: shields just went down.
     WhileHolds = 1, // Whenever it holds and the cooldown is ready: a kill streak that keeps going keeps a buff up.
     EachEvent = 2,  // Once per event of an event condition (each kill, each hull hit), several in one frame included.
-    LethalHit = 3,  // A hit that would destroy the ship, if the condition (optional) holds. Firing cancels it.
+    LethalHit = 3,  // Damage that would destroy the ship (a hit, or a tick of lingering damage), if the condition
+                    // (optional) holds. Firing cancels it.
     BlockHit = 4    // Any hit about to land, if the condition (optional) holds, except lingering damage (damage over
                     // time, hazard zones). Firing cancels the whole hit: no damage, effects, or push.
 }

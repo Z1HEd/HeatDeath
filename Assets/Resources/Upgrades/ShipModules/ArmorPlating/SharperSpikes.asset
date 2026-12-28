@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Sharper Spikes
   key: upgrade.armorplating.sharperspikes
-  description: Another 5% of hull damage is dealt back to the attacker
+  description: Hits on the hull deal another 5% back to the attacker
   boundModule: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 807c29afd16846ee9f32127b1b997938, type: 2}

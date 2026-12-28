@@ -45,6 +45,7 @@ MonoBehaviour:
         - {fileID: 11400000, guid: 69e6dfaa9f2c4564198e1eb8d225a1ce, type: 2}
         condition:
           rid: 2000
+        trueDamage: 1
     - rid: 2000
       type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
       data:

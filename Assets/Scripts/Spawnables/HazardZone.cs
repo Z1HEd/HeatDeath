@@ -1,36 +1,41 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A lingering area left by an explosive shot (Nuke's toxic cloud). Every 0.5 s it hits each enemy inside with a share
-// of its max hull as true damage, credited to the weapon that fired. It hurts enemies only and fades out over its
-// life.
+// A lingering area left by an explosive shot (Nuke's toxic cloud, the Cinder's slag). Each tick it hits every enemy
+// inside with the attack the weapon made from its stats when it fired, credited to that weapon: lingering damage, like
+// damage over time (DamageOverTimeEffect), under the weapon's plain modifiers and not its hit bonuses. It hurts enemies
+// only and fades out over its life.
 // The prefab's sprite is a circle 1 unit across; the zone scales it to its radius.
 public class HazardZone : MonoBehaviour
 {
     [SerializeField] private float duration = 4f;
-    [Tooltip("Percent of each enemy's max hull per second.")]
-    [SerializeField] private float percentMaxHullPerSecond = 2f;
+    [Tooltip("Damage is per second, with its own damage types. Knockback and backstab angle do nothing: a tick never " +
+             "pushes and comes from nowhere.")]
+    [SerializeField] private HitterStats hitterStats = new HitterStats(0f, 0f);
     [Tooltip("The zone's radius as a share of the blast that left it.")]
     [SerializeField] private float radiusOfBlast = 1f;
     [Tooltip("Seconds the cloud takes to spread from half size and thicken after the blast. Looks only: it hurts at " +
              "its full radius from the start.")]
     [SerializeField] private float spreadTime = 0.6f;
 
-    // Credited to the attack that left it.
-    private ModuleDefinition source;
-    private Ship attacker;
+    private Attack attack;
     private float radius;
     private int targetMask;
     private float age;
-    private DamageTicks ticks;
+    // Time since the last tick.
+    private float sinceTick;
     private SpriteRenderer spriteRenderer;
     private Color baseColor;
     private readonly HashSet<IHittable> hitThisTick = new();
 
+    // What its ticks hit with, made by the weapon as it fires (Projectile), as the shot's own attack is.
+    public Attack CreateAttack(WeaponModule weapon) =>
+        Attack.ForTicks(hitterStats.ResolvedUnder(weapon.Modifiers.WithoutHitBonuses()), weapon);
+
+    // attack: from CreateAttack. The zone keeps its own copy.
     public void Initialize(Attack attack, float blastRadius, int detectLayer)
     {
-        source = attack.Source;
-        attacker = attack.Attacker;
+        this.attack = attack.Copy();
         radius = blastRadius * radiusOfBlast;
         // The shot's detect layer is two above the layer of the ships it hits, as for explosions.
         targetMask = 1 << (detectLayer - 2);
@@ -42,7 +47,8 @@ public class HazardZone : MonoBehaviour
 
     private void Update()
     {
-        for (int due = ticks.Advance(Time.deltaTime, duration - age); due > 0; due--)
+        for (int due = DamageOverTimeEffect.TicksIn(ref sinceTick, Mathf.Min(Time.deltaTime, duration - age));
+             due > 0; due--)
             Tick();
 
         age += Time.deltaTime;
@@ -64,13 +70,8 @@ public class HazardZone : MonoBehaviour
         foreach (var collider in Physics2D.OverlapCircleAll(transform.position, radius, targetMask))
         {
             var target = collider.GetComponent<IHittable>();
-            if (target == null || target.IsDead || !hitThisTick.Add(target))
-                continue;
-
-            // Fired from the target's own position: no backstab, no knockback, no distance bonus.
-            Vector2 at = target.transform.position;
-            target.TakeHit(Attack.PercentOfMaxHull(percentMaxHullPerSecond * DamageTicks.Interval, source, attacker,
-                at));
+            if (target != null && !target.IsDead && hitThisTick.Add(target))
+                attack.ReportHit(target, target.TakeHit(attack));
         }
     }
 }

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Blast Plating
   key: upgrade.armorplating.blastplating
-  description: 12% less damage from explosions
+  description: 12% less damage from explosive weapons
   boundModule: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
   role: 0
   evolutionPath: {fileID: 0}

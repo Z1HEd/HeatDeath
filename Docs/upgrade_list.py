@@ -18,7 +18,7 @@ ROLES = ["Base", "Evolution", "Infinite", "Evolved"]
 STACKING = {1: "stacks raise duration", 2: "stacks raise strength and duration", 3: "not scaled by stacks"}
 # TriggerEffect.mode (TriggerMode): when it fires.
 TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on each event",
-                 "on a lethal hit (left at 1 hull)", "on a hit about to land (blocks it: no damage, effects, or push)"]
+                 "on lethal damage (left at 1 hull)", "on a hit about to land (blocks it: no damage, effects, or push)"]
 # ModuleEventCondition.kind (ModuleEvent): what the module counts.
 MODULE_EVENTS = ["event", "shot", "kill"]
 # DamagedCondition.part (DamagedPart): what the hit took.
@@ -189,13 +189,13 @@ def describe_condition(condition, names):
     if kind == "DebuffKindsCondition":
         return f"per kind of debuff on the target beyond the first (up to {data.get('maxCounted', '2')})"
     if kind == "TargetMaxHullCondition":
-        return "per 100 max hull of the target (a percent of it, as true damage)"
+        return "per 100 max hull of the target (a percent of it)"
     if kind == "TargetShieldsCondition":
-        return "per 100 active shields of the target (a percent of them, as true damage)"
+        return "per 100 active shields of the target (a percent of them)"
     if kind == "AttackerMaxHullCondition":
-        return "per 100 max hull of the attacker (a percent of it, as true damage)"
+        return "per 100 max hull of the attacker (a percent of it)"
     if kind == "OriginMaxShieldsCondition":
-        return "per 100 max shields of the ship a blast went off at (a percent of them, as true damage; none on shots)"
+        return "per 100 max shields of the ship a blast went off at (a percent of them; none on shots)"
     if kind == "TargetAboveCondition":
         return f"against targets above {number(data.get('share', '0.5')) * 100:g}% of their hull and shields"
     if kind == "TargetDebuffedCondition":
@@ -245,9 +245,11 @@ def describe_effect(rid, refs, names):
         fading = ", fading one at a time" if int(data.get("stacksFadeOneByOne", 0)) else ""
         per_stack = (f"per stack (each repeat adds one, up to {data.get('maxStacks', '5')}{fading}),"
                      if int(data.get("isStackable", 0)) else "")
+        # StatModifierEffect.trueDamage: added after every multiplier, so nothing changes it.
+        true_damage = "as true damage" if int(data.get("trueDamage", 0)) else ""
         return join(tags, stat, describe_modifier(data.get("statModifier", {})), per_stack,
                     describe_modifier(data.get("perLevel", {}), " per level"),
-                    describe_condition(condition, names) if condition else "", timed)
+                    describe_condition(condition, names) if condition else "", true_damage, timed)
     if kind == "BuffEffectsEffect":
         return join(tags, f"buff: {nested('effects')}")
     if kind == "DelayedEffect":
@@ -303,23 +305,29 @@ def describe_effect(rid, refs, names):
         return join(f"tethers the {data.get('count', '2')} nearest allies within {number(data.get('reach', '4')):g} units,"
                     f" pulled {number(data.get('pull', '1')):g} units in", timed)
     if kind == "DamageOverTimeEffect":
-        return join(f"damage over time {number(data.get('percentMaxHullPerSecond', '1')):g}% of max hull per second", timed)
+        # Its kind (EffectKind), its HitterStats' damage per second (under the module's plain modifiers), and its own
+        # bonuses (built-in effects: a percent of max hull per second).
+        per_second = number(data.get("hitterStats", {}).get("damage", {}).get("baseValue", "0"))
+        kind_name = names.asset(data["kind"]) if guid_of(data.get("kind")) else "no kind"
+        bonuses = nested("builtInEffects")
+        parts = [f"{per_second:g} damage per second" if per_second else "",
+                 f"per second: {bonuses}" if bonuses else ""]
+        return join(f"damage over time ({kind_name})", ", ".join(p for p in parts if p), timed)
     if kind == "ChainJumpEffect":
         return join(f"when it ends ({timed.removeprefix('for ')}) or the ship dies:" if timed else "when the ship dies:",
                     f"jumps to the nearest ally within {number(data.get('reach', '3')):g} units and hands it the module's"
                     f" on-hit effects, up to {data.get('maxJumps', '2')} jumps, never the same ship twice")
     if kind == "ExplodeEffect":
-        blast = data.get("explosion", {})
-        hitter = blast.get("hitterStats", {})
+        hitter = data.get("hitterStats", {})
 
         def base(key):
-            return number((blast if key == "diameter" else hitter).get(key, {}).get("baseValue", "0"))
+            return number(hitter.get(key, {}).get("baseValue", "0"))
         hits = [f"{base('damage')} damage" if base("damage") else "",
                 f"knockback {base('knockback')}" if base("knockback") else ""]
         hits = ", ".join(hit for hit in hits if hit) or "no damage"
         # The module's on-hit effects come with it (ModuleBase.EmitHitEffects), next to its own.
         extra = nested("hitEffects")
-        return join(f"blast {base('diameter')} across ({hits}), with the module's on-hit effects",
+        return join(f"blast {number(data.get('diameter', '1')):g} across ({hits}), with the module's on-hit effects",
                     f"and: {extra}" if extra else "")
     fields = ", ".join(f"{k} {v}" for k, v in data.items()
                        if k != "duration" and not isinstance(v, (dict, list)))

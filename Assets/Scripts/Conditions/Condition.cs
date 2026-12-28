@@ -10,21 +10,33 @@ public abstract class Condition {}
 [Serializable]
 public abstract class HitCondition : Condition
 {
-    // The steps a stat read for a hit goes through, in order (ScalarStat.For). Each adds its flats to the value so
-    // far, then multiplies it by its percents. Most modifiers are in the first. True damage, a percent of something
-    // (PercentOfCondition), comes after every multiplier, so nothing modifies it (user).
-    public const int FirstStep = 0;
-    public const int TrueDamageStep = 1;
-    public const int LastStep = TrueDamageStep;
-
     // How much the modifier counts for this hit: 0 when the condition doesn't hold, 1 when it does, or an amount
     // (units of distance, enemies hit before, the share of hull missing).
     public abstract float Amount(Attack attack, IHittable target);
 
-    // The step its modifier belongs to.
-    public virtual int Step => FirstStep;
-
     public bool Holds(Attack attack, IHittable target) => Amount(attack, target) > 0f;
+}
+
+// A hit condition that reads only the attack as it's fired (the attacker, how fast it flew, where a blast went off),
+// never the target, so its modifier is worked out once when the attack is made (ScalarStat.FiredBy; user: "things that
+// are on-shot are precomputed, things that are on-hit stay as conditions").
+[Serializable]
+public abstract class ShotCondition : HitCondition
+{
+    public abstract float Amount(Attack attack);
+
+    public sealed override float Amount(Attack attack, IHittable target) => Amount(attack);
+}
+
+// A hit condition about where the hit comes from: distances, from behind. Lingering damage (damage over time, hazard
+// zones) has no place it comes from (user: "a tick of fire dot doesnt have a source location"), so it never counts.
+[Serializable]
+public abstract class PositionCondition : HitCondition
+{
+    protected abstract float AmountFrom(Attack attack, IHittable target);
+
+    public sealed override float Amount(Attack attack, IHittable target) =>
+        attack.Lingering ? 0f : AmountFrom(attack, target);
 }
 
 // Checked against the ship that has the effect: when its effects are recalculated, and every frame by EffectManager,

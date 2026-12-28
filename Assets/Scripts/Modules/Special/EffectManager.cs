@@ -128,8 +128,10 @@ public class EffectManager : MonoBehaviour
         shouldRecalculate = true;
     }
 
-    // On-hit effects. A repeat of one the ship has (a copy of the same asset effect at the same strength) only extends
-    // it, so it keeps running: a DOT keeps its ticks. Effects in the same slot (SharesSlotWith) don't stack: the
+    // On-hit effects. One the ship already has (Effect.IsSameEffectAs: a copy of the same asset effect, or damage over
+    // time of the same kind) is replaced by a stronger one, which keeps its stacks; anything else only extends it, so
+    // it keeps running (a DOT keeps its ticks), and adds a stack if it's stackable (user: "only stronger effect
+    // replaces, anything else extends"). Different effects in the same slot (SharesSlotWith) don't stack: the
     // strongest applies, the first of equals, and the others wait with their time running and take over when it
     // ends. Effects that owners hold stack: see SetEffects.
     public void AddHitEffect(Effect effect)
@@ -139,19 +141,35 @@ public class EffectManager : MonoBehaviour
 
         foreach (var current in hitEffects)
         {
-            if (current.Template == effect.Template && IsEquallyStrong(current, effect))
+            if (!current.IsSameEffectAs(effect))
+                continue;
+            if (effect.IsAtLeastAsStrongAs(current) && !current.IsAtLeastAsStrongAs(effect))
             {
-                // A new stack changes its strength (a mark).
-                int stacks = current.Stacks;
-                current.OnRepeated(effect);
-                if (current.Stacks != stacks)
-                    shouldRecalculate = true;
+                Replace(current, effect);
                 return;
             }
+            // A new stack changes its strength (a mark).
+            int stacks = current.Stacks;
+            current.OnRepeated(effect);
+            if (current.Stacks != stacks)
+                shouldRecalculate = true;
+            return;
         }
 
         hitEffects.Add(effect);
         AddEffect(effect);
+        UpdateWaiting();
+    }
+
+    // A stronger copy takes the old one's place, and its stacks (user: "the replacement keeps the old stack count").
+    // The hit that brought it still adds its own stack, as a repeat would.
+    private void Replace(Effect old, Effect stronger)
+    {
+        stronger.TakeStacksFrom(old);
+        stronger.AddStack();
+        RemoveEffect(old);
+        hitEffects.Add(stronger);
+        AddEffect(stronger);
         UpdateWaiting();
     }
 

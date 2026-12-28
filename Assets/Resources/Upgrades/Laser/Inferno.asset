@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Inferno
   key: upgrade.laser.inferno
-  description: 'Burns set the enemy on fire for 2 s: 0.5%/stack of its max hull per second'
+  description: 'Burns set the enemy on fire for 2 s: 5/stack damage per second'
   boundModule: {fileID: 11400000, guid: eac5fc4af100cc34b8ee896e3cf22781, type: 2}
   role: 3
   evolutionPath: {fileID: 0}
@@ -52,7 +52,29 @@ MonoBehaviour:
           minValue: 0
         stacking: 0
         isDebuff: 1
-        percentMaxHullPerSecond: 0.5
+        kind: {fileID: 11400000, guid: 72f8e5c8709d4e4687ed6144627e1c0c, type: 2}
+        hitterStats:
+          damage:
+            currentValue: 0
+            baseValue: 5
+            minValue: 0
+          shieldDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          hullDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          knockback:
+            currentValue: 0
+            baseValue: 0
+            minValue: 0
+          backstabAngle:
+            currentValue: 0
+            baseValue: 90
+            minValue: 0
+        builtInEffects: []
     - rid: 1002
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
       data:

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: NaniteBombs
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Nanite Bombs
-  description: Blasts briefly stun and leave nanites that eat 2% of the target's max hull per second.
+  description: Blasts briefly stun and leave nanites dealing 8 damage per second for 4 s, stacking up to 3 times.
   evolvedPrefab: {fileID: 2658622645487082905, guid: 1d8ce0c15f4b4630bac69dd68d3bd0f5, type: 3}

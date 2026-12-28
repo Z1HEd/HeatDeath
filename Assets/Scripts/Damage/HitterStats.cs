@@ -63,7 +63,38 @@ public class HitterStats
     public HitterStats Copy() => new HitterStats(damage.Copy(), shieldDamage.Copy(), hullDamage.Copy(),
         knockback.Copy(), backstabAngle.Copy());
 
-    // This damage, typeless, with no push (reflection, damage over time).
+    // The same for one attack, with what's known when it's fired worked out (ScalarStat.FiredBy). Itself when nothing
+    // is, so most attacks share one.
+    public HitterStats FiredBy(Attack attack)
+    {
+        ScalarStat firedDamage = damage.FiredBy(attack), firedShield = shieldDamage.FiredBy(attack),
+            firedHull = hullDamage.FiredBy(attack), firedKnockback = knockback.FiredBy(attack),
+            firedAngle = backstabAngle.FiredBy(attack);
+        if (firedDamage == damage && firedShield == shieldDamage && firedHull == hullDamage &&
+            firedKnockback == knockback && firedAngle == backstabAngle)
+            return this;
+        return new HitterStats(firedDamage, firedShield, firedHull, firedKnockback, firedAngle);
+    }
+
+    // The same with its base damage times as much: an effect's strength (damage over time, sized per upgrade stack).
+    public HitterStats DamageTimes(float times) => new HitterStats(
+        new ScalarStat(damage.Type, damage.BaseValue * times, damage.MinValue), shieldDamage.Copy(), hullDamage.Copy(),
+        knockback.Copy(), backstabAngle.Copy());
+
+    // Resolved under these modifiers instead of its owner's, for stats that belong to a shared definition (a blast an
+    // effect releases, lingering damage), which are never recalculated in place.
+    public HitterStats ResolvedUnder(StatModifiers modifiers)
+    {
+        HitterStats copy = Copy();
+        copy.damage.Recalculate(modifiers);
+        copy.shieldDamage.Recalculate(modifiers);
+        copy.hullDamage.Recalculate(modifiers);
+        copy.knockback.Recalculate(modifiers);
+        copy.backstabAngle.Recalculate(modifiers);
+        return copy.Resolved();
+    }
+
+    // This damage, typeless, with no push (reflection, Discharge).
     public static HitterStats Typeless(ScalarStat damage) =>
         new HitterStats(damage, TypelessDamage, TypelessDamage, NoKnockback, AnywhereAbove);
 

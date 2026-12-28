@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Indestructible
   key: upgrade.bulwark.indestructible
-  description: Once every 45 s, a hit that would destroy you leaves you at 1 hull, repairs 25% of max hull, and starts
-    invincibility, even while it recharges
+  description: Once every 45 s, damage that would destroy you leaves you at 1 hull, repairs 25% of max hull, and
+    starts invincibility, even while it recharges
   boundModule: {fileID: 11400000, guid: 24ceecfe48544c53ac078d3502238212, type: 2}
   role: 3
   evolutionPath: {fileID: 0}

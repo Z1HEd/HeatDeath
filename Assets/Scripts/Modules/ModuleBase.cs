@@ -43,7 +43,7 @@ public abstract class ModuleBase: MonoBehaviour
     private readonly List<TargetPriority> grantedTargetPriorities = new List<TargetPriority>();
     private readonly List<IStat> collectedStats = new List<IStat>();
     private readonly HashSet<StatType> warnedHitModifiers = new HashSet<StatType>();
-    private bool warnedTrueDamagePercent;
+    private bool warnedTrueDamage;
 
     protected virtual void Awake()
     {
@@ -92,20 +92,21 @@ public abstract class ModuleBase: MonoBehaviour
     // Combines with the stat's other modifiers: flats add, percents multiply.
     public void AddModifier(StatType stat, StatModifier modifier) => currentModifiers.Add(stat, modifier);
 
-    // A modifier that counts for each hit as much as its condition says. Only stats read per hit count it, so on any
-    // other stat it would do nothing: that's a content error, logged once per stat. So is a Percent on a percent of
-    // something (true damage, a Flat), logged once: it would multiply the whole damage into true damage.
-    public void AddHitModifier(StatType stat, HitCondition condition, StatModifier modifier)
+    // A modifier that counts for each hit as much as its condition says (fully without one), or true damage. Only
+    // stats read per hit count it, so on any other stat it would do nothing: that's a content error, logged once per
+    // stat. So is true damage that isn't a Damage Flat, logged once: a Percent would multiply the whole damage into
+    // true damage, and on another stat nothing reads it apart.
+    public void AddHitModifier(StatType stat, HitCondition condition, StatModifier modifier, bool trueDamage = false)
     {
         if (!PerHitStats.Contains(stat) && warnedHitModifiers.Add(stat))
             Debug.LogWarning($"{name}: {stat} isn't read per hit, so modifiers with a hit condition do nothing on it", this);
-        if (condition is PercentOfCondition && modifier.Percent != 0f && !warnedTrueDamagePercent)
+        if (trueDamage && (stat != StatType.Damage || modifier.Percent != 0f) && !warnedTrueDamage)
         {
-            warnedTrueDamagePercent = true;
-            Debug.LogWarning($"{name}: a {condition.GetType().Name} is true damage, set as a Flat; its Percent " +
-                             "would turn the whole damage into true damage", this);
+            warnedTrueDamage = true;
+            Debug.LogWarning($"{name}: true damage is a Damage Flat; on {stat} with Percent {modifier.Percent} it " +
+                             "does nothing or turns the whole damage into true damage", this);
         }
-        currentModifiers.AddForHits(stat, condition, modifier);
+        currentModifiers.AddForHits(stat, condition, modifier, trueDamage);
     }
 
     // A number an effect hands out on this module's behalf (a trigger's cooldown, a repair's share), under the same

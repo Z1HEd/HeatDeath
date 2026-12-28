@@ -160,12 +160,10 @@ public class Ship : MonoBehaviour, IHittable
             return default;
 
         DamageTaken taken = coreModule.ApplyDamage(attack);
-        if (taken.Shields > 0f)
-            RecordHit(DamagedPart.Shields);
-        if (taken.Hull > 0f)
-            RecordHit(DamagedPart.Hull);
-        if (taken.Shields > 0f || taken.Hull > 0f)
-            RecordHit(DamagedPart.Any);
+        // A tick of lingering damage isn't a hit (user, 2026-12-27): it doesn't count toward hit conditions (under
+        // fire, damaged) or flash the hull. It still deals its damage and kills.
+        if (!attack.Lingering)
+            RecordHits(taken);
         if (coreModule.CurrentHealth <= 0f)
         {
             // The attacker may be gone by now (a shot still flying, damage over time).
@@ -175,7 +173,7 @@ public class Ship : MonoBehaviour, IHittable
             return taken;
         }
 
-        if (taken.Hull > 0f || taken.ShieldsBroken)
+        if (!attack.Lingering && (taken.Hull > 0f || taken.ShieldsBroken))
         {
             if (flashRoutine != null)
                 StopCoroutine(flashRoutine);
@@ -184,6 +182,16 @@ public class Ship : MonoBehaviour, IHittable
         ApplyHitEffects(attack);
         ApplyKnockback(push, attack.Stats.Knockback.For(attack, this));
         return taken;
+    }
+
+    private void RecordHits(in DamageTaken taken)
+    {
+        if (taken.Shields > 0f)
+            RecordHit(DamagedPart.Shields);
+        if (taken.Hull > 0f)
+            RecordHit(DamagedPart.Hull);
+        if (taken.Shields > 0f || taken.Hull > 0f)
+            RecordHit(DamagedPart.Any);
     }
 
     private void RecordHit(DamagedPart part)

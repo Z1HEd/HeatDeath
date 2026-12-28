@@ -130,6 +130,7 @@ MonoBehaviour:
         targetTags: []
         condition:
           rid: 1001
+        trueDamage: 1
     - rid: 1001
       type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
       data:

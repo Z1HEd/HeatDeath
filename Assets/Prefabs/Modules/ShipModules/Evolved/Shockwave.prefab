@@ -76,6 +76,7 @@ MonoBehaviour:
         targetTags: []
         condition:
           rid: 1101
+        trueDamage: 1
     - rid: 1101
       type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
       data:
@@ -161,32 +162,28 @@ MonoBehaviour:
       type: {class: ExplodeEffect, ns: , asm: Assembly-CSharp}
       data:
         isDebuff: 1
-        explosion:
-          prefab: {fileID: 5675550285233396970, guid: 3a228cbda7b267348aea17b2327d9602, type: 3}
-          diameter:
+        blastPrefab: {fileID: 5675550285233396970, guid: 3a228cbda7b267348aea17b2327d9602, type: 3}
+        diameter: 6
+        hitterStats:
+          damage:
             currentValue: 0
-            baseValue: 6
-            minValue: 0.01
-          hitterStats:
-            damage:
-              currentValue: 0
-              baseValue: 0
-              minValue: 0
-            shieldDamage:
-              currentValue: 0
-              baseValue: 1
-              minValue: -1
-            hullDamage:
-              currentValue: 0
-              baseValue: 1
-              minValue: -1
-            knockback:
-              currentValue: 0
-              baseValue: 10
-              minValue: 0
-            backstabAngle:
-              currentValue: 0
-              baseValue: 90
-              minValue: 0
-          detectLayer: 9
+            baseValue: 0
+            minValue: 0
+          shieldDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          hullDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          knockback:
+            currentValue: 0
+            baseValue: 10
+            minValue: 0
+          backstabAngle:
+            currentValue: 0
+            baseValue: 90
+            minValue: 0
+        detectLayer: 9
         hitEffects: []

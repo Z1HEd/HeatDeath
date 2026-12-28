@@ -5168,34 +5168,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExplosionAbility
   moduleDefinition: {fileID: 11400000, guid: 565a7d857e724fd28a899d399ea1f732, type: 2}
-  explosion:
-    prefab: {fileID: 5675550285233396970, guid: bb1ad54bce2548d488f95a2e660fbb4e, type: 3}
-    diameter:
+  blastPrefab: {fileID: 5675550285233396970, guid: bb1ad54bce2548d488f95a2e660fbb4e, type: 3}
+  diameter:
+    currentValue: 0
+    baseValue: 6
+    minValue: 0.01
+  hitterStats:
+    damage:
       currentValue: 0
-      baseValue: 6
-      minValue: 0.01
-    hitterStats:
-      damage:
-        currentValue: 0
-        baseValue: 0
-        minValue: 0
-      shieldDamage:
-        currentValue: 0
-        baseValue: 1
-        minValue: -1
-      hullDamage:
-        currentValue: 0
-        baseValue: 1
-        minValue: -1
-      knockback:
-        currentValue: 0
-        baseValue: 0
-        minValue: 0
-      backstabAngle:
-        currentValue: 0
-        baseValue: 90
-        minValue: 0
-    detectLayer: 9
+      baseValue: 0
+      minValue: 0
+    shieldDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    hullDamage:
+      currentValue: 0
+      baseValue: 1
+      minValue: -1
+    knockback:
+      currentValue: 0
+      baseValue: 0
+      minValue: 0
+    backstabAngle:
+      currentValue: 0
+      baseValue: 90
+      minValue: 0
+  detectLayer: 9
   cooldown:
     currentValue: 0
     baseValue: 12

@@ -20,13 +20,24 @@ public sealed class StatModifiers
         plain[stat] = StatModifier.Combine(current, modifier);
     }
 
-    public void AddForHits(StatType stat, HitCondition condition, StatModifier modifier) =>
-        forHits.Add((stat, new HitModifier(condition, modifier)));
+    // Counted for each hit as much as the condition says (fully without one); true damage after every multiplier.
+    public void AddForHits(StatType stat, HitCondition condition, StatModifier modifier, bool trueDamage = false) =>
+        forHits.Add((stat, new HitModifier(condition, modifier, trueDamage)));
 
     public StatModifier Get(StatType stat)
     {
         plain.TryGetValue(stat, out StatModifier modifier);
         return modifier;
+    }
+
+    // A copy of the plain modifiers alone, for lingering damage, which isn't a hit (user: "hit bonuses shouldnt reach
+    // ticks"): its carrier adds its own bonuses to it (DamageOverTimeEffect).
+    public StatModifiers WithoutHitBonuses()
+    {
+        var copy = new StatModifiers();
+        foreach (var (stat, modifier) in plain)
+            copy.plain[stat] = modifier;
+        return copy;
     }
 
     // The stat's modifiers that have a hit condition, as a new array (never changed afterwards), or null for none.

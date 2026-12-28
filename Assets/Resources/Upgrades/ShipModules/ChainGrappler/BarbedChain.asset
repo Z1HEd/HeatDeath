@@ -62,4 +62,54 @@ MonoBehaviour:
           minValue: 0
         stacking: 0
         isDebuff: 1
-        percentMaxHullPerSecond: 2
+        kind: {fileID: 11400000, guid: c4c6dec876f24713805f04107bf5b09d, type: 2}
+        hitterStats:
+          damage:
+            currentValue: 0
+            baseValue: 0
+            minValue: 0
+          shieldDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          hullDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          knockback:
+            currentValue: 0
+            baseValue: 0
+            minValue: 0
+          backstabAngle:
+            currentValue: 0
+            baseValue: 90
+            minValue: 0
+        builtInEffects:
+        - rid: 1003
+    - rid: 1003
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        isDebuff: 1
+        stat: 6
+        statModifier:
+          Flat: 2
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags: []
+        condition:
+          rid: 1004
+        trueDamage: 1
+    - rid: 1004
+      type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
+      data:

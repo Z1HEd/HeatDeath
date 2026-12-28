@@ -70,34 +70,30 @@ MonoBehaviour:
           minValue: 0
         stacking: 0
         isDebuff: 1
-        explosion:
-          prefab: {fileID: 5675550285233396970, guid: bb1ad54bce2548d488f95a2e660fbb4e, type: 3}
-          diameter:
+        blastPrefab: {fileID: 5675550285233396970, guid: bb1ad54bce2548d488f95a2e660fbb4e, type: 3}
+        diameter: 4
+        hitterStats:
+          damage:
             currentValue: 0
-            baseValue: 4
-            minValue: 0.01
-          hitterStats:
-            damage:
-              currentValue: 0
-              baseValue: 0
-              minValue: 0
-            shieldDamage:
-              currentValue: 0
-              baseValue: 1
-              minValue: -1
-            hullDamage:
-              currentValue: 0
-              baseValue: 1
-              minValue: -1
-            knockback:
-              currentValue: 0
-              baseValue: 0
-              minValue: 0
-            backstabAngle:
-              currentValue: 0
-              baseValue: 90
-              minValue: 0
-          detectLayer: 9
+            baseValue: 0
+            minValue: 0
+          shieldDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          hullDamage:
+            currentValue: 0
+            baseValue: 1
+            minValue: -1
+          knockback:
+            currentValue: 0
+            baseValue: 0
+            minValue: 0
+          backstabAngle:
+            currentValue: 0
+            baseValue: 90
+            minValue: 0
+        detectLayer: 9
         hitEffects: []
         hitLook: {fileID: 0}
     - rid: 1004
@@ -120,6 +116,7 @@ MonoBehaviour:
         - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
         condition:
           rid: 1005
+        trueDamage: 1
     - rid: 1005
       type: {class: OriginMaxShieldsCondition, ns: , asm: Assembly-CSharp}
       data:

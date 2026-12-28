@@ -7,8 +7,9 @@ using UnityEngine;
 // (a blast takes the missile's), so two carriers never change one attack.
 public sealed class Attack
 {
-    // Damage, damage types, knockback, and backstab angle, resolved when it's made (HitterStats.Resolved). Stat
-    // modifiers with a hit condition are counted for each hit as it lands (ScalarStat.For).
+    // Damage, damage types, knockback, and backstab angle, resolved when it's made (HitterStats.Resolved), with what's
+    // known then worked out (HitterStats.FiredBy: the attacker's max hull, how fast it flew). Stat modifiers that need
+    // the target are counted for each hit as it lands (ScalarStat.For).
     public readonly HitterStats Stats;
     // Rolled for every hit; null for none.
     public readonly HitEffects Effects;
@@ -37,28 +38,32 @@ public sealed class Attack
     public float DamageScale = 1f;
     // The ship a blast went off at (ExplodeEffect), for damage that's a percent of it (OriginMaxShieldsCondition:
     // Unstable Shields' burst). Null for everything else.
-    public IHittable Origin;
-    // Damage that lingers on a target rather than one blow (damage over time, hazard zones): a hit block (Backlash)
-    // lets it through without being used up.
-    public bool Lingering { get; private set; }
+    public readonly IHittable Origin;
+    // Damage that lingers on a target rather than one blow (damage over time, hazard zones), set when it's made: it
+    // isn't a hit (Ship.TakeHit), comes from nowhere (PositionCondition), and a hit block (Backlash) lets it through
+    // without being used up.
+    public bool Lingering;
 
     public Attack(HitterStats stats, HitEffects effects, ModuleDefinition source, Ship attacker, WeaponModule weapon,
-        Vector2 firedFrom, float firedSpeed)
-        : this(stats, effects, source, attacker, weapon, firedFrom, firedSpeed, weapon != null ? weapon.Range : 0f) { }
+        Vector2 firedFrom, float firedSpeed, IHittable origin = null)
+        : this(stats, effects, source, attacker, weapon, firedFrom, firedSpeed, weapon != null ? weapon.Range : 0f,
+            origin) { }
 
     // Copies keep the range it was first fired with, even once the weapon is gone.
     private Attack(HitterStats stats, HitEffects effects, ModuleDefinition source, Ship attacker, WeaponModule weapon,
-        Vector2 firedFrom, float firedSpeed, float firedRange)
+        Vector2 firedFrom, float firedSpeed, float firedRange, IHittable origin)
     {
-        Stats = stats;
         Effects = effects;
         Source = source;
         Attacker = attacker;
         Weapon = weapon;
         FiredSpeed = firedSpeed;
         FiredRange = firedRange;
+        Origin = origin;
         FlownFrom = firedFrom;
         From = firedFrom;
+        // Last, since it reads the attack as fired. Copies get stats worked out already, so they stay the same.
+        Stats = stats.FiredBy(this);
     }
 
     // How far it flew to this target: everything before its last bounce, then straight from there to the target.
@@ -75,26 +80,26 @@ public sealed class Attack
     // True damage of a fixed amount: no modifier changes it. No knockback, no effects, no weapon. Still credited to its
     // source and attacker (reflection).
     public static Attack TrueDamage(float damage, ModuleDefinition source, Ship attacker, Vector2 from) =>
-        new Attack(HitterStats.Typeless(ScalarStat.TrueDamage(Always, damage)), null, source, attacker, null, from, 1f);
+        new Attack(HitterStats.Typeless(ScalarStat.TrueDamage(damage)), null, source, attacker, null, from, 1f);
 
-    // The same with a percent of the max hull of each target, lingering (damage over time, hazard zones).
-    public static Attack PercentOfMaxHull(float percent, ModuleDefinition source, Ship attacker, Vector2 from) =>
-        new Attack(HitterStats.Typeless(ScalarStat.TrueDamage(MaxHull, percent)), null, source, attacker, null, from,
-            1f) { Lingering = true };
-
-    private static readonly TrueDamageCondition Always = new TrueDamageCondition();
-    private static readonly TargetMaxHullCondition MaxHull = new TargetMaxHullCondition();
+    // What lingering damage (damage over time, a hazard zone) ticks with: its stats as resolved for it, credited to
+    // the module that handed it out, and to the weapon if it's one, so its kills count. Each tick deals a tick's share
+    // of the damage per second (DamageOverTimeEffect.TickInterval), which its carrier sets.
+    public static Attack ForTicks(HitterStats stats, ModuleBase module) =>
+        new Attack(stats, null, module.ModuleDefinition, module.Ship, module as WeaponModule,
+            module.transform.position, 1f) { DamageScale = DamageOverTimeEffect.TickInterval, Lingering = true };
 
     // A copy as it stands now, for something that carries it further.
-    public Attack Copy() => new Attack(Stats, Effects, Source, Attacker, Weapon, FlownFrom, FiredSpeed, FiredRange)
+    public Attack Copy() => new Attack(Stats, Effects, Source, Attacker, Weapon, FlownFrom, FiredSpeed, FiredRange,
+        Origin)
         {
-            FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale, Origin = Origin,
+            FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale,
             Lingering = Lingering
         };
 
     // The same attack fired again from elsewhere, with nothing hit or flown yet: Shock Field's blast from the ship.
     public Attack FiredAt(Vector2 at) => new Attack(Stats, Effects, Source, Attacker, Weapon, at, FiredSpeed,
-        FiredRange) { DamageScale = DamageScale };
+        FiredRange, Origin) { DamageScale = DamageScale, Lingering = Lingering };
 
     // Tells the weapon that sent it, if it still exists, what a hit took: it counts kills (Quick Reload, Tesla's
     // Discharge).

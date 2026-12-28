@@ -249,9 +249,9 @@ public class ShipCoreModule : ModuleBase
     {
         if (invincibility) return default;
 
-        // The damage in its steps (HitCondition.Step): the damage, which this ship's damage taken multiplies, and the
-        // true damage added after it, which nothing modifies (user). The attack's share (a Tesla jump, a clinch)
-        // scales both.
+        // The damage in its steps (HitModifier.Step): the damage, which this ship's damage taken multiplies, and the
+        // true damage added after it, which nothing modifies (user). The attack's share (a Tesla jump, a clinch, a
+        // tick) scales both.
         float damage = attack.Stats.Damage.For(attack, ship, out float trueDamage)
             * damageTakenMultiplier.For(attack, ship) * attack.DamageScale;
         trueDamage *= attack.DamageScale;
@@ -274,11 +274,12 @@ public class ShipCoreModule : ModuleBase
         if (healthBefore > 0f && health.CurrentValue <= 0f && ship.EffectManager.TrySaveFromDeath())
             health.AddCurrent(1f);
 
-        // The shields flash when they took the whole hit.
+        // The shields flash when they took the whole hit. A tick of lingering damage isn't a hit (user, 2026-12-27): no
+        // flash, and the recharge and repair delays don't restart, so damage over time doesn't hold shields down.
         bool shieldsGone = shields.CurrentValue <= 0f;
         if (shieldsGone)
             HideShield();
-        else if (toHull <= 0f && trueToHull <= 0f)
+        else if (!attack.Lingering && toHull <= 0f && trueToHull <= 0f)
         {
             StopAllCoroutines();
             StartCoroutine(FlashShield(attack.From));
@@ -289,10 +290,13 @@ public class ShipCoreModule : ModuleBase
             healthBefore > 0f && health.CurrentValue <= 0f);
         if (taken.Shields > 0f || taken.Hull > 0f)
         {
-            lastDamageTime = Time.time;
+            if (!attack.Lingering)
+                lastDamageTime = Time.time;
             OnDamageTaken?.Invoke(taken);
             OnAnyDamageTaken?.Invoke(ship, taken);
-            Reflect(taken);
+            // Only hits are reflected, not ticks of lingering damage (user, 2026-12-28).
+            if (!attack.Lingering)
+                Reflect(taken);
             // Reflected damage doesn't feed the reflecting ship's lifesteal.
             Ship attacker = attack.Attacker;
             if (!reflecting && attacker != null && attacker != ship && !attacker.IsDead && attacker.CoreModule != null)
