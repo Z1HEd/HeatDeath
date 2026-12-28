@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: Momentum
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Momentum
+  key: upgrade.missile.momentum
+  description: Hits deal +3%/stack damage per unit the missile flew
+  boundModule: {fileID: 11400000, guid: e5a9fd2dd18115740b0829833104fcfc, type: 2}
+  role: 0
+  evolutionPath: {fileID: 0}
+  rarity: 1
+  maxStacks: 3
+  evolvedForm: {fileID: 11400000, guid: d7688112b9404798b8b060561dc7520f, type: 2}
+  mutuallyExclusiveWith: []
+  effects:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
+        stat: 6
+        statModifier:
+          Flat: 0
+          Percent: 3
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4cdf19654488b534c884978c57188286, type: 2}
+        condition:
+          rid: 2000
+    - rid: 2000
+      type: {class: FiredDistanceCondition, ns: , asm: Assembly-CSharp}
+      data:

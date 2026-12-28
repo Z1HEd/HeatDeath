@@ -12,11 +12,7 @@ PrefabInstance:
       propertyPath: m_Name
       value: VacuumShell
       objectReference: {fileID: 0}
-    - target: {fileID: 7383371667686300248, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
-      propertyPath: turnSpeedDegrees
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7383371667686300248, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
+    - target: {fileID: 3158274609713382541, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
       propertyPath: explosionPrefab
       value:
       objectReference: {fileID: 6086243919983574293, guid: 0483bb88180d4f09b9d52964d3f1fd33, type: 3}
@@ -56,8 +52,30 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedComponents:
+    - {fileID: 1664989577507069404, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
+    m_RemovedGameObjects:
+    - {fileID: 791837039338762687, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4716188513788233987, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8361047295183046627}
   m_SourcePrefab: {fileID: 100100000, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
+--- !u!1 &8701117268309897741 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4716188513788233987, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
+  m_PrefabInstance: {fileID: 4157896100520459022}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8361047295183046627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8701117268309897741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08018fb732544469cac4b785b0970ee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileRicochet

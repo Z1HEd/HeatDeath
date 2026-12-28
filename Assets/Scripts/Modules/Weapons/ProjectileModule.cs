@@ -18,14 +18,41 @@ public class ProjectileModule : WeaponModule
              "it hasn't hit yet (Ricochet). Each bounce rolls again.")]
     [SerializeField] protected ScalarStat ricochetChance = new ScalarStat(StatType.RicochetChance, 0f, 0f);
     [SerializeField, Min(0f)] private float ricochetRange = 4f;
+    [Tooltip("Explosive shots only: the diameter of each blast.")]
+    [SerializeField] private ScalarStat blastDiameter = new ScalarStat(StatType.BlastDiameter, 1f, 0f);
+    [Tooltip("Homing shots only: how far each looks for an enemy.")]
+    [SerializeField] private ScalarStat seekingRange = new ScalarStat(StatType.SeekingRange, 1f, 0f);
+    [Tooltip("The gun with a shot ready and without one (missile launchers). Leave both empty to keep its sprite.")]
+    [SerializeField] private Sprite loadedSprite;
+    [SerializeField] private Sprite emptySprite;
+    private SpriteRenderer spriteRenderer;
 
     public float Piercing => projectilePiercing;
     public float RicochetChance => ricochetChance;
     public float RicochetRange => ricochetRange;
+    public float BlastDiameter => blastDiameter;
+    public float SeekingRange => seekingRange;
+    // How its homing shots fly to their target, from an effect (ProjectileRouteEffect); null for straight at it.
+    public ProjectileRoute Route { get; set; }
+
+    protected override void Awake()
+    {
+        base.Awake();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+    }
+
+    protected override void ClearGranted()
+    {
+        base.ClearGranted();
+        Route = null;
+    }
 
     protected override void Update()
     {
         base.Update();
+        // The shot shows once the gun is half reloaded.
+        if (loadedSprite != null)
+            spriteRenderer.sprite = CooldownLeft < 0.5f ? loadedSprite : emptySprite;
 
         IHittable target = PickTarget();
         AimAt(target);
@@ -105,6 +132,8 @@ public class ProjectileModule : WeaponModule
         stats.Add(ricochetChance);
         stats.Add(projectileDirections);
         stats.Add(directionArc);
+        stats.Add(blastDiameter);
+        stats.Add(seekingRange);
     }
 
 }

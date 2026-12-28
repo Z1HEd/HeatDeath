@@ -10,34 +10,36 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: HeavyWarheads
+  m_Name: HeavyPayload
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Heavy Warheads
-  key: upgrade.missile.heavywarheads
-  description: +9% damage
+  displayName: Heavy Payload
+  key: upgrade.missile.heavypayload
+  description: Blasts are 10%/stack bigger
   boundModule: {fileID: 11400000, guid: e5a9fd2dd18115740b0829833104fcfc, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 0
   maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: 03c498dc795f4db79c47bf8f3d893466, type: 2}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840401
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840401
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
-        stat: 6
+        stat: 20
         statModifier:
           Flat: 0
-          Percent: 9
+          Percent: 10
         perLevel:
           Flat: 0
           Percent: 0

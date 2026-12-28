@@ -127,6 +127,10 @@ public abstract class Effect
     // on, so the trigger doesn't fire or spend its cooldown.
     public virtual bool HasTarget(Ship ship) => true;
 
+    // Whether, as an on-hit effect, it also lands on a ship the hit destroys or whose purple shields block the others:
+    // a blast goes off there all the same (Chain Reaction).
+    public virtual bool AlwaysLands => false;
+
     // The factor an override scales its own strength by: times, or 1 when its Stacking leaves the strength.
     protected float StrengthTimes(float times) =>
         stacking is StackScaling.Strength or StackScaling.StrengthAndDuration ? times : 1f;

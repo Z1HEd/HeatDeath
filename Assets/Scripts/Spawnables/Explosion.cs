@@ -26,7 +26,7 @@ public class Explosion : MonoBehaviour
 
     private float timer;
     private float targetScale;
-    private int detectLayer;
+    private LayerMask hitLayers;
 
     private bool expanding = true;
 
@@ -47,7 +47,11 @@ public class Explosion : MonoBehaviour
         circleCollider = GetComponent<CircleCollider2D>();
 
         targetScale = scale;
-        this.detectLayer = detectLayer;
+        // The ships its layer detects, and with Flak their shots.
+        hitLayers = 1 << (detectLayer - 2);
+        if (attack.HitsShots)
+            hitLayers |= Projectile.OpposingShots(detectLayer);
+        circleCollider.includeLayers = hitLayers;
 
         struck.Clear();
 
@@ -105,7 +109,7 @@ public class Explosion : MonoBehaviour
         if (!expanding)
             return;
 
-        if (other.gameObject.layer != detectLayer - 2)
+        if ((hitLayers & (1 << other.gameObject.layer)) == 0)
             return;
 
         var target = other.GetComponent<IHittable>();
@@ -122,12 +126,12 @@ public class Explosion : MonoBehaviour
     public float BlastRadius => circleCollider.radius * targetScale;
 
     // Away from the centre (toward it for negative knockback): full knockback at the centre, edgePush of it at the
-    // blast's full radius.
+    // blast's full radius. A blast at a share of the damage pushes as much less (Chain Reaction's second blasts).
     private Vector2 PushOn(IHittable target)
     {
         Vector2 offset = target.transform.position - transform.position;
         float blastRadius = BlastRadius;
         float towardEdge = blastRadius > 0f ? Mathf.Clamp01(offset.magnitude / blastRadius) : 1f;
-        return offset.normalized * Mathf.Lerp(1f, edgePush, towardEdge);
+        return offset.normalized * (Mathf.Lerp(1f, edgePush, towardEdge) * attack.DamageScale);
     }
 }

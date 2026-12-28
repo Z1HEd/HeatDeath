@@ -5,6 +5,7 @@ public class TimedEffectAbility : AbilityModule
 {
     [SerializeField]
     protected ResourceStat cooldown = new ResourceStat(StatType.Cooldown,1f,0f);
+    [Tooltip("0: it acts once, for instant effects (Thunder's EMP, an ExplodeEffect).")]
     [SerializeField]
     protected ResourceStat duration = new ResourceStat(StatType.Duration,1f,0f);
     [SerializeField]

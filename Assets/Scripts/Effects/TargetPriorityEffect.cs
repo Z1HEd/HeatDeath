@@ -15,6 +15,9 @@ public class TargetPriorityEffect : Effect
     public override bool IsApplicableTo(ModuleDefinition definition) =>
         definition != null && definition.MatchesAnyTag(targetTags);
 
-    public override void ApplyToModule(ModuleBase module) =>
-        module.GrantTargetPriorities(priorities.Where(priority => priority != null));
+    public override void ApplyToModule(ModuleBase module)
+    {
+        if (module is WeaponModule weapon)
+            weapon.GrantTargetPriorities(priorities.Where(priority => priority != null));
+    }
 }

@@ -134,9 +134,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1354770602100203812}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35ea3c94ab41ec8469b37525956e89c3, type: 3}
+  m_Script: {fileID: 11500000, guid: 4c743f8faaee6ec40b59bee7f55a932e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MissileModule
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileModule
   moduleDefinition: {fileID: 11400000, guid: e5a9fd2dd18115740b0829833104fcfc, type: 2}
   firePoint: {fileID: 3742177717849637036}
   fireCooldown:

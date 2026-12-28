@@ -3,11 +3,7 @@ using UnityEngine;
 
 public class MineModule : ProjectileModule
 {
-    [Tooltip("The diameter of each mine's blast.")]
-    [SerializeField] private ScalarStat blastDiameter = new ScalarStat(StatType.BlastDiameter, 1f, 0f);
-    private readonly List<MineProjectile> activeMines = new List<MineProjectile>();
-
-    public float BlastDiameter => blastDiameter;
+    private readonly List<Projectile> activeMines = new List<Projectile>();
 
     // One mine per throw: Projectile Count is the most mines on the field.
     protected override void SpawnProjectiles(Vector3 position, Vector3 aimDirection) =>
@@ -17,20 +13,13 @@ public class MineModule : ProjectileModule
     protected override void OnProjectileSpawned(Projectile projectile, int direction, int directions)
     {
         activeMines.RemoveAll(m => m == null);
-        activeMines.Add(projectile as MineProjectile);
+        activeMines.Add(projectile);
 
         while (activeMines.Count > Mathf.FloorToInt(projectileCount))
         {
-            MineProjectile oldest = activeMines[0];
+            Projectile oldest = activeMines[0];
             activeMines.RemoveAt(0);
-            if (oldest != null)
-                oldest.ForceExplode();
+            oldest.EndEarly(oldest.transform.position);
         }
-    }
-    protected override void CollectStats(List<IStat> stats)
-    {
-        base.CollectStats(stats);
-
-        stats.Add(blastDiameter);
     }
 }

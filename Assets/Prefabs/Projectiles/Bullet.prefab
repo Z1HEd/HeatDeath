@@ -104,6 +104,9 @@ GameObject:
   - component: {fileID: 8422274394598946020}
   - component: {fileID: 8872413515496322224}
   - component: {fileID: 8440399078109587810}
+  - component: {fileID: 5120938471650293817}
+  - component: {fileID: 2739501846620173945}
+  - component: {fileID: 6728218504523161675}
   m_Layer: 9
   m_Name: Bullet
   m_TagString: Untagged
@@ -202,9 +205,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 97991d6ea1863f74494d89a04a60f749, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
+--- !u!114 &5120938471650293817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4716188513788233987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36e10141cf5a4a4ea09ff28c14e2e39d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileImpact
+--- !u!114 &2739501846620173945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4716188513788233987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae7a783d51734b238bba3be70b5613c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileSparks
   sparksPrefab: {fileID: 8471937396547440258, guid: 4da0c084adfe87fc4b2c76a018886e35, type: 3}
-  sparkNormalBias: 0.3
-  <Damage>k__BackingField: 10
+  normalBias: 0.3
+--- !u!114 &6728218504523161675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4716188513788233987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 281d1f9cb5194ff8895050c3a4f30f93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileDestructible
 --- !u!96 &8440399078109587810
 TrailRenderer:
   serializedVersion: 4

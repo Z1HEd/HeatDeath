@@ -12,7 +12,7 @@ public abstract class TargetPriority
              "its target until it dies, leaves range, or can't be targeted.")]
     [SerializeField] private bool retarget;
 
-    public bool Retarget => retarget;
+    public virtual bool Retarget => retarget;
 
     public abstract float Score(IHittable target, Vector2 from);
 
@@ -60,4 +60,12 @@ public class Closest : TargetPriority
 {
     public override float Score(IHittable target, Vector2 from) =>
         -((Vector2)target.transform.position - from).sqrMagnitude;
+}
+
+// The one the fewest homing shots go after first, so a volley spreads out over the enemies (Spreading Swarm).
+[Serializable]
+public class FewestShotsAfter : TargetPriority
+{
+    public override float Score(IHittable target, Vector2 from) =>
+        -ProjectileHoming.ShotsAfter(target);
 }

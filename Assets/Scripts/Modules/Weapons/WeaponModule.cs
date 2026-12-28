@@ -24,13 +24,23 @@ public abstract class WeaponModule : ModuleBase
 
     // Every weapon's hit: what its shots hit with.
     [SerializeField] protected HitterStats hitterStats = new HitterStats(10f, 0f, StatType.ProjectileKnockback);
+    [Tooltip("Its shots and blasts also hit enemy shots, destroying them (Flak).")]
+    [SerializeField] private BoolStat hitsShots = new BoolStat(StatType.HitsShots, false);
 
     // An attack fired now, from the fire point: what it hits with doesn't change while it flies.
     public Attack CreateAttack() => CreateAttack(firePoint.position);
     public Attack CreateAttack(Vector2 firedFrom) => CreateAttack(firedFrom, GetHitEffects());
 
     protected Attack CreateAttack(Vector2 firedFrom, HitEffects effects) => new Attack(hitterStats.Resolved(), effects,
-        ModuleDefinition, ship, this, firedFrom, ShipSpeedShare());
+        ModuleDefinition, ship, this, firedFrom, ShipSpeedShare()) { HitsShots = hitsShots };
+
+    // One that starts there with a share of its damage and no on-hit effects (Chain Reaction's blasts).
+    public Attack CreateAttack(Vector2 from, float share)
+    {
+        Attack attack = CreateAttack(from, null);
+        attack.DamageScale = share;
+        return attack;
+    }
 
     // How fast the ship flies against its cruising speed; 0 without thrusters. Read on every shot, so no list is built.
     private float ShipSpeedShare()
@@ -56,8 +66,10 @@ public abstract class WeaponModule : ModuleBase
         EmitHitEffects(appliesEffects, extraChance, extra);
 
     protected RangeDetector rangeDetector;
-    // What PickTarget ranks by: the granted priorities, then its own, rebuilt on every recalculation.
+    // What PickTarget and its homing shots rank by: the granted priorities, then its own, rebuilt on every
+    // recalculation.
     private readonly List<TargetPriority> priorities = new();
+    public IReadOnlyList<TargetPriority> TargetPriorities => priorities;
     private IHittable currentTarget;
     // Its angle on its mount before it ever aims: where it turns back to with no target.
     private float restAngle;
@@ -79,11 +91,6 @@ public abstract class WeaponModule : ModuleBase
         rangeDetector = RangeDetector.FindOrCreate(transform);
         rangeDetector.gameObject.layer = DetectLayer;
         rangeDetector.Initialize(range);
-        rangeDetector.OnTargetExitedRange += exited =>
-        {
-            if (exited == currentTarget)
-                currentTarget = null;
-        };
     }
 
     protected override void Start()
@@ -117,18 +124,8 @@ public abstract class WeaponModule : ModuleBase
         RecordEvent(ModuleEvent.Shot);
     }
 
-    // Its target, kept until it dies, leaves range, or can't be targeted, unless the best target in range outranks it
-    // by a priority set to retarget. Null with nothing in range.
-    protected IHittable PickTarget()
-    {
-        IHittable best = rangeDetector.BestTarget(priorities);
-        if (currentTarget == null || currentTarget.IsDead || !currentTarget.IsTargetable)
-            currentTarget = best;
-        else if (best != null && TargetPriority.Compare(best, currentTarget, priorities, transform.position,
-                     out TargetPriority decidedBy) > 0 && decidedBy != null && decidedBy.Retarget)
-            currentTarget = best;
-        return currentTarget;
-    }
+    // The target it holds now (RangeDetector.Pick). Null with nothing in range.
+    protected IHittable PickTarget() => currentTarget = rangeDetector.Pick(currentTarget, priorities);
 
     // Turns the weapon so its fire point faces the target, at its turn speed, unless it can't aim or is stunned. With no
     // target it turns back to how it sat on its mount, so the player's guns point up and an enemy's down, the way each
@@ -168,15 +165,22 @@ public abstract class WeaponModule : ModuleBase
         stats.Add(timeScale);
         stats.Add(range);
         stats.Add(canAim);
+        stats.Add(hitsShots);
         hitterStats.CollectStats(stats);
     }
 
-    // The priorities upgrades grant come before its own.
+    // From effects, so they come before its own, which OnStatsChanged adds.
+    public void GrantTargetPriorities(IEnumerable<TargetPriority> granted) => priorities.AddRange(granted);
+
+    protected override void ClearGranted()
+    {
+        base.ClearGranted();
+        priorities.Clear();
+    }
+
     protected override void OnStatsChanged()
     {
         rangeDetector.SetRadius(range);
-        priorities.Clear();
-        priorities.AddRange(GrantedTargetPriorities);
         foreach (TargetPriority priority in targetPriorities)
             if (priority != null)
                 priorities.Add(priority);

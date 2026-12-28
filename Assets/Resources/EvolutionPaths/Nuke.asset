@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Nuke
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Nuke
-  description: A rare, slow bomb with a huge blast that leaves a toxic zone eating away at enemies.
+  description: A rare, slow bomb with a huge blast that leaves a toxic zone dealing 20 damage per second for 3 s.
   evolvedPrefab: {fileID: 2658622645487082905, guid: d61104ca790c4b33ac1972ad51dfc939, type: 3}

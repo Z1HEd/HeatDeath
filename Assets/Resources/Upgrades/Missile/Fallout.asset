@@ -14,48 +14,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Fallout
   key: upgrade.missile.fallout
-  description: +9% damage, +10% blast radius (the toxic zone grows with it)
+  description: The toxic zone lasts 25%/stack longer
   boundModule: {fileID: 11400000, guid: e5a9fd2dd18115740b0829833104fcfc, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 04bcb0b028564818bc9e347c70b7f3b8, type: 2}
   rarity: 0
   maxStacks: 4
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
-  - rid: 7560140318346840491
-  - rid: 7560140318346840492
+  - rid: 1000
   references:
     version: 2
     RefIds:
-    - rid: 7560140318346840491
+    - rid: 1000
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
-        stat: 6
+        stat: 24
         statModifier:
           Flat: 0
-          Percent: 9
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4cdf19654488b534c884978c57188286, type: 2}
-    - rid: 7560140318346840492
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: Infinity
-          baseValue: Infinity
-          minValue: 0
-        isDebuff: 1
-        stat: 20
-        statModifier:
-          Flat: 0
-          Percent: 10
+          Percent: 25
         perLevel:
           Flat: 0
           Percent: 0

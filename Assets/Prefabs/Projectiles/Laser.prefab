@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1953443365732085631}
   - component: {fileID: 963883717417416152}
   - component: {fileID: 7021255584612261990}
+  - component: {fileID: 5120938471650293817}
   m_Layer: 9
   m_Name: Laser
   m_TagString: Untagged
@@ -120,10 +121,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d435b6bdda296974380af52c8d1dfffc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaserProjectile
-  sparksPrefab: {fileID: 0}
-  sparkNormalBias: 0.3
-  <Damage>k__BackingField: 10
   baseColor: {r: 0.18, g: 0.4, b: 1, a: 1}
+--- !u!114 &5120938471650293817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4716188513788233987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36e10141cf5a4a4ea09ff28c14e2e39d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileImpact
 --- !u!1 &8609777888533767894
 GameObject:
   m_ObjectHideFlags: 0

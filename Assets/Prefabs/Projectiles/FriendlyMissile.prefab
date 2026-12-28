@@ -214,6 +214,8 @@ GameObject:
   - component: {fileID: 1953443365732085631}
   - component: {fileID: 8422274394598946020}
   - component: {fileID: 7383371667686300248}
+  - component: {fileID: 3158274609713382541}
+  - component: {fileID: 1664989577507069404}
   m_Layer: 9
   m_Name: FriendlyMissile
   m_TagString: Untagged
@@ -311,20 +313,37 @@ MonoBehaviour:
   m_GameObject: {fileID: 4716188513788233987}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0e089d123b44e345a8fc17f9398fa2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MissileProjectile
-  sparksPrefab: {fileID: 0}
-  sparkNormalBias: 0.3
-  <Damage>k__BackingField: 10
-  lockDelay: 0.5
-  turnSpeedDegrees: 120
-  targetLockRange:
-    currentValue: 0
-    baseValue: 5
-    minValue: 0
-  explosionRange: 2.5
+  m_Script: {fileID: 11500000, guid: 97991d6ea1863f74494d89a04a60f749, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Projectile
+--- !u!114 &3158274609713382541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4716188513788233987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a6b71c0a13244a4bc93a97429e20e4f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileExplosive
   explosionPrefab: {fileID: 5675550285233396970, guid: 3a228cbda7b267348aea17b2327d9602, type: 3}
+  hazardPrefab: {fileID: 0}
+--- !u!114 &1664989577507069404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4716188513788233987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5981825347648a38d4ce067ff18bdaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileHoming
+  lockDelay: 0.5
+  turnSpeed: 120
 --- !u!1 &7714627461330646715
 GameObject:
   m_ObjectHideFlags: 0

@@ -288,6 +288,10 @@ def describe_effect(rid, refs, names):
             text = re.sub(r"(?<!^)(?=[A-Z])", " ", entry.get("type", "?")).lower()
             return text + (" (switching to a better one)" if int(entry.get("data", {}).get("retarget", 0)) else "")
         return join(tags, "targets first by", ", then ".join(priority(r) for r in data.get("priorities", [])))
+    if kind == "ProjectileRouteEffect":
+        # FlankingProjectileRoute: "flanking route".
+        route = refs.get(data.get("route", {}).get("rid"), {}).get("type", "?").replace("Projectile", "")
+        return join(tags, "homing shots take a", re.sub(r"(?<!^)(?=[A-Z])", " ", route).lower())
     if kind == "RepairEffect":
         hull, shields = number(data.get("hull", "0")), number(data.get("shields", "0"))
         return join("repairs", f"{hull:g}% of max hull" if hull else "", f"{shields:g}% of max shields" if shields else "")
@@ -318,6 +322,9 @@ def describe_effect(rid, refs, names):
                     f"jumps to the nearest ally within {number(data.get('reach', '3')):g} units and hands it the module's"
                     f" on-hit effects, up to {data.get('maxJumps', '2')} jumps, never the same ship twice")
     if kind == "ExplodeEffect":
+        share = number(data.get("weaponShare", "0")) * 100
+        if share:
+            return f"blast with {share:g}% of the weapon's blast diameter and damage, without on-hit effects"
         hitter = data.get("hitterStats", {})
 
         def base(key):

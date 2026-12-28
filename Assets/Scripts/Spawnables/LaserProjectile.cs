@@ -44,7 +44,7 @@ public class LaserProjectile : Projectile
         base.Initialize(direction, 0f, sourceModule);
         laser = (LaserModule)sourceModule;
         // Burns need the trigger checked every step, even over enemies holding still.
-        rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
+        Body.sleepMode = RigidbodySleepMode2D.NeverSleep;
 
         gun = laser.transform;
         firePoint = laser.FirePoint;
@@ -110,15 +110,15 @@ public class LaserProjectile : Projectile
             return;
         if (nextBurn.TryGetValue(target, out float due) && Time.time < due - 0.001f)
             return;
-        Strike(target, collision);
+        Strike(target);
     }
 
     // Line Burn counts the other enemies this beam has burned, however often it burns each.
-    protected override void Strike(IHittable target, Collider2D collision)
+    protected override void Strike(IHittable target)
     {
         Attack.EnemiesHit = nextBurn.ContainsKey(target) ? nextBurn.Count - 1 : nextBurn.Count;
         nextBurn[target] = Time.time + burnInterval;
-        base.Strike(target, collision);
+        base.Strike(target);
     }
 
     private void Update()

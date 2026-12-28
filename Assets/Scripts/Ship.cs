@@ -169,6 +169,7 @@ public class Ship : MonoBehaviour, IHittable
             // The attacker may be gone by now (a shot still flying, damage over time).
             if (taken.Killed && attack.Attacker != null)
                 attack.Attacker.RecordKill();
+            ApplyHitEffects(attack);
             Die();
             return taken;
         }
@@ -320,13 +321,16 @@ public class Ship : MonoBehaviour, IHittable
     }
 
     // Rolled for this hit, and each ship gets its own copies: one explosion can hit several ships with the same effects.
+    // A ship the hit destroyed, or whose purple shields are up, takes only the ones that always land (blasts).
     private void ApplyHitEffects(Attack attack)
     {
-        if (attack.Effects == null || BlocksControl)
+        if (attack.Effects == null)
             return;
 
+        bool takesAll = !BlocksControl && coreModule.CurrentHealth > 0f;
         foreach (var effect in attack.Effects.Roll(attack, this, EffectManager))
-            EffectManager.AddHitEffect(effect.Copy());
+            if (takesAll || effect.AlwaysLands)
+                EffectManager.AddHitEffect(effect.Copy());
     }
 
     public virtual void Die()

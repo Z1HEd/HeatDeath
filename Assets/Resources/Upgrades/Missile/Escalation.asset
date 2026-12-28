@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Escalation
   key: upgrade.missile.escalation
-  description: +1.5% damage per player level, up to level 100
+  description: +0.5%/stack damage per player level, up to level 100
   boundModule: {fileID: 11400000, guid: e5a9fd2dd18115740b0829833104fcfc, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 2
   maxStacks: 2
+  evolvedForm: {fileID: 11400000, guid: 0ed1bc06b3824ae188f4eb5907f5d5e0, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840451
@@ -33,6 +34,7 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 6
         statModifier:
@@ -40,6 +42,6 @@ MonoBehaviour:
           Percent: 0
         perLevel:
           Flat: 0
-          Percent: 1.5
+          Percent: 0.5
         targetTags:
         - {fileID: 11400000, guid: 4cdf19654488b534c884978c57188286, type: 2}

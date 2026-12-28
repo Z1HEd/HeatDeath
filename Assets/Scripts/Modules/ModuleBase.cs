@@ -5,7 +5,8 @@ using System.Collections.Generic;
 // never renumber.
 public enum ModuleEvent
 {
-    Own = 0,  // Whatever the module counts for itself: Chain Grappler, each ship its chains take hold of.
+    Own = 0,  // Whatever the module counts for itself: Chain Grappler, each ship its chains take hold of; a weapon,
+              // each enemy shot it destroys (Heavy Flak).
     Shot = 1, // A weapon fired (a whole volley once).
     Kill = 2  // A weapon's hit destroyed a ship.
 }
@@ -39,8 +40,6 @@ public abstract class ModuleBase: MonoBehaviour
     private readonly List<HitEffectsEffect> grantedHitEffects = new List<HitEffectsEffect>();
     // Effects that effects (upgrades) add to this module's buffs, rebuilt the same way.
     private readonly List<BuffEffectsEffect> grantedBuffEffects = new List<BuffEffectsEffect>();
-    // Target priorities that effects (upgrades) put before a weapon's own, rebuilt the same way.
-    private readonly List<TargetPriority> grantedTargetPriorities = new List<TargetPriority>();
     private readonly List<IStat> collectedStats = new List<IStat>();
     private readonly HashSet<StatType> warnedHitModifiers = new HashSet<StatType>();
     private bool warnedTrueDamage;
@@ -74,9 +73,7 @@ public abstract class ModuleBase: MonoBehaviour
     public void UpdateEffects(IReadOnlyCollection<Effect> effects)
     {
         currentModifiers.Clear();
-        grantedHitEffects.Clear();
-        grantedBuffEffects.Clear();
-        grantedTargetPriorities.Clear();
+        ClearGranted();
         foreach (var effect in effects)
             if (effect.IsApplicableTo(moduleDefinition))
                 effect.ApplyToModule(this);
@@ -87,6 +84,14 @@ public abstract class ModuleBase: MonoBehaviour
             stat.Recalculate(currentModifiers);
 
         OnStatsChanged();
+    }
+
+    // Forgets what effects gave it besides modifiers, before a recalculation applies them again. A kind of module that
+    // effects can give more (a weapon's target priorities) clears that too.
+    protected virtual void ClearGranted()
+    {
+        grantedHitEffects.Clear();
+        grantedBuffEffects.Clear();
     }
 
     // Combines with the stat's other modifiers: flats add, percents multiply.
@@ -149,9 +154,6 @@ public abstract class ModuleBase: MonoBehaviour
     }
 
     public void GrantHitEffects(HitEffectsEffect granted) => grantedHitEffects.Add(granted);
-
-    public void GrantTargetPriorities(IEnumerable<TargetPriority> granted) => grantedTargetPriorities.AddRange(granted);
-    protected IReadOnlyList<TargetPriority> GrantedTargetPriorities => grantedTargetPriorities;
 
     // Copies for one attack: the module's own on-hit effects (times the strength) plus the granted sets with their
     // chances, which each hit rolls.

@@ -8,6 +8,7 @@ using UnityEngine;
 // The prefab's sprite is a circle 1 unit across; the zone scales it to its radius.
 public class HazardZone : MonoBehaviour
 {
+    [Tooltip("Seconds it lasts. The weapon's Duration modifiers change it (Fallout).")]
     [SerializeField] private float duration = 4f;
     [Tooltip("Damage is per second, with its own damage types. Knockback and backstab angle do nothing: a tick never " +
              "pushes and comes from nowhere.")]
@@ -28,14 +29,18 @@ public class HazardZone : MonoBehaviour
     private Color baseColor;
     private readonly HashSet<IHittable> hitThisTick = new();
 
-    // What its ticks hit with, made by the weapon as it fires (Projectile), as the shot's own attack is.
+    // What its ticks hit with, made by the weapon as it fires (ProjectileExplosive), as the shot's own attack is.
     public Attack CreateAttack(WeaponModule weapon) =>
         Attack.ForTicks(hitterStats.ResolvedUnder(weapon.Modifiers.WithoutHitBonuses()), weapon);
 
-    // attack: from CreateAttack. The zone keeps its own copy.
-    public void Initialize(Attack attack, float blastRadius, int detectLayer)
+    // How long it lasts when this weapon leaves it, fixed as the weapon fires, like its attack.
+    public float DurationFrom(WeaponModule weapon) => weapon.Resolve(StatType.Duration, duration);
+
+    // attack: from CreateAttack; the zone keeps its own copy. duration: from DurationFrom.
+    public void Initialize(Attack attack, float duration, float blastRadius, int detectLayer)
     {
         this.attack = attack.Copy();
+        this.duration = duration;
         radius = blastRadius * radiusOfBlast;
         // The shot's detect layer is two above the layer of the ships it hits, as for explosions.
         targetMask = 1 << (detectLayer - 2);

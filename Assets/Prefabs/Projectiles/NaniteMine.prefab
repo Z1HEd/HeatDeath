@@ -24,7 +24,7 @@ PrefabInstance:
       propertyPath: m_Color.b
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 4529807675471374433, guid: 6362a540d7efa7e488c23f6277dad9e6, type: 3}
+    - target: {fileID: 3158274609713382541, guid: 6362a540d7efa7e488c23f6277dad9e6, type: 3}
       propertyPath: explosionPrefab
       value:
       objectReference: {fileID: 9134341577659719547, guid: d894dc6a37274ca88ab34a9c84fab402, type: 3}

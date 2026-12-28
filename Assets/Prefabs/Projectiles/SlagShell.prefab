@@ -24,11 +24,11 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 1.5
       objectReference: {fileID: 0}
-    - target: {fileID: 7383371667686300248, guid: 02383f17f405bb74ebe65694e48d20b1, type: 3}
-      propertyPath: turnSpeedDegrees
+    - target: {fileID: 1664989577507069404, guid: 02383f17f405bb74ebe65694e48d20b1, type: 3}
+      propertyPath: turnSpeed
       value: 60
       objectReference: {fileID: 0}
-    - target: {fileID: 7383371667686300248, guid: 02383f17f405bb74ebe65694e48d20b1, type: 3}
+    - target: {fileID: 3158274609713382541, guid: 02383f17f405bb74ebe65694e48d20b1, type: 3}
       propertyPath: hazardPrefab
       value:
       objectReference: {fileID: 6623945581220134172, guid: 9395b8dcaeb9471698a2f26e64b08cc4, type: 3}

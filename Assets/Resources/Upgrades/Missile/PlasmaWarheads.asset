@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Plasma Warheads
   key: upgrade.missile.plasmawarheads
-  description: +25% damage to shields
+  description: +15%/stack damage to shields
   boundModule: {fileID: 11400000, guid: e5a9fd2dd18115740b0829833104fcfc, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  rarity: 0
+  maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: 2a90a9c886a34493b035d8bd37dd8008, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840411
@@ -33,11 +34,12 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
+        stacking: 0
         isDebuff: 1
         stat: 18
         statModifier:
           Flat: 0
-          Percent: 25
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0

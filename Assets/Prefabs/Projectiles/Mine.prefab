@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8422274394598946020}
   - component: {fileID: 1367354908922515147}
   - component: {fileID: 4529807675471374433}
+  - component: {fileID: 3158274609713382541}
   m_Layer: 9
   m_Name: Mine
   m_TagString: Untagged
@@ -48,7 +49,7 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
-  m_LinearDamping: 0
+  m_LinearDamping: 3
   m_AngularDamping: 0.05
   m_GravityScale: 0
   m_Material: {fileID: 0}
@@ -169,9 +170,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9295733488116c44af238d62b6e7488, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MineProjectile
-  sparksPrefab: {fileID: 0}
-  sparkNormalBias: 0.3
-  <Damage>k__BackingField: 10
+  rearmTime: 0
+--- !u!114 &3158274609713382541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4716188513788233987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a6b71c0a13244a4bc93a97429e20e4f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileExplosive
   explosionPrefab: {fileID: 5675550285233396970, guid: 3a228cbda7b267348aea17b2327d9602, type: 3}
-  explosionRange: 3
-  drag: 3
+  hazardPrefab: {fileID: 0}

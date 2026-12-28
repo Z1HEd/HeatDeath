@@ -1,4 +1,4 @@
-// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 34, 36-38, 40-42, 45, 48-50, 69,
+// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 34, 36, 37, 40-42, 45, 48-50, 69,
 // 70, 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
 public enum StatType
 {
@@ -40,6 +40,8 @@ public enum StatType
     ChainTargets = 33,
     // Percent of the damage this ship's hits deal that recharges its shields (Shield Siphon); Lifesteal repairs hull.
     ShieldLifesteal = 35,
+    // A weapon's shots and blasts also hit enemy shots, destroying them (Flak).
+    HitsShots = 38,
     // Percent chance a shot bounces on to another enemy after a hit (Ricochet).
     RicochetChance = 39,
     ProjectileDirections = 43,
