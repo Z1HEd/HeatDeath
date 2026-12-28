@@ -75,6 +75,7 @@ Damage types: **kinetic** (Cannon, Shotgun, Railgun) hits shields and hull alike
 - **Missile:** fires a homing missile that explodes on impact.
   - **Rocket Swarm:** many small, fast rockets.
   - **Nuke:** rarely fires one bomb with huge damage, leaving a toxic zone that hurts enemies only.
+  - **Black Hole:** a slow missile opens a black hole that pulls enemies together, crushes them, and collapses in a blast.
 - **Railgun:** rarely fires a very fast shot straight ahead that pierces enemies; upgrades pierce more.
   - **Particle Accelerator:** faster shots that pierce every enemy in their line.
   - **Behemoth Rifle:** a huge, slow shot with strong knockback and extra damage from the target's max hull.

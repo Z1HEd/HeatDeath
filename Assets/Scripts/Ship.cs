@@ -161,7 +161,7 @@ public class Ship : MonoBehaviour, IHittable
 
         DamageTaken taken = coreModule.ApplyDamage(attack);
         // A tick of lingering damage isn't a hit (user, 2026-12-27): it doesn't count toward hit conditions (under
-        // fire, damaged) or flash the hull. It still deals its damage and kills.
+        // fire, damaged). It still deals its damage and kills.
         if (!attack.Lingering)
             RecordHits(taken);
         if (coreModule.CurrentHealth <= 0f)
@@ -174,11 +174,12 @@ public class Ship : MonoBehaviour, IHittable
             return taken;
         }
 
-        if (!attack.Lingering && (taken.Hull > 0f || taken.ShieldsBroken))
+        // A tick's shorter flash never cuts off one that's running.
+        if ((taken.Hull > 0f || taken.ShieldsBroken) && !(attack.Lingering && flashRoutine != null))
         {
             if (flashRoutine != null)
                 StopCoroutine(flashRoutine);
-            flashRoutine = StartCoroutine(DamageFlash());
+            flashRoutine = StartCoroutine(DamageFlash(attack.Lingering));
         }
         ApplyHitEffects(attack);
         ApplyKnockback(push, attack.Stats.Knockback.For(attack, this));
@@ -346,8 +347,8 @@ public class Ship : MonoBehaviour, IHittable
         }
         Destroy(gameObject);
     }
-    // White, then a red fade.
-    private IEnumerator DamageFlash()
+    // White, then a red fade. A tick of lingering damage only blinks white (user, 2026-12-28).
+    private IEnumerator DamageFlash(bool isTick)
     {
         SetFlash(Color.white, 1f);
 
@@ -356,7 +357,7 @@ public class Ship : MonoBehaviour, IHittable
         // red damage fade
         Color red = new Color(1f, 0.2f, 0.2f);
 
-        float duration = 0.08f;
+        float duration = isTick ? 0f : 0.08f;
         float t = 0f;
 
         while (t < duration)
@@ -369,6 +370,7 @@ public class Ship : MonoBehaviour, IHittable
         }
 
         SetFlash(red, 0f);
+        flashRoutine = null;
     }
 
     private void SetFlash(Color color, float amount)

@@ -274,15 +274,16 @@ public class ShipCoreModule : ModuleBase
         if (healthBefore > 0f && health.CurrentValue <= 0f && ship.EffectManager.TrySaveFromDeath())
             health.AddCurrent(1f);
 
-        // The shields flash when they took the whole hit. A tick of lingering damage isn't a hit (user, 2026-12-27): no
-        // flash, and the recharge and repair delays don't restart, so damage over time doesn't hold shields down.
+        // The shields flash when they took the whole hit. A tick of lingering damage isn't a hit (user, 2026-12-27): its
+        // shorter flash never cuts off one that's running, and the recharge and repair delays don't restart, so damage
+        // over time doesn't hold shields down.
         bool shieldsGone = shields.CurrentValue <= 0f;
         if (shieldsGone)
             HideShield();
-        else if (!attack.Lingering && toHull <= 0f && trueToHull <= 0f)
+        else if (toHull <= 0f && trueToHull <= 0f && !(attack.Lingering && shieldRenderer.enabled))
         {
             StopAllCoroutines();
-            StartCoroutine(FlashShield(attack.From));
+            StartCoroutine(FlashShield(attack));
         }
 
         var taken = new DamageTaken(attack.Source, attack.Attacker, shieldsBefore - shields.CurrentValue,
@@ -352,29 +353,30 @@ public class ShipCoreModule : ModuleBase
         shieldRenderer.enabled = false;
     }
 
-    private IEnumerator FlashShield(Vector3 hitPoint)
+    // A tick's flash is brief and has no ripple: it comes from nowhere.
+    private IEnumerator FlashShield(Attack attack)
     {
-        const float FlashDuration = 0.7f;
+        const float HitDuration = 0.7f, TickDuration = 0.15f;
         // Each hit adds a ripple to the next slot. Rapid fire must not replace ripples that are still young, or
         // they'd never get to spread: at this interval, a slot is reused only after about one flash.
-        const float MinRippleInterval = FlashDuration / MaxRipples;
+        const float MinRippleInterval = HitDuration / MaxRipples;
         Material shieldMaterial = shieldRenderer.sharedMaterial;
         shieldRenderer.enabled = true;
 
         float newestRippleStart = rippleStartTimes[(nextRipple + MaxRipples - 1) % MaxRipples];
-        if (Time.time - newestRippleStart >= MinRippleInterval)
+        if (!attack.Lingering && Time.time - newestRippleStart >= MinRippleInterval)
         {
             rippleStartTimes[nextRipple] = Time.time;
-            rippleOrigins[nextRipple] = WorldToSpriteTexels(hitPoint);
+            rippleOrigins[nextRipple] = WorldToSpriteTexels(attack.From);
             nextRipple = (nextRipple + 1) % MaxRipples;
             shieldMaterial.SetVectorArray(RippleOriginsId, rippleOrigins);
         }
 
-        float flashStartTime = Time.time;
-        for (float t = 0f; t < FlashDuration; t = Time.time - flashStartTime)
+        float flashStartTime = Time.time, duration = attack.Lingering ? TickDuration : HitDuration;
+        for (float t = 0f; t < duration; t = Time.time - flashStartTime)
         {
             float opacity = hardenedShields ? HardenedFlashOpacity : DefaultFlashOpacity;
-            shieldRenderer.color = new Color(1, 1, 1, opacity * (1f - t / FlashDuration));
+            shieldRenderer.color = new Color(1, 1, 1, opacity * (1f - t / duration));
             shieldMaterial.SetVector(RippleAgesId, RippleAges());
             yield return null;
         }
