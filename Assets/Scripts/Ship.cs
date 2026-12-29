@@ -250,10 +250,6 @@ public class Ship : MonoBehaviour, IHittable
         if (dead || IgnoresKnockback || BlocksControl || IsAnchored || power == 0f)
             return;
 
-        // A hit without a direction pushes down, as before.
-        if (push.sqrMagnitude <= 0f)
-            push = Vector2.down;
-
         // Pushes add up, but only to the cap: the knockback speed along the push rises by the push, at most to the
         // cap, and never falls. Knockback across the push is untouched. How far a ship is pushed is up to its knockback
         // resistance alone, never its mass.

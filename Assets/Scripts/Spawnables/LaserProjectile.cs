@@ -74,6 +74,8 @@ public class LaserProjectile : Projectile
             nextBurn.Remove(target);
     }
 
+    public bool IsBurning => !IsDead && Time.time < burnsUntil;
+
     // Ends the beam early: it stops burning and fades out.
     public void End()
     {
@@ -103,7 +105,7 @@ public class LaserProjectile : Projectile
     // Physics calls this once per collider, so a ship with several colliders is still burned once each time.
     private void TryBurn(Collider2D collision)
     {
-        if (IsDead || Time.time >= burnsUntil)
+        if (!IsBurning)
             return;
         var target = collision.GetComponent<IHittable>();
         if (target == null || target.IsDead)

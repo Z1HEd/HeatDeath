@@ -146,14 +146,16 @@ public class TargetDebuffedCondition : HitCondition
     public override float Amount(Attack attack, IHittable target) => target.DebuffKinds > 0 ? 1f : 0f;
 }
 
-// Counts once per kind of debuff the target carries beyond the first, up to a limit (Full Exploit).
+// Counts once per kind of debuff the target carries, up to a limit: every kind (Cruel Light), or only those beyond the
+// first (Full Exploit).
 [Serializable]
 public class DebuffKindsCondition : HitCondition
 {
     [SerializeField, Min(0)] private int maxCounted = 2;
+    [SerializeField] private bool countFirst;
 
     public override float Amount(Attack attack, IHittable target) =>
-        Mathf.Clamp(target.DebuffKinds - 1, 0, maxCounted);
+        Mathf.Clamp(target.DebuffKinds - (countFirst ? 0 : 1), 0, maxCounted);
 }
 
 // Counts for how slowly the attacking ship flew when the attack was fired: fully up to a third of its cruising speed,
@@ -223,6 +225,13 @@ public class OriginMaxShieldsCondition : ShotCondition
 public class AttackerMaxHullCondition : ShotCondition
 {
     public override float Amount(Attack attack) => attack.Attacker != null ? attack.Attacker.MaxHull / 100f : 0f;
+}
+
+// A percent of the active shields the attacking ship has as it fires (Shield Fuel). Nothing once the attacker is gone.
+[Serializable]
+public class AttackerShieldsCondition : ShotCondition
+{
+    public override float Amount(Attack attack) => attack.Attacker != null ? attack.Attacker.Shields / 100f : 0f;
 }
 
 // A percent of the attacking ship's ramming damage, without the ram's speed (Spiked Chain). Nothing once the attacker

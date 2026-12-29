@@ -53,6 +53,15 @@ public class DamageOverTimeEffect : Effect
         return base.Update(delta);
     }
 
+    // Part of a trigger's buff (Shield Fuel's drain), it's removed on its last moment, before its last tick: it deals
+    // that one here.
+    public override void OnBuffEnded(Ship ship)
+    {
+        float share = PartOfTick(sinceTick);
+        if (share > 0f && CanTick)
+            Tick(share * Stacks);
+    }
+
     private bool CanTick => attack != null && target != null && !target.IsDead;
 
     // One tick, times share (stacks, part of a tick).

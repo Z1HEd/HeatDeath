@@ -31,5 +31,27 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4716188513788233987, guid: c581d32c9c44cd5449cb6a575b253f92, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6310482957716204931}
   m_SourcePrefab: {fileID: 100100000, guid: c581d32c9c44cd5449cb6a575b253f92, type: 3}
+--- !u!1 &6402917735580214467 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4716188513788233987, guid: c581d32c9c44cd5449cb6a575b253f92, type: 3}
+  m_PrefabInstance: {fileID: 1751541240952143722}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6310482957716204931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6402917735580214467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01adb361cdcc4e25a5b4d7a83bd30875, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileBeamPull
+  reach: 1.5
+  fullFrom: 1

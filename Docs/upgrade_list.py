@@ -201,13 +201,16 @@ def describe_condition(condition, names):
         return (f"per enemy within {number(data.get('radius', '5')):g} units of the ship that's hit "
                 f"(up to {data.get('maxCounted', '4')})")
     if kind == "DebuffKindsCondition":
-        return f"per kind of debuff on the target beyond the first (up to {data.get('maxCounted', '2')})"
+        beyond = "" if int(data.get("countFirst", 0)) else " beyond the first"
+        return f"per kind of debuff on the target{beyond} (up to {data.get('maxCounted', '2')})"
     if kind == "TargetMaxHullCondition":
         return "per 100 max hull of the target (a percent of it)"
     if kind == "TargetShieldsCondition":
         return "per 100 active shields of the target (a percent of them)"
     if kind == "AttackerMaxHullCondition":
         return "per 100 max hull of the attacker (a percent of it)"
+    if kind == "AttackerShieldsCondition":
+        return "per 100 active shields of the attacker as it fires (a percent of them)"
     if kind == "AttackerRammingCondition":
         return "per 100 ramming damage of the attacker (a percent of it)"
     if kind == "OriginMaxShieldsCondition":
