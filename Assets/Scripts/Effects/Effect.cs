@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // What a copy for stacks or a multiplier scales (Effect.Copy). Serialized as integers: never renumber.
@@ -154,6 +155,25 @@ public abstract class Effect
     public virtual bool IsAtLeastAsStrongAs(Effect other) => true;
 
     public bool IsStrongerThan(Effect other) => !other.IsAtLeastAsStrongAs(this);
+
+    // The same for effects that hold effects: the first pair that differs decides, by duration, then strength. Without
+    // it, SetEffects can't tell an upgrade's copy at 2 stacks from the one at 1, and keeps the old one.
+    protected static bool AreAtLeastAsStrong(IReadOnlyList<Effect> held, IReadOnlyList<Effect> others)
+    {
+        if (held.Count != others.Count)
+            return true;
+
+        for (int i = 0; i < held.Count; i++)
+        {
+            if (held[i] == null || others[i] == null)
+                continue;
+            if (held[i].Duration != others[i].Duration)
+                return held[i].Duration > others[i].Duration;
+            if (!held[i].IsAtLeastAsStrongAs(others[i]))
+                return false;
+        }
+        return true;
+    }
 
     // Called on each copy a module hands out (ModuleBase.EmitEffects; an upgrade's effects by the module it's bound
     // to), so an effect that deals damage can credit it and a trigger knows whose stats set its numbers.

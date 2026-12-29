@@ -1,6 +1,6 @@
 // The plain explosion of missiles and mines: a white-hot flash, and a ring of threads bursting out of it, cooling from
 // orange to dark red as it grows. Drawn on the blast's 1-unit circle sprite, which Explosion.cs grows to the blast's
-// reach, so the ring's front is the edge of the hitbox. The user picked the look and its numbers (2026-12-29).
+// reach, so the ring's front is the edge of the hitbox. The user picked the look, its numbers, and its colours (2026-12-29).
 // _Seed makes every blast's threads and sparks its own.
 Shader "Custom/Explosion"
 {
@@ -10,6 +10,9 @@ Shader "Custom/Explosion"
         _PixelsPerUnit ("Pixels Per Unit (a ship has 50)", Float) = 33.333
         _Brightness ("Brightness", Range(0.3, 1.2)) = 1
         _RedToOrange ("Red To Orange", Range(0, 1)) = 0.5
+        _DarkRedness ("How Much Redder The Dark Parts Are", Range(0, 14)) = 3.5
+        _ColourStrength ("Colour Strength (0 is grey)", Range(0, 1)) = 1
+        _Contrast ("Contrast Between Dark And Bright Parts", Range(0, 1)) = 1
         _Colours ("Colours", Range(2, 7)) = 5
         _Flash ("Flash Strength", Range(0, 3)) = 2.3
         [PerRendererData] _Seed ("Random Seed (0 to 1)", Float) = 0
@@ -53,6 +56,9 @@ Shader "Custom/Explosion"
             float _PixelsPerUnit;
             float _Brightness;
             float _RedToOrange;
+            float _DarkRedness;
+            float _ColourStrength;
+            float _Contrast;
             float _Colours;
             float _Flash;
             float _Seed;
@@ -71,6 +77,9 @@ Shader "Custom/Explosion"
                 float2(0.97, 0.92), float2(1.00, 0.80), float2(1.00, 0.62), float2(1.00, 0.36), float2(1.00, 0.10)
             };
 
+            // The brightness every shade moves toward as the contrast falls.
+            static const float MIDDLE = 0.62;
+
             v2f vert(appdata_t IN)
             {
                 float radius = length(unity_ObjectToWorld._m00_m10_m20) / 2;
@@ -84,14 +93,19 @@ Shader "Custom/Explosion"
                 return OUT;
             }
 
-            float3 ToLinear(float3 rgb) { return pow(max(rgb, 0), 2.2); }
+            // Exact: the usual shortcut, a power of 2.2, crushes dark values, so muted colours lost their green and blue.
+            float3 ToLinear(float3 rgb)
+            {
+                return float3(GammaToLinearSpaceExact(rgb.r), GammaToLinearSpaceExact(rgb.g), GammaToLinearSpaceExact(rgb.b));
+            }
 
             // Darker shades are redder, brighter ones more orange. Blue never rises above green, or it would turn pink.
             float3 Shade(int i)
             {
-                float hue = max(0, _RedToOrange * 30 + (i - 4) * 3.5 + max(0, i - 6) * 4) / 60;
-                float red = SHADES[i].x, blue = red * (1 - SHADES[i].y);
-                return float3(red, lerp(blue, red, hue), blue);
+                float hue = max(0, _RedToOrange * 30 + (i - 4) * _DarkRedness + max(0, i - 6) * 4) / 60;
+                float red = lerp(MIDDLE, SHADES[i].x, _Contrast), blue = red * (1 - SHADES[i].y);
+                float3 colour = float3(red, lerp(blue, red, hue), blue);
+                return lerp(dot(colour, float3(0.3, 0.59, 0.11)), colour, _ColourStrength);
             }
 
             // 0: black, 1: hot, up to 1.29: white-hot, in hard steps.

@@ -22,17 +22,8 @@ public class BuffEffectsEffect : Effect
 
     public override void ApplyToModule(ModuleBase module) => module.GrantBuffEffects(this);
 
-    // By each added effect's strength, so EffectManager.SetEffects replaces the copy when stacks change.
-    public override bool IsAtLeastAsStrongAs(Effect other)
-    {
-        if (other is not BuffEffectsEffect o || o.effects.Count != effects.Count)
-            return true;
-
-        for (int i = 0; i < effects.Count; i++)
-            if (effects[i] != null && o.effects[i] != null && !effects[i].IsAtLeastAsStrongAs(o.effects[i]))
-                return false;
-        return true;
-    }
+    public override bool IsAtLeastAsStrongAs(Effect other) =>
+        other is not BuffEffectsEffect o || AreAtLeastAsStrong(effects, o.effects);
 
     protected override Effect Stacked(float times)
     {

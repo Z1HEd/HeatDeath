@@ -76,4 +76,4 @@ MonoBehaviour:
           minValue: 0
         stacking: 0
         isDebuff: 1
-        speed: 6
+        speed: 2

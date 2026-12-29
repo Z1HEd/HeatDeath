@@ -62,22 +62,9 @@ public class DelayedEffect : Effect
     // it back (user).
     public override bool OnRepeated(Effect repeat) => false;
 
-    // By each held effect's duration, then strength, so EffectManager.SetEffects replaces the copy when stacks change
-    // either (Jamming Chains' stacks lengthen the jam it holds).
-    public override bool IsAtLeastAsStrongAs(Effect other)
-    {
-        if (other is not DelayedEffect o || o.effects.Count != effects.Count)
-            return true;
-
-        for (int i = 0; i < effects.Count; i++)
-        {
-            if (effects[i].Duration != o.effects[i].Duration)
-                return effects[i].Duration > o.effects[i].Duration;
-            if (!effects[i].IsAtLeastAsStrongAs(o.effects[i]))
-                return false;
-        }
-        return true;
-    }
+    // Stacks may change what it holds in either way (Jamming Chains' lengthen the jam).
+    public override bool IsAtLeastAsStrongAs(Effect other) =>
+        other is not DelayedEffect o || AreAtLeastAsStrong(effects, o.effects);
 
     // Stacks and multipliers reach what it holds, each by its own Stacking.
     protected override Effect Stacked(float times)

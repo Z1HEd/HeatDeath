@@ -213,6 +213,8 @@ def describe_condition(condition, names):
         return "per 100 active shields of the attacker as it fires (a percent of them)"
     if kind == "AttackerRammingCondition":
         return "per 100 ramming damage of the attacker (a percent of it)"
+    if kind == "AttackerBlockedDamageCondition":
+        return "per 100 damage the attacker blocked since it last became invincible (a percent of it)"
     if kind == "OriginMaxShieldsCondition":
         return "per 100 max shields of the ship a blast went off at (a percent of them; none on shots)"
     if kind == "TargetAboveCondition":
@@ -326,6 +328,8 @@ def describe_effect(rid, refs, names):
         return f"kicks the ship back at {number(data.get('speed', '6')):g} units per second"
     if kind == "ActivateAbilityEffect":
         return "starts the ability, even while it recharges"
+    if kind == "ExtendAbilityEffect":
+        return f"makes the running ability last {number(data.get('seconds', '0.5')):g} s longer"
     if kind == "InstantReloadEffect":
         return join("readies", tags, "at once")
     if kind == "ModuleEventEffect":

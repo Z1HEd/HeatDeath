@@ -16,6 +16,8 @@ public class TimedEffectAbility : AbilityModule
     [SubclassSelector]
     protected List<Effect> baseEffects = new();
     private bool isActive = false;
+    // Seconds added while it's active (Extend). They run before the rest of its duration, so its bar holds still.
+    private float extraTime;
     public override bool IsActivatable => !isActive && cooldown.CurrentValue == 0f;
     public override bool IsActive => isActive;
     public override float CooldownLeft => cooldown.Fraction;
@@ -24,7 +26,9 @@ public class TimedEffectAbility : AbilityModule
     {
         if (isActive)
         {
-            duration.Consume(Time.deltaTime);
+            float extra = Mathf.Min(extraTime, Time.deltaTime);
+            extraTime -= extra;
+            duration.Consume(Time.deltaTime - extra);
             if (duration <=0) Deactivate();
             RaiseDurationChanged();
         }
@@ -38,6 +42,7 @@ public class TimedEffectAbility : AbilityModule
     {
         if (!IsActivatable) return;
         isActive = true;
+        extraTime = 0f;
         duration.ResetToMax();
         ship.EffectManager.SetEffects(this, EmitBuffEffects(baseEffects, effectMultiplier));
         RaiseActivatableChanged();
@@ -54,6 +59,12 @@ public class TimedEffectAbility : AbilityModule
         }
         cooldown.AddCurrent(-cooldown.CurrentValue);
         Activate();
+    }
+
+    public override void Extend(float seconds)
+    {
+        if (isActive)
+            extraTime += seconds;
     }
 
     public override void SetCooldownLeft(float share)

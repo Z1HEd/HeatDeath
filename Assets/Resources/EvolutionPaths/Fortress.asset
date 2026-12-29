@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Fortress
   description: '+115 max hull. Invincibility lasts 25% longer and anchors you in place: you can''t move or burst, and
-    your weapons fire 50% faster and reach 30% farther.'
+    your weapons deal 50% more damage and reach 30% farther.'
   evolvedPrefab: {fileID: 3575443304599885754, guid: 3676b91f31ac4b44a3d947991caeffe5, type: 3}

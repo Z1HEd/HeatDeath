@@ -6,9 +6,9 @@ using UnityEngine.InputSystem;
 // A test bench for looks and weapons. It spawns ships in a grid and gives each the effects listed here, usually a
 // VisualEffect with the look being tested; a tap or click switches them off and on, to see the look fade out and in.
 // With a player ship, it also spawns that ship carrying the listed weapons and following the pointer as in a run, so
-// shots can be seen hitting, and the same tap switches its upgrades off and on, to compare. The ships hold still (their
-// pilots and weapons are off), and one destroyed comes back after a moment. Every new look or shader gets a scene with
-// one in Assets/Scenes/LookTests (CLAUDE.md).
+// shots can be seen hitting, and the same tap switches its upgrades off and on, to compare, or sets off what happens at
+// the end of its ability (Tap Ends Ability). The ships hold still (their pilots and weapons are off), and one destroyed
+// comes back after a moment. Every new look or shader gets a scene with one in Assets/Scenes/LookTests (CLAUDE.md).
 public class LookTestBench : MonoBehaviour
 {
     [Tooltip("Ship prefabs to show, in rows of Columns, left to right and top to bottom.")]
@@ -29,6 +29,9 @@ public class LookTestBench : MonoBehaviour
     [SerializeField] private List<GameObject> weapons = new();
     [Tooltip("Upgrades the player ship has while they're on, at their max stacks.")]
     [SerializeField] private List<UpgradeDefinition> upgrades = new();
+    [Tooltip("A tap starts the player ship's ability and ends it at once, for looks at its end (Payback's blast), " +
+             "instead of switching the effects and upgrades.")]
+    [SerializeField] private bool tapEndsAbility;
 
     private EffectManager playerShip;
     private EffectManager[] spawned;
@@ -57,12 +60,10 @@ public class LookTestBench : MonoBehaviour
         Pointer pointer = Pointer.current;
         if (pointer != null && pointer.press.wasPressedThisFrame)
         {
-            effectsOn = !effectsOn;
-            foreach (EffectManager ship in spawned)
-                if (ship != null)
-                    SetEffects(ship);
-            if (playerShip != null)
-                SetUpgrades();
+            if (tapEndsAbility)
+                EndAbility();
+            else
+                SwitchEffects();
         }
 
         for (int i = 0; i < spawned.Length; i++)
@@ -74,6 +75,25 @@ public class LookTestBench : MonoBehaviour
             else if (Time.time - goneSince[i] >= respawnDelay)
                 Spawn(i);
         }
+    }
+
+    private void SwitchEffects()
+    {
+        effectsOn = !effectsOn;
+        foreach (EffectManager ship in spawned)
+            if (ship != null)
+                SetEffects(ship);
+        if (playerShip != null)
+            SetUpgrades();
+    }
+
+    private void EndAbility()
+    {
+        if (playerShip == null)
+            return;
+        AbilityModule ability = playerShip.GetComponent<AbilityModule>();
+        ability.ForceActivate();
+        ability.Deactivate();
     }
 
     private void Spawn(int index)

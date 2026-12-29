@@ -154,6 +154,10 @@ public class ShipCoreModule : ModuleBase
     public bool Untargetable => untargetable;
     // Takes no damage from hits (ApplyDamage).
     public bool Invincible => invincibility;
+    // The damage it blocked since it last became invincible, as it was dealt: before this ship's own damage reductions
+    // (Payback).
+    public float DamageBlocked { get; private set; }
+    private bool wasInvincible;
     // Purple shields that are up: Ship ignores on-hit effects.
     public bool BlocksControl => hardenedShields && ActiveShields > 0f;
     // Shields per second right now: the trickle always, plus the recharge once the delay has passed.
@@ -249,14 +253,17 @@ public class ShipCoreModule : ModuleBase
     // numbers are as it was made; this ship's own (damage taken, resistances) are as they are now.
     public DamageTaken ApplyDamage(Attack attack)
     {
-        if (invincibility) return default;
-
         // The damage in its steps (HitModifier.Step): the damage, which this ship's damage taken multiplies, and the
         // true damage added after it, which nothing modifies (user). The attack's share (a Tesla jump, a clinch, a
         // tick) scales both.
-        float damage = attack.Stats.Damage.For(attack, ship, out float trueDamage)
-            * damageTakenMultiplier.For(attack, ship) * attack.DamageScale;
+        float damage = attack.Stats.Damage.For(attack, ship, out float trueDamage) * attack.DamageScale;
         trueDamage *= attack.DamageScale;
+        if (invincibility)
+        {
+            DamageBlocked += damage + trueDamage;
+            return default;
+        }
+        damage *= damageTakenMultiplier.For(attack, ship);
 
         float shieldsBefore = shields.CurrentValue, healthBefore = health.CurrentValue;
         bool hadShields = shieldsBefore > 0f;
@@ -444,6 +451,10 @@ public class ShipCoreModule : ModuleBase
 
     protected override void OnStatsChanged()
     {
+        if (invincibility && !wasInvincible)
+            DamageBlocked = 0f;
+        wasInvincible = invincibility;
+
         // Added light alone can't show a dark colour, so purple shields' fill also covers the hull (_Cover).
         // Rim and ripples stay added light, so they glow over the dark fill.
         Material shieldMaterial = shieldRenderer.sharedMaterial;

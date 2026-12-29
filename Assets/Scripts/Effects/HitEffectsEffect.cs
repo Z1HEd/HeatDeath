@@ -27,25 +27,12 @@ public class HitEffectsEffect : Effect
 
     public override void ApplyToModule(ModuleBase module) => module.GrantHitEffects(this);
 
-    // Chance first, then each effect's duration and strength, so EffectManager.SetEffects replaces the copy when
-    // stacks change.
+    // Chance first, then its effects.
     public override bool IsAtLeastAsStrongAs(Effect other)
     {
-        if (other is not HitEffectsEffect o || o.effects.Count != effects.Count)
+        if (other is not HitEffectsEffect o)
             return true;
-        if (chance != o.chance)
-            return chance > o.chance;
-
-        for (int i = 0; i < effects.Count; i++)
-        {
-            if (effects[i] == null || o.effects[i] == null)
-                continue;
-            if (effects[i].Duration != o.effects[i].Duration)
-                return effects[i].Duration > o.effects[i].Duration;
-            if (!effects[i].IsAtLeastAsStrongAs(o.effects[i]))
-                return false;
-        }
-        return true;
+        return chance != o.chance ? chance > o.chance : AreAtLeastAsStrong(effects, o.effects);
     }
 
     protected override Effect Stacked(float times)

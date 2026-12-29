@@ -243,6 +243,15 @@ public class AttackerRammingCondition : ShotCondition
         attack.Attacker != null ? attack.Attacker.CoreModule.RammingDamage / 100f : 0f;
 }
 
+// A percent of the damage the attacking ship blocked since it last became invincible (Payback). Nothing once the
+// attacker is gone.
+[Serializable]
+public class AttackerBlockedDamageCondition : ShotCondition
+{
+    public override float Amount(Attack attack) =>
+        attack.Attacker != null ? attack.Attacker.CoreModule.DamageBlocked / 100f : 0f;
+}
+
 // Backstab, a critical hit: the hit comes from within the attack's backstab angle of straight above the target, its
 // back (enemies face down). A hit from the target's own position never does.
 [Serializable]

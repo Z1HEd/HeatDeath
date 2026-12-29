@@ -139,6 +139,9 @@ public class TriggerEffect : Effect
         return module.Owns(this) ? module.EmitBuffEffects(templates, 1f) : module.EmitEffects(templates);
     }
 
+    public override bool IsAtLeastAsStrongAs(Effect other) =>
+        other is not TriggerEffect o || AreAtLeastAsStrong(effects, o.effects);
+
     // Stacks and multipliers reach what it hands out, each by its own Stacking.
     protected override Effect Stacked(float times)
     {
