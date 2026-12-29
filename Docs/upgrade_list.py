@@ -20,7 +20,7 @@ STACKING = {1: "stacks raise duration", 2: "stacks raise strength and duration",
 TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on each event",
                  "on lethal damage (left at 1 hull)", "on a hit about to land (blocks it: no damage, effects, or push)"]
 # ModuleEventCondition.kind (ModuleEvent): what the module counts.
-MODULE_EVENTS = ["event", "shot", "kill"]
+MODULE_EVENTS = ["event", "shot", "kill", "hit"]
 # DamagedCondition.part (DamagedPart): what the hit took.
 DAMAGED_PARTS = ["shields or hull", "shields", "hull"]
 GUID = re.compile(r"guid: ([0-9a-f]{32})")
@@ -310,6 +310,8 @@ def describe_effect(rid, refs, names):
     if kind == "RepairEffect":
         hull, shields = number(data.get("hull", "0")), number(data.get("shields", "0"))
         return join("repairs", f"{hull:g}% of max hull" if hull else "", f"{shields:g}% of max shields" if shields else "")
+    if kind == "RecoilEffect":
+        return f"kicks the ship back at {number(data.get('speed', '6')):g} units per second"
     if kind == "ActivateAbilityEffect":
         return "starts the ability, even while it recharges"
     if kind == "InstantReloadEffect":

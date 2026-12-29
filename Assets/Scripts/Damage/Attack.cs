@@ -103,11 +103,14 @@ public sealed class Attack
     public Attack FiredAt(Vector2 at) => new Attack(Stats, Effects, Source, Attacker, Weapon, at, FiredSpeed,
         FiredRange, Origin) { DamageScale = DamageScale, Lingering = Lingering, HitsShots = HitsShots };
 
-    // Tells the weapon that sent it, if it still exists, what a hit took: it counts kills (Quick Reload, Tesla's
-    // Discharge).
+    // Tells the weapon that sent it, if it still exists, what a hit took: it counts hits (Energy Return) and kills
+    // (Quick Reload).
     public void ReportHit(IHittable target, in DamageTaken taken)
     {
-        if (Weapon != null)
-            Weapon.OnHitLanded(target, taken);
+        if (Weapon == null)
+            return;
+        if (!Lingering && taken.Shields + taken.Hull > 0f)
+            Weapon.RecordEvent(ModuleEvent.Hit);
+        Weapon.OnHitLanded(target, taken);
     }
 }

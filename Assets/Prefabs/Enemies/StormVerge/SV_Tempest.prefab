@@ -10730,7 +10730,7 @@ MonoBehaviour:
     minValue: 0
   knockbackResistance:
     currentValue: 0
-    baseValue: 60
+    baseValue: 95
     minValue: 0
   xpGain:
     currentValue: 0

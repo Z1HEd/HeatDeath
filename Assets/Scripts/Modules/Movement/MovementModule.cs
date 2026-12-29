@@ -32,6 +32,22 @@ public abstract class MovementModule : ModuleBase
 
     public void SetTargetPosition(Vector2 position) => targetPosition = position;
 
+    private const float BrakingSafety = 0.9f;
+    // How gently the ship settles on its target, in seconds. Longer, and it crawls back the last bit after a push (0.05
+    // did, user); below half a physics step (0.01), and it trembles.
+    private const float SettleTime = 0.025f;
+
+    // The velocity that brings the ship to its target: up to top speed, slow enough to still brake in time. Close to
+    // the target it falls evenly to 0. It used to jump between 0 and full thrust there, and a ship holding still
+    // trembled after every push (user, 2026-12-29).
+    protected Vector2 VelocityToTarget(float topSpeed, float maxAccel)
+    {
+        Vector2 toTarget = targetPosition - body.position;
+        float distance = toTarget.magnitude;
+        float brakingSpeed = Mathf.Sqrt(2f * maxAccel * distance) * BrakingSafety;
+        return toTarget.normalized * Mathf.Min(topSpeed, brakingSpeed, distance / SettleTime);
+    }
+
     protected override void Awake()
     {
         base.Awake();

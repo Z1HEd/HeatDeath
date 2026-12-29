@@ -5073,6 +5073,7 @@ MonoBehaviour:
   moduleManager: {fileID: 0}
   upgradeManager: {fileID: 0}
   effectManager: {fileID: 0}
+  knockbackSpeedCap: 18
   deathParticles: []
 --- !u!114 &1683226674827135924
 MonoBehaviour:

@@ -97,7 +97,7 @@ public class BallLightningOrb : MonoBehaviour
             if (i >= targets)
             {
                 if (target is Ship ship)
-                    ship.Push(attack, push);
+                    ship.ApplyKnockback(push, attack.Stats.Knockback.For(attack, ship));
                 continue;
             }
 

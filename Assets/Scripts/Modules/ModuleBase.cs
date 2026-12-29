@@ -8,7 +8,8 @@ public enum ModuleEvent
     Own = 0,  // Whatever the module counts for itself: Chain Grappler, each ship its chains take hold of; a weapon,
               // each enemy shot it destroys (Heavy Flak).
     Shot = 1, // A weapon fired (a whole volley once).
-    Kill = 2  // A weapon's hit destroyed a ship.
+    Kill = 2, // A weapon's hit destroyed a ship.
+    Hit = 3   // A weapon's hit took shields or hull, killing hits included; ticks of lingering damage aren't hits.
 }
 
 public abstract class ModuleBase: MonoBehaviour

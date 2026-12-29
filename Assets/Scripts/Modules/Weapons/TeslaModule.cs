@@ -106,7 +106,7 @@ public class TeslaModule : WeaponModule
                 continue;
 
             DamageTaken taken = target.TakeHit(attack);
-            OnHitLanded(target, taken);
+            attack.ReportHit(target, taken);
             attack.EnemiesHit++;
             attack.From = target.transform.position;
             attack.DamageScale *= chainJumpDamage;

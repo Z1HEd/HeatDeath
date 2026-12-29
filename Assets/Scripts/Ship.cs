@@ -242,18 +242,12 @@ public class Ship : MonoBehaviour, IHittable
         }
     }
 
-    // An attack's knockback along the push without its hit (Ball Lightning moves the enemies inside an orb that it
-    // didn't strike), under the same rules as a hit's: resistance, the cap, purple shields, anchoring.
-    public void Push(Attack attack, Vector2 push)
+    // Pushes the ship along the push, at power × its length in units per second: a hit's knockback, or a push without a
+    // hit (Ball Lightning on enemies its orb doesn't strike, the Black Hole's pull, a gun's recoil). Negative power
+    // pulls: against the push, toward where the hit came from (Pulling Field).
+    public void ApplyKnockback(Vector2 push, float power)
     {
-        if (!dead)
-            ApplyKnockback(push, attack.Stats.Knockback.For(attack, this));
-    }
-
-    // Negative knockback pulls: against the push, toward where the hit came from (Pulling Field).
-    private void ApplyKnockback(Vector2 push, float power)
-    {
-        if (IgnoresKnockback || BlocksControl || IsAnchored || power == 0f)
+        if (dead || IgnoresKnockback || BlocksControl || IsAnchored || power == 0f)
             return;
 
         // A hit without a direction pushes down, as before.
@@ -261,8 +255,9 @@ public class Ship : MonoBehaviour, IHittable
             push = Vector2.down;
 
         // Pushes add up, but only to the cap: the knockback speed along the push rises by the push, at most to the
-        // cap, and never falls. Knockback across the push is untouched.
-        Vector2 change = push * (power * coreModule.KnockbackTaken / shipRigidbody.mass);
+        // cap, and never falls. Knockback across the push is untouched. How far a ship is pushed is up to its knockback
+        // resistance alone, never its mass.
+        Vector2 change = push * (power * coreModule.KnockbackTaken);
         float strength = change.magnitude;
         if (strength <= 0f)
             return;

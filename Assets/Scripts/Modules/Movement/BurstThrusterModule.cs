@@ -17,7 +17,6 @@ public class BurstThrusterModule : MovementModule
 
     private const float ThrustScale        = 100.0f;
     private const float StopDistance       = 0.2f;
-    private const float BrakingSafety      = 0.9f;
     private const float SteeringSpeedRatio = 0.25f;
 
     // Steering between bursts: a burst counts as above full speed.
@@ -97,24 +96,8 @@ public class BurstThrusterModule : MovementModule
         float thrust = coasting ? Mathf.Max(steeringThrust - Drag * steeringMaxSpeed / ThrustScale, 0f) : steeringThrust;
 
         // Steering, like the burst, acts on the ship's own velocity only.
-        Vector2 toTarget         = targetPosition - body.position;
-        float   dist             = toTarget.magnitude;
-        float   maxAccel         = (thrust * ThrustScale) / Mathf.Max(body.mass, 0.0001f);
-
-        if (dist <= StopDistance)
-        {
-            Vector2 stopAccel = -OwnVelocity / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
-            if (stopAccel.magnitude > maxAccel)
-                stopAccel = stopAccel.normalized * maxAccel;
-
-            body.AddForce(stopAccel * body.mass, ForceMode2D.Force);
-            return;
-        }
-
-        float   allowedSpeed  = Mathf.Sqrt(2.0f * maxAccel * dist) * BrakingSafety;
-        float   desiredSpeed  = Mathf.Min(steeringMaxSpeed, allowedSpeed);
-        Vector2 desiredVel    = toTarget.normalized * desiredSpeed;
-        Vector2 requiredAccel = (desiredVel - OwnVelocity) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
+        float maxAccel = (thrust * ThrustScale) / Mathf.Max(body.mass, 0.0001f);
+        Vector2 requiredAccel = (VelocityToTarget(steeringMaxSpeed, maxAccel) - OwnVelocity) / Mathf.Max(Time.fixedDeltaTime, 0.0001f);
 
         if (requiredAccel.magnitude > maxAccel)
             requiredAccel = requiredAccel.normalized * maxAccel;

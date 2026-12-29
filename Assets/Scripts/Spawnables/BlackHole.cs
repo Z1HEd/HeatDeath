@@ -70,7 +70,7 @@ public class BlackHole : MonoBehaviour
             return;
         // Reach ÷ distance outside the disc, falling to nothing at the centre inside it.
         float strength = pull * reach * distance / Mathf.Max(distance * distance, disc * disc);
-        ship.Push(shot, toCentre / distance * (strength * Time.fixedDeltaTime));
+        ship.ApplyKnockback(toCentre / distance * (strength * Time.fixedDeltaTime), shot.Stats.Knockback.For(shot, ship));
     }
 
     private void Update()

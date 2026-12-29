@@ -5891,7 +5891,7 @@ MonoBehaviour:
     minValue: 0
   knockbackResistance:
     currentValue: 0
-    baseValue: 50
+    baseValue: 95
     minValue: 0
   ramming:
     damage:
