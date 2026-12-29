@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Spiked Chain
   key: upgrade.chaingrappler.spikedchain
-  description: The lock deals 2% of the enemy's max hull per second
+  description: The lock deals 20%/stack of your ramming damage per second
   boundModule: {fileID: 11400000, guid: a0a7e53b542448dda8b1eb0ffdb0ed85, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -66,4 +66,4 @@ MonoBehaviour:
         maxStacks: 5
         stacksFadeOneByOne: 0
         kind: {fileID: 11400000, guid: c4c6dec876f24713805f04107bf5b09d, type: 2}
-        strength: 2
+        strength: 20

@@ -99,7 +99,7 @@ Module bonus per Common pick: +3% Laser damage.
 | [Line Burn](../Assets/Resources/Upgrades/Laser/LineBurn.asset) | Rare | 3 | +10%/stack damage per other enemy the beam has burned, up to 5 | [Laser] Damage +10% per enemy the shot hit before (up to 5) |
 | [Shield Link](../Assets/Resources/Upgrades/Laser/ShieldLink.asset) | Rare | 3 | +15% damage while the ship's shields are up | [Laser] Damage +15% while ShieldsUp |
 | [Disruptor](../Assets/Resources/Upgrades/Laser/Disruptor.asset) | Epic | 2 | Each burn has a 10% chance to knock the target's shields offline for 2.5 s. Offline shields absorb nothing and don't recharge | [Laser] on hit, 10% chance: **ShieldsOffline** for 2.5 s (not scaled by stacks) |
-| [Melting Beam](../Assets/Resources/Upgrades/Laser/MeltingBeam.asset) | Epic | 2 | Each burn deals +1.5% of the target's current shields | [Laser] Damage +1.5 per 100 active shields of the target (a percent of them) as true damage |
+| [Melting Beam](../Assets/Resources/Upgrades/Laser/MeltingBeam.asset) | Epic | 2 | Up to +25%/stack damage, more the fuller the enemy's shields are | [Laser] Damage +25% times the share of its max shields the target has up |
 | [Rising Heat](../Assets/Resources/Upgrades/Laser/RisingHeat.asset) | Epic | 2 | +0.5% damage per player level, up to level 100 | [Laser] Damage +0.5% per level |
 | [Shield Siphon](../Assets/Resources/Upgrades/Laser/ShieldSiphon.asset) | Legendary | 1 | 10% of the damage this weapon deals recharges the ship's shields | [ShipCore] ShieldLifesteal +10 on hits from [Laser] |
 
@@ -116,7 +116,7 @@ Module bonus per Common pick: +3% Laser damage.
 | [Strong Link](../Assets/Resources/Upgrades/Laser/StrongLink.asset) (from Shield Link) | Rare | 5 | +15% damage while the ship's shields are up | [Laser] Damage +15% while ShieldsUp |
 | [Tractor Beam](../Assets/Resources/Upgrades/Laser/TractorBeam.asset) (from Holding Beam) | Rare | 5 | Burns slow the enemy by 10% for 1 s | [Laser] on hit, 100% chance: **Slow** 10 for 1 s |
 | [Heavy Disruptor](../Assets/Resources/Upgrades/Laser/HeavyDisruptor.asset) (from Disruptor) | Epic | 3 | Each burn has a 10% chance to knock the target's shields offline for 2.5 s. Offline shields absorb nothing and don't recharge | [Laser] on hit, 10% chance: **ShieldsOffline** for 2.5 s (not scaled by stacks) |
-| [Melting Core](../Assets/Resources/Upgrades/Laser/MeltingCore.asset) (from Melting Beam) | Epic | 3 | Each burn deals +1.5% of the target's current shields | [Laser] Damage +1.5 per 100 active shields of the target (a percent of them) as true damage |
+| [Melting Core](../Assets/Resources/Upgrades/Laser/MeltingCore.asset) (from Melting Beam) | Epic | 3 | Up to +25%/stack damage, more the fuller the enemy's shields are | [Laser] Damage +25% times the share of its max shields the target has up |
 | [White Heat](../Assets/Resources/Upgrades/Laser/WhiteHeat.asset) (from Rising Heat) | Epic | 3 | +0.5% damage per player level, up to level 100 | [Laser] Damage +0.5% per level |
 | [Full Siphon](../Assets/Resources/Upgrades/Laser/FullSiphon.asset) (from Shield Siphon) | Legendary | 1 | 10% of the damage this weapon deals recharges the ship's shields, and 5% repairs its hull | [ShipCore] ShieldLifesteal +10 on hits from [Laser]; [ShipCore] Lifesteal +5 on hits from [Laser] |
 
@@ -280,7 +280,7 @@ Module bonus per Common pick: +3% Railgun damage.
 | [Impact Shock](../Assets/Resources/Upgrades/Railgun/ImpactShock.asset) | Rare | 3 | Hits have a 20% chance to stun for 0.5 s. The enemy is then immune for 1 s | [Railgun] on hit, 20% chance: **Stun** for 0.5 s (not scaled by stacks) |
 | [Mass Driver](../Assets/Resources/Upgrades/Railgun/MassDriver.asset) | Epic | 2 | +0.5% damage per player level, up to level 100 | [Railgun] Damage +0.5% per level |
 | [Steady Aim](../Assets/Resources/Upgrades/Railgun/SteadyAim.asset) | Epic | 2 | +50% damage when fired while flying slowly (up to a third of full speed), falling to 0 at full speed | [Railgun] Damage +50% times how slowly the ship flew when it fired (in full up to a third of its speed) |
-| [Uranium Slugs](../Assets/Resources/Upgrades/Railgun/UraniumSlugs.asset) | Epic | 2 | Hits deal +3% of the target's max hull | [Railgun] Damage +3 per 100 max hull of the target (a percent of it) as true damage |
+| [Uranium Slugs](../Assets/Resources/Upgrades/Railgun/UraniumSlugs.asset) | Epic | 2 | Hits deal +2%/stack of the target's max hull | [Railgun] Damage +2 per 100 max hull of the target (a percent of it) as true damage |
 | [Long Shot](../Assets/Resources/Upgrades/Railgun/LongShot.asset) | Legendary | 1 | Shots deal +10% damage per unit they travel | [Railgun] Damage +10% per unit the shot flew to the target, bounces included |
 
 **Evolved forms** (replace their base upgrade when the module evolves)
@@ -293,7 +293,7 @@ Module bonus per Common pick: +3% Railgun damage.
 | [Lasting Exposure](../Assets/Resources/Upgrades/Railgun/LastingExposure.asset) (from Exposing Shot) | Rare | 5 | Hits expose the target for 3 s, +10% damage taken from everything | [Railgun] on hit, 100% chance: **Exposed** 10 for 3 s |
 | [Heavy Driver](../Assets/Resources/Upgrades/Railgun/HeavyDriver.asset) (from Mass Driver) | Epic | 3 | +0.5% damage per player level, up to level 100 | [Railgun] Damage +0.5% per level |
 | [Perfect Aim](../Assets/Resources/Upgrades/Railgun/PerfectAim.asset) (from Steady Aim) | Epic | 3 | +50% damage when fired while flying slowly (up to a third of full speed), falling to 0 at full speed | [Railgun] Damage +50% times how slowly the ship flew when it fired (in full up to a third of its speed) |
-| [Uranium Core](../Assets/Resources/Upgrades/Railgun/UraniumCore.asset) (from Uranium Slugs) | Epic | 3 | Hits deal +3% of the target's max hull | [Railgun] Damage +3 per 100 max hull of the target (a percent of it) as true damage |
+| [Uranium Core](../Assets/Resources/Upgrades/Railgun/UraniumCore.asset) (from Uranium Slugs) | Epic | 3 | Hits deal +2%/stack of the target's max hull | [Railgun] Damage +2 per 100 max hull of the target (a percent of it) as true damage |
 | [Far Shot](../Assets/Resources/Upgrades/Railgun/FarShot.asset) (from Long Shot) | Legendary | 1 | Shots deal +10% damage per unit they travel, and hits from 6+ units away knock the target's shields offline for 2 s | [Railgun] Damage +10% per unit the shot flew to the target, bounces included; [Railgun] on hit, 100% chance, on hits fired from 6+ away: **ShieldsOffline** for 2 s (not scaled by stacks) |
 
 **Evolution: Particle Accelerator** ([ParticleAccelerator](../Assets/Prefabs/Modules/Weapons/Evolved/ParticleAccelerator.prefab)): Faster shots that pierce every enemy in their line.
@@ -302,7 +302,7 @@ Module bonus per Common pick: +3% Railgun damage.
 |---|---|---|---|---|
 | [Line Breaker](../Assets/Resources/Upgrades/Railgun/LineBreaker.asset) | Common | 4 | +10% damage per enemy the shot already hit, up to 5 | [Railgun] Damage +10% per enemy the shot hit before (up to 5) |
 
-**Evolution: Behemoth Rifle** ([BehemothRifle](../Assets/Prefabs/Modules/Weapons/Evolved/BehemothRifle.prefab)): Huge, slow slugs that hit hard, knock back far, and deal 4% of the target's max hull.
+**Evolution: Behemoth Rifle** ([BehemothRifle](../Assets/Prefabs/Modules/Weapons/Evolved/BehemothRifle.prefab)): Huge, slow slugs that hit hard, knock back far, and deal 2% of the target's max hull.
 
 | Upgrade | Rarity | Stacks | Description | Effects |
 |---|---|---|---|---|
@@ -518,7 +518,7 @@ Module bonus per Common pick: +3% ramming damage.
 | [Chain Repairs](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/ChainRepairs.asset) | Rare | 3 | Each enemy chained repairs 1% of max hull | trigger on each ChainGrappler event: repairs 1% of max hull |
 | [Jamming Chains](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/JammingChains.asset) | Rare | 3 | The lock also jams the enemy's weapons for 0.3 s | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **Jam** for 0.3 s (stacks raise duration, fixed length) |
 | [Weak Point](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/WeakPoint.asset) | Rare | 3 | Locked enemies take 10% more damage from everything | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **Exposed** 10 for 1 s |
-| [Spiked Chain](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/SpikedChain.asset) | Epic | 2 | The lock deals 2% of the enemy's max hull per second | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **SpikedChain** 2 for 1 s |
+| [Spiked Chain](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/SpikedChain.asset) | Epic | 2 | The lock deals 20%/stack of your ramming damage per second | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **SpikedChain** 20 for 1 s |
 | [Chain Field](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/ChainField.asset) | Legendary | 1 | Each ram that chains an enemy also chains every enemy within 2 units of your ship | [ChainGrappler] buff: blast 4 across (no damage), with the module's on-hit effects |
 
 **Evolved forms** (replace their base upgrade when the module evolves)
@@ -530,7 +530,7 @@ Module bonus per Common pick: +3% ramming damage.
 | [Chain Rebuild](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/ChainRebuild.asset) (from Chain Repairs) | Rare | 5 | Each enemy chained repairs 1% of max hull | trigger on each ChainGrappler event: repairs 1% of max hull |
 | [Open Seams](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/OpenSeams.asset) (from Weak Point) | Rare | 5 | Locked enemies take 10% more damage from everything | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **Exposed** 10 for 1 s |
 | [Silencing Chains](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/SilencingChains.asset) (from Jamming Chains) | Rare | 5 | The lock also jams the enemy's weapons for 0.3 s | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **Jam** for 0.3 s (stacks raise duration, fixed length) |
-| [Barbed Chain](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/BarbedChain.asset) (from Spiked Chain) | Epic | 3 | The lock deals 2% of the enemy's max hull per second | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **SpikedChain** 2 for 1 s |
+| [Barbed Chain](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/BarbedChain.asset) (from Spiked Chain) | Epic | 3 | The lock deals 20%/stack of your ramming damage per second | [ChainGrappler] on hit, 100% chance: after 0.5 s (not scaled by stacks, fixed length): **SpikedChain** 20 for 1 s |
 | [Broad Field](../Assets/Resources/Upgrades/ShipModules/ChainGrappler/BroadField.asset) (from Chain Field) | Legendary | 1 | Each ram that chains an enemy also chains every enemy within 3 units of your ship | [ChainGrappler] buff: blast 6 across (no damage), with the module's on-hit effects |
 
 **Evolution: Electrified Chain** ([ElectrifiedChain](../Assets/Prefabs/Modules/ShipModules/Evolved/ElectrifiedChain.prefab)): +15 ramming damage. The lock also shuts down the enemy's shields.
@@ -869,7 +869,7 @@ What an on-hit effect of each kind does at strength 1 (Slow 50 is 50 times that:
 | RailgunMark | [ShipCore] DamageTakenMultiplier +1% on hits from [Railgun] | no | no |
 | ShieldsOffline | [ShipCore] ShieldsOffline +1; look DisruptedVisual | no | yes |
 | Slow | [Movement] MaxSpeed -1%; [Movement] Thrust -1%; look SlowVisual | no | yes |
-| SpikedChain | per second: Damage +1 per 100 max hull of the target (a percent of it) as true damage | no | yes |
+| SpikedChain | per second: Damage +1 per 100 ramming damage of the attacker (a percent of it) | no | yes |
 | StaticCharge | [ShipCore] DamageTakenMultiplier +1% on hits from every source but [Tesla] | no | no |
 | StickyCharge | look StickyChargeVisual | 0.02 s | no |
 | Stun | [Weapon] TimeScale -100%; [Movement] Thrust -100%; [Movement] Drag +1; velocity ×0.1; look StunVisual | 1 s | yes |

@@ -195,6 +195,8 @@ public class ShipCoreModule : ModuleBase
     }
 
     public float ClinchInterval => clinchInterval;
+    // A ram's damage at full-damage speed, without bonuses that depend on the hit (Crushing Weight).
+    public float RammingDamage => ramming.Damage.CurrentValue;
 
     // Ramming: this core hits whatever its ship runs into, from the ship, with no weapon. A ram pushes and applies the
     // on-hit effects in full; its share of the damage is linear in the closing speed, with no cap and no minimum.

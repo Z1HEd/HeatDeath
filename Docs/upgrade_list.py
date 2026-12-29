@@ -188,6 +188,8 @@ def describe_condition(condition, names):
         return f"per enemy the shot hit before (up to {data.get('maxCounted', '5')})"
     if kind == "TargetHullMissingCondition":
         return "times the share of hull the target is missing"
+    if kind == "TargetShieldsLeftCondition":
+        return "times the share of its max shields the target has up"
     if kind == "FiredSlowlyCondition":
         return "times how slowly the ship flew when it fired (in full up to a third of its speed)"
     if kind == "DebuffKindsCondition":
@@ -198,6 +200,8 @@ def describe_condition(condition, names):
         return "per 100 active shields of the target (a percent of them)"
     if kind == "AttackerMaxHullCondition":
         return "per 100 max hull of the attacker (a percent of it)"
+    if kind == "AttackerRammingCondition":
+        return "per 100 ramming damage of the attacker (a percent of it)"
     if kind == "OriginMaxShieldsCondition":
         return "per 100 max shields of the ship a blast went off at (a percent of them; none on shots)"
     if kind == "TargetAboveCondition":

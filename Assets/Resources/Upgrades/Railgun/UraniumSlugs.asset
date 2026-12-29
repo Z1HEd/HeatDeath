@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Uranium Slugs
   key: upgrade.railgun.uraniumslugs
-  description: Hits deal +3% of the target's max hull
+  description: Hits deal +2%/stack of the target's max hull
   boundModule: {fileID: 11400000, guid: 90240251ac9882a4e8ff2cb834625980, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -38,7 +38,7 @@ MonoBehaviour:
         isDebuff: 1
         stat: 6
         statModifier:
-          Flat: 3
+          Flat: 2
           Percent: 0
         perLevel:
           Flat: 0

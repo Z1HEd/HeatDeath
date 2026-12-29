@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Melting Beam
   key: upgrade.laser.meltingbeam
-  description: Each burn deals +1.5% of the target's current shields
+  description: Up to +25%/stack damage, more the fuller the enemy's shields are
   boundModule: {fileID: 11400000, guid: eac5fc4af100cc34b8ee896e3cf22781, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -38,8 +38,8 @@ MonoBehaviour:
         isDebuff: 1
         stat: 6
         statModifier:
-          Flat: 1.5
-          Percent: 0
+          Flat: 0
+          Percent: 25
         perLevel:
           Flat: 0
           Percent: 0
@@ -47,7 +47,7 @@ MonoBehaviour:
         - {fileID: 11400000, guid: 8457aa4a11e42bc40aa468ef37e131da, type: 2}
         condition:
           rid: 2000
-        trueDamage: 1
+        trueDamage: 0
     - rid: 2000
-      type: {class: TargetShieldsCondition, ns: , asm: Assembly-CSharp}
+      type: {class: TargetShieldsLeftCondition, ns: , asm: Assembly-CSharp}
       data:

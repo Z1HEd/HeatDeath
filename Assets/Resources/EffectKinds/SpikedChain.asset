@@ -76,6 +76,6 @@ MonoBehaviour:
         targetTags: []
         condition:
           rid: 1002
-        trueDamage: 1
+        trueDamage: 0
     - rid: 1002
-      type: {class: TargetMaxHullCondition, ns: , asm: Assembly-CSharp}
+      type: {class: AttackerRammingCondition, ns: , asm: Assembly-CSharp}

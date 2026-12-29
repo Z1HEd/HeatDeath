@@ -130,6 +130,15 @@ public class TargetShieldsDownCondition : HitCondition
         target.MaxShields > 0f && target.Shields <= 0f ? 1f : 0f;
 }
 
+// Counts for the share of its max shields the target has up: in full at full shields, nothing once they're down or
+// offline, or on a target without any (Melting Beam).
+[Serializable]
+public class TargetShieldsLeftCondition : HitCondition
+{
+    public override float Amount(Attack attack, IHittable target) =>
+        target.MaxShields > 0f ? Mathf.Clamp01(target.Shields / target.MaxShields) : 0f;
+}
+
 // Hits on a target carrying any debuff (slow, stun, jam, exposed, burning; EffectKind.IsDebuff).
 [Serializable]
 public class TargetDebuffedCondition : HitCondition
@@ -182,6 +191,15 @@ public class OriginMaxShieldsCondition : ShotCondition
 public class AttackerMaxHullCondition : ShotCondition
 {
     public override float Amount(Attack attack) => attack.Attacker != null ? attack.Attacker.MaxHull / 100f : 0f;
+}
+
+// A percent of the attacking ship's ramming damage, without the ram's speed (Spiked Chain). Nothing once the attacker
+// is gone.
+[Serializable]
+public class AttackerRammingCondition : ShotCondition
+{
+    public override float Amount(Attack attack) =>
+        attack.Attacker != null ? attack.Attacker.CoreModule.RammingDamage / 100f : 0f;
 }
 
 // Backstab, a critical hit: the hit comes from within the attack's backstab angle of straight above the target, its

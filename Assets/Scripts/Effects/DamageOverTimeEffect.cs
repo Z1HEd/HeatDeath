@@ -6,7 +6,7 @@ using UnityEngine;
 // 2026-12-27: a fixed interval, no upgrade changes it), each tick a fifth of its damage per second.
 // It has its own HitterStats, made once when its module hands it out: raised by that module's plain modifiers, not by
 // its hit bonuses, since a tick isn't a hit (user: "hit bonuses shouldnt reach ticks"), and by its own bonuses (a
-// percent of max hull). Each stack (a repeat while it runs, if its StatusEffect is stackable) deals as much again.
+// percent of the ship's ramming damage). Each stack (a repeat while it runs, if its StatusEffect is stackable) deals as much again.
 [Serializable]
 public class DamageOverTimeEffect : Effect
 {
@@ -17,8 +17,8 @@ public class DamageOverTimeEffect : Effect
     [Tooltip("Damage is per second; the kind's strength multiplies it. Its damage types are its own. Knockback and " +
              "backstab angle do nothing: a tick never pushes and comes from nowhere.")]
     [SerializeField] private HitterStats hitterStats = new HitterStats(0f, 0f);
-    [Tooltip("Its own bonuses, on top of its module's plain modifiers: Damage Flat 1 with TargetMaxHull and True " +
-             "Damage on is 1% of the target's max hull per second as true damage. The kind's strength multiplies them.")]
+    [Tooltip("Its own bonuses, on top of its module's plain modifiers: Damage Flat 1 with " +
+             "AttackerRamming is 1% of the ship's ramming damage per second. The kind's strength multiplies them.")]
     [SerializeReference, SubclassSelector] private List<StatModifierEffect> builtInEffects = new();
 
     // Made when its module hands it out (OnEmittedBy); nothing ticks before. Each ship's copy has its own.
@@ -46,7 +46,7 @@ public class DamageOverTimeEffect : Effect
         for (int due = TicksIn(ref sinceTick, Mathf.Clamp(TimeLeft, 0f, delta)); due > 0 && CanTick; due--)
             Tick(Stacks);
         // Ending between ticks, it deals the share it lasted, so a longer one deals more in proportion (Spiked Chain
-        // under Durable Chains: 1.3 s at 2% deals 2.6%, not the 2.4% of its six whole ticks).
+        // under Durable Chains: 1.3 s at 10 per second deal 13, not the 12 of its six whole ticks).
         float share = ending ? PartOfTick(sinceTick) : 0f;
         if (share > 0f && CanTick)
             Tick(share * Stacks);
