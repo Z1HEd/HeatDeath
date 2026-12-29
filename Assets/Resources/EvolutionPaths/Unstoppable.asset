@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Unstoppable
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Unstoppable
-  description: +150 max shields. During the rage, weapons fire 50% faster and shields turn purple, blocking knockback and debuffs.
+  description: +150 max shields. During the rage, weapons fire 50% faster and shields turn purple, blocking debuffs.
   evolvedPrefab: {fileID: 1100000000000000001, guid: a73c45d20c6d4640bd4a7efcfe250999, type: 3}

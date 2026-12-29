@@ -37,7 +37,7 @@ public class Ship : MonoBehaviour, IHittable
     // The part of the ship's velocity that comes from pushes. Thrusters steer only the rest, so they never cancel a
     // push: it fades with drag, like any speed the ship doesn't thrust against.
     public Vector2 KnockbackVelocity { get; private set; }
-    // Purple shields are up: no knockback, no on-hit effects.
+    // Purple shields are up: no on-hit effects. Knockback still pushes it (user, 2026-12-29).
     public bool BlocksControl => coreModule != null && coreModule.BlocksControl;
     // Its movement froze it in place (Anchored: Fortress, Chain Grappler's lock), so pushes don't move it.
     private bool IsAnchored => (shipRigidbody.constraints & RigidbodyConstraints2D.FreezePosition) != 0;
@@ -148,7 +148,7 @@ public class Ship : MonoBehaviour, IHittable
 
     // One hit of an attack on this ship, pushed along push (its length scales the push). Always in this order: hit
     // block; damage; death; flash; on-hit effects; knockback. Purple shields are checked after the damage, so the hit
-    // that breaks them still applies its effects and pushes.
+    // that breaks them still applies its effects.
     public DamageTaken TakeHit(Attack attack, Vector2 push = default)
     {
         if (dead || coreModule == null)
@@ -247,7 +247,7 @@ public class Ship : MonoBehaviour, IHittable
     // pulls: against the push, toward where the hit came from (Pulling Field).
     public void ApplyKnockback(Vector2 push, float power)
     {
-        if (dead || IgnoresKnockback || BlocksControl || IsAnchored || power == 0f)
+        if (dead || IgnoresKnockback || IsAnchored || power == 0f)
             return;
 
         // Pushes add up, but only to the cap: the knockback speed along the push rises by the push, at most to the

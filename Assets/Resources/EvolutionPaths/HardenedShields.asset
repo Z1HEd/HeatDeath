@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: HardenedShields
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Hardened Shields
-  description: +160 max shields, shields recharge 40% faster. Purple shields block knockback and debuffs while they're up.
+  description: +160 max shields, shields recharge 40% faster. Purple shields block debuffs while they're up.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 6c126ed87bf84361bcfe4971267a0940, type: 3}

@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEngine;
 
 // A beam that draws the enemies near it toward its centre line while it burns (Void Pull). The pull is the weapon's
-// knockback, 0 without the upgrade, so heavy ships and purple shields resist it like any push.
+// knockback, 0 without the upgrade, so heavy ships resist it like any push.
 [RequireComponent(typeof(LaserProjectile), typeof(BoxCollider2D))]
 public class ProjectileBeamPull : ProjectileComponent
 {

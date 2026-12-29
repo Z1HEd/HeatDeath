@@ -507,7 +507,7 @@ Module bonus per Common pick: +3% max shields.
 |---|---|---|---|---|
 | [Endless Rage](../Assets/Resources/Upgrades/ShipModules/BerserkerCore/EndlessRage.asset) | Common | 4 | The rage lasts 10% longer | [BerserkerCore] Duration +10% |
 
-**Evolution: Unstoppable** ([Unstoppable](../Assets/Prefabs/Modules/ShipModules/Evolved/Unstoppable.prefab)): +150 max shields. During the rage, weapons fire 50% faster and shields turn purple, blocking knockback and debuffs.
+**Evolution: Unstoppable** ([Unstoppable](../Assets/Prefabs/Modules/ShipModules/Evolved/Unstoppable.prefab)): +150 max shields. During the rage, weapons fire 50% faster and shields turn purple, blocking debuffs.
 
 | Upgrade | Rarity | Stacks | Description | Effects |
 |---|---|---|---|---|
@@ -726,7 +726,7 @@ Module bonus per Common pick: +3% max shields.
 | [Static Field](../Assets/Resources/Upgrades/ShipModules/ShieldCapacitor/StaticField.asset) | Rare | 3 | Shields regenerate 0.3% of max shields per second, even under fire | [ShipCore] ShieldRegenPercent +0.3 |
 | [Expanding Cells](../Assets/Resources/Upgrades/ShipModules/ShieldCapacitor/ExpandingCells.asset) | Epic | 2 | Max shields +0.75% per level, up to level 100 | [ShipCore] Shields +0.75% per level |
 
-**Evolution: Hardened Shields** ([HardenedShields](../Assets/Prefabs/Modules/ShipModules/Evolved/HardenedShields.prefab)): +160 max shields, shields recharge 40% faster. Purple shields block knockback and debuffs while they're up.
+**Evolution: Hardened Shields** ([HardenedShields](../Assets/Prefabs/Modules/ShipModules/Evolved/HardenedShields.prefab)): +160 max shields, shields recharge 40% faster. Purple shields block debuffs while they're up.
 
 | Upgrade | Rarity | Stacks | Description | Effects |
 |---|---|---|---|---|

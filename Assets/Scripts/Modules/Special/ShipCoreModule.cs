@@ -64,7 +64,7 @@ public class ShipCoreModule : ModuleBase
     [SerializeField] private ScalarStat shieldRegen = new ScalarStat(StatType.ShieldRegen, 0f, 0f);
     [Tooltip("The same trickle as a percent of max shields per second, so it grows with them.")]
     [SerializeField] private ScalarStat shieldRegenPercent = new ScalarStat(StatType.ShieldRegenPercent, 0f, 0f);
-    [Tooltip("Purple shields: while shields are up, knockback and on-hit effects don't apply. Elites, bosses, " +
+    [Tooltip("Purple shields: while shields are up, on-hit effects don't apply (knockback does). Elites, bosses, " +
              "and player modules only, never swarms.")]
     [SerializeField] private BoolStat hardenedShields = new BoolStat(StatType.HardenedShields, false);
     [Tooltip("Disrupted: the shields that are left absorb nothing (all damage goes to the hull) and don't recharge.")]
@@ -154,7 +154,7 @@ public class ShipCoreModule : ModuleBase
     public bool Untargetable => untargetable;
     // Takes no damage from hits (ApplyDamage).
     public bool Invincible => invincibility;
-    // Purple shields that are up: Ship ignores knockback and on-hit effects.
+    // Purple shields that are up: Ship ignores on-hit effects.
     public bool BlocksControl => hardenedShields && ActiveShields > 0f;
     // Shields per second right now: the trickle always, plus the recharge once the delay has passed.
     public float CurrentShieldRegen

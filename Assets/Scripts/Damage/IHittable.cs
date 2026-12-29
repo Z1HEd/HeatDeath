@@ -21,7 +21,7 @@ public interface IHittable
     float HullAndShieldsShare => HullShare;
     // How many kinds of debuff it carries (EffectKind.IsDebuff).
     int DebuffKinds => 0;
-    // Purple shields are up: on-hit effects and knockback don't reach it.
+    // Purple shields are up: on-hit effects don't reach it.
     bool BlocksControl => false;
 
     // One hit of an attack, pushed along push (its length scales the push; none for a hit that doesn't push). Returns
