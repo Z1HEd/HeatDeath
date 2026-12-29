@@ -39,9 +39,9 @@ public class LaserProjectile : Projectile
     private float angleOffAim;
 
     // The beam doesn't move on its own: it points along the shot's direction, whatever the module's projectile speed.
-    public override void Initialize(Vector2 direction, float speed, ProjectileModule sourceModule)
+    public override void Initialize(Vector2 direction, float speed, ProjectileModule sourceModule, Attack attack)
     {
-        base.Initialize(direction, 0f, sourceModule);
+        base.Initialize(direction, 0f, sourceModule, attack);
         laser = (LaserModule)sourceModule;
         // Burns need the trigger checked every step, even over enemies holding still.
         Body.sleepMode = RigidbodySleepMode2D.NeverSleep;
@@ -59,10 +59,10 @@ public class LaserProjectile : Projectile
     }
 
     // The gun fired again while this beam still shows (it outlasts the reload): the beam stays on for another beam's
-    // duration, burning in the same rhythm with the gun's numbers as they are now (damage, on-hit effects, width).
-    public void Continue()
+    // duration, burning in the same rhythm with the gun's numbers as they are now (width) and the new volley's attack.
+    public void Continue(Attack attack)
     {
-        Attack = laser.CreateAttack(transform.position);
+        Attack = attack;
         ReadGun();
 
         // Line Burn counts the enemies burned in this volley: those still inside carry over.

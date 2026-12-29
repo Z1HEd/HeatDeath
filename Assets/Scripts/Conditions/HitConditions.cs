@@ -172,6 +172,30 @@ public class FiredFastCondition : ShotCondition
     public override float Amount(Attack attack) => Mathf.Clamp01(attack.FiredSpeed);
 }
 
+// Counts once per enemy near the attacking ship when the attack is fired, up to a limit (Brawler).
+[Serializable]
+public class EnemiesNearAttackerCondition : ShotCondition
+{
+    [SerializeField] private LayerMask enemies;
+    [SerializeField, Min(0f)] private float radius = 5f;
+    [SerializeField, Min(0)] private int maxCounted = 4;
+
+    public override float Amount(Attack attack) => attack.Attacker == null ? 0f : Mathf.Min(maxCounted,
+        RangeDetector.HittablesAround(attack.Attacker.transform.position, radius, enemies).Count);
+}
+
+// Counts once per enemy near the ship that's hit, up to a limit: on damage taken, protection in a crowd (Swarm Guard).
+[Serializable]
+public class EnemiesNearTargetCondition : HitCondition
+{
+    [SerializeField] private LayerMask enemies;
+    [SerializeField, Min(0f)] private float radius = 5f;
+    [SerializeField, Min(0)] private int maxCounted = 4;
+
+    public override float Amount(Attack attack, IHittable target) => Mathf.Min(maxCounted,
+        RangeDetector.HittablesAround(target.transform.position, radius, enemies).Count);
+}
+
 // A percent of the target's max hull.
 [Serializable]
 public class TargetMaxHullCondition : HitCondition

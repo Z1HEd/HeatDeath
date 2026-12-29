@@ -74,27 +74,28 @@ public class ProjectileModule : WeaponModule
     // Projectiles in each direction of a volley.
     protected virtual int ShotsPerDirection => Mathf.Max(1, Mathf.FloorToInt(projectileCount));
 
-    // The volley, in each of the Projectile Directions.
+    // The volley, in each of the Projectile Directions. Its attack is worked out once, and each projectile carries a copy.
     protected virtual void SpawnProjectiles(Vector3 position, Vector3 aimDirection)
     {
+        Attack attack = CreateAttack(position);
         int count = ShotsPerDirection;
         int directions = Mathf.Max(1, Mathf.FloorToInt(projectileDirections));
         for (int d = 0; d < directions; d++)
         {
             Vector3 volleyDirection = Quaternion.AngleAxis(DirectionAngle(d, directions), Vector3.forward) * aimDirection;
             for (int i = 0; i < count; i++)
-                SpawnProjectile(position, volleyDirection, d, directions);
+                SpawnProjectile(attack.Copy(), position, volleyDirection, d, directions);
         }
     }
 
     // One projectile, turned off its direction by up to half the spread. It flies in the volley's direction number
     // `direction` of `directions` (for OnProjectileSpawned).
-    protected void SpawnProjectile(Vector3 position, Vector3 aimDirection, int direction, int directions)
+    private void SpawnProjectile(Attack attack, Vector3 position, Vector3 aimDirection, int direction, int directions)
     {
         Vector3 shotDirection = Quaternion.AngleAxis(GetSpreadAngleOffset(projectileSpread), Vector3.forward) * aimDirection;
         Projectile projectile = Instantiate(projectilePrefab, position, Quaternion.identity);
         projectile.gameObject.layer = DetectLayer;
-        projectile.Initialize(shotDirection, projectileSpeed, this);
+        projectile.Initialize(shotDirection, projectileSpeed, this, attack);
         OnProjectileSpawned(projectile, direction, directions);
     }
 

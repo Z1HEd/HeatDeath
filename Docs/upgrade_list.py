@@ -194,6 +194,12 @@ def describe_condition(condition, names):
         return "times how slowly the ship flew when it fired (in full up to a third of its speed)"
     if kind == "FiredFastCondition":
         return "times how fast the ship flew when it fired (in full at full speed)"
+    if kind == "EnemiesNearAttackerCondition":
+        return (f"per enemy within {number(data.get('radius', '5')):g} units of the ship when it fires "
+                f"(up to {data.get('maxCounted', '4')})")
+    if kind == "EnemiesNearTargetCondition":
+        return (f"per enemy within {number(data.get('radius', '5')):g} units of the ship that's hit "
+                f"(up to {data.get('maxCounted', '4')})")
     if kind == "DebuffKindsCondition":
         return f"per kind of debuff on the target beyond the first (up to {data.get('maxCounted', '2')})"
     if kind == "TargetMaxHullCondition":

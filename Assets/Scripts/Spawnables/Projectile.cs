@@ -29,10 +29,11 @@ public class Projectile : MonoBehaviour
     }
 
     // Direction apart from speed, so a projectile with speed 0 (a laser) still knows where it points.
-    public virtual void Initialize(Vector2 direction, float speed, ProjectileModule gun)
+    // The attack is this projectile's own copy of its volley's.
+    public virtual void Initialize(Vector2 direction, float speed, ProjectileModule gun, Attack attack)
     {
         Body.linearVelocity = direction * speed;
-        Attack = gun.CreateAttack(transform.position);
+        Attack = attack;
         if (Attack.HitsShots)
             GetComponent<Collider2D>().includeLayers = OpposingShots(gameObject.layer);
         piercesLeft = gun.Piercing < 0f ? float.PositiveInfinity : Mathf.Floor(gun.Piercing);

@@ -30,8 +30,9 @@ public class LaserModule : ProjectileModule
         int volley = Mathf.Max(1, Mathf.FloorToInt(projectileCount)) * Mathf.Max(1, Mathf.FloorToInt(projectileDirections));
         if (beams.Count == volley && beams.TrueForAll(beam => beam != null))
         {
+            Attack attack = CreateAttack(position);
             foreach (LaserProjectile beam in beams)
-                beam.Continue();
+                beam.Continue(attack.Copy());
             return;
         }
 
