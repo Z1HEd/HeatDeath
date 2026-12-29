@@ -25,19 +25,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CoreSize: 0.3
-    - _Opacity: 0.9
-    - _PixelsPerUnit: 50
-    - _PullSpeed: 1.2
-    - _RingWidth: 0.12
-    - _Rings: 4
-    - _SpinSpeed: 0.8
-    - _StreakStrength: 0.6
-    - _StreakWidth: 0.12
+    - _Brightness: 1
+    - _Colour: 0.4
+    - _CoreFilled: 0
+    - _CoreSize: 0.12
+    - _PixelsPerUnit: 33.333
     - _Streaks: 6
-    - _Twist: 2.5
-    m_Colors:
-    - _CoreColor: {r: 0, g: 0, b: 0, a: 1}
-    - _RingColor: {r: 0.75, g: 0.4, b: 1, a: 1}
+    m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

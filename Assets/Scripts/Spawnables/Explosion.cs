@@ -32,10 +32,10 @@ public class Explosion : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
     private CircleCollider2D circleCollider;
-    // For looks that are more than a fading picture (Explosion.shader): how far the blast has grown and faded, and a
-    // seed, so no two blasts look alike.
+    // For looks that are more than a fading picture (Explosion.shader): how far the blast has grown and faded, a seed,
+    // so no two blasts look alike, and whether it pulls (negative knockback) instead of pushing (VacuumPull.shader).
     private static readonly int GrownId = Shader.PropertyToID("_Grown"), FadedId = Shader.PropertyToID("_Faded"),
-        SeedId = Shader.PropertyToID("_Seed");
+        SeedId = Shader.PropertyToID("_Seed"), PullsId = Shader.PropertyToID("_Pulls");
     private MaterialPropertyBlock look;
 
     private readonly HashSet<IHittable> struck = new();
@@ -53,6 +53,7 @@ public class Explosion : MonoBehaviour
         look = new MaterialPropertyBlock();
         spriteRenderer.GetPropertyBlock(look);
         look.SetFloat(SeedId, UnityEngine.Random.value);
+        look.SetFloat(PullsId, attack.Stats.Knockback < 0f ? 1f : 0f);
 
         targetScale = scale;
         // The ships its layer detects, and with Flak their shots.

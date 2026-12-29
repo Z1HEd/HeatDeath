@@ -164,6 +164,14 @@ public class FiredSlowlyCondition : ShotCondition
     public override float Amount(Attack attack) => 1f - Mathf.InverseLerp(1f / 3f, 1f, attack.FiredSpeed);
 }
 
+// Counts for how fast the attacking ship flew when the attack was fired: nothing standing still, fully at its cruising
+// speed and above (Strafing Fire).
+[Serializable]
+public class FiredFastCondition : ShotCondition
+{
+    public override float Amount(Attack attack) => Mathf.Clamp01(attack.FiredSpeed);
+}
+
 // A percent of the target's max hull.
 [Serializable]
 public class TargetMaxHullCondition : HitCondition

@@ -192,6 +192,8 @@ def describe_condition(condition, names):
         return "times the share of its max shields the target has up"
     if kind == "FiredSlowlyCondition":
         return "times how slowly the ship flew when it fired (in full up to a third of its speed)"
+    if kind == "FiredFastCondition":
+        return "times how fast the ship flew when it fired (in full at full speed)"
     if kind == "DebuffKindsCondition":
         return f"per kind of debuff on the target beyond the first (up to {data.get('maxCounted', '2')})"
     if kind == "TargetMaxHullCondition":

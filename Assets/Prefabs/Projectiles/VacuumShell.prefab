@@ -61,6 +61,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4716188513788233987, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8361047295183046627}
+    - targetCorrespondingSourceObject: {fileID: 2715433582213662011, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5290417736618402915}
   m_SourcePrefab: {fileID: 100100000, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
 --- !u!1 &8701117268309897741 stripped
 GameObject:
@@ -79,3 +82,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e08018fb732544469cac4b785b0970ee, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileRicochet
+--- !u!1 &2025766671079439925 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2715433582213662011, guid: 8818083fe21a414aa100628099b5fcc9, type: 3}
+  m_PrefabInstance: {fileID: 4157896100520459022}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5290417736618402915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025766671079439925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a50c9a94ef84340980dc6c090e5154f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ShaderSeed

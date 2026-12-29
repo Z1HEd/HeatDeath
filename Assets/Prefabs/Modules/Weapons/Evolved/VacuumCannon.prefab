@@ -168,7 +168,7 @@ MonoBehaviour:
     knockback:
       currentValue: 0
       baseValue: 8
-      minValue: 0
+      minValue: -10
     backstabAngle:
       currentValue: 0
       baseValue: 90
