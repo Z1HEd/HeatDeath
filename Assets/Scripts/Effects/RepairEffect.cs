@@ -10,6 +10,8 @@ public class RepairEffect : Effect
     [SerializeField, Min(0f)] private float hull;
     [Tooltip("Percent of max shields restored.")]
     [SerializeField, Min(0f)] private float shields;
+    [Tooltip("For an on-hit effect: repairs the ship that handed it out, not the enemy it lands on (Chain Repairs).")]
+    [SerializeField] private bool repairsGiver;
 
     [NonSerialized] private ModuleBase module;
 
@@ -17,8 +19,12 @@ public class RepairEffect : Effect
 
     public override void OnEmittedBy(ModuleBase giver) => module = giver;
 
-    public override void ApplyToShip(Ship ship) =>
-        ship.CoreModule.Repair(Resolve(StatType.RepairHull, hull), Resolve(StatType.RepairShields, shields));
+    public override void ApplyToShip(Ship ship)
+    {
+        Ship repaired = repairsGiver ? (module != null ? module.Ship : null) : ship;
+        if (repaired != null && !repaired.IsDead)
+            repaired.CoreModule.Repair(Resolve(StatType.RepairHull, hull), Resolve(StatType.RepairShields, shields));
+    }
 
     private float Resolve(StatType stat, float value) => module != null ? module.Resolve(stat, value) : value;
 

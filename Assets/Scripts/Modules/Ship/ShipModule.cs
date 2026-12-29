@@ -27,6 +27,8 @@ public class ShipModule : ModuleBase
         Ship.EffectManager.SetEffects(this, EmitEffects(effects));
     }
 
+    public override bool Owns(Effect effect) => effects.Contains(effect.Template);
+
     protected override void OnDestroy()
     {
         Ship.EffectManager.ClearEffects(this);

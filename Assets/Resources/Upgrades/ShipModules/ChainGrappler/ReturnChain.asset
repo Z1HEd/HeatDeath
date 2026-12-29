@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: ReturnChain
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Return Chain
+  key: upgrade.chaingrappler.returnchain
+  description: The chain can jump back to enemies it already held, up to 4 jumps. Chain Grappler cooldown +50%
+  boundModule: {fileID: 11400000, guid: a0a7e53b542448dda8b1eb0ffdb0ed85, type: 2}
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 994266f5ea83426dbbe789f647dc205a, type: 2}
+  rarity: 3
+  maxStacks: 1
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  effects:
+  - rid: 1000
+  - rid: 1001
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        stat: 33
+        statModifier:
+          Flat: 2
+          Percent: 0
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: eb85db8c3096465aa4d737eb0462ff7b, type: 2}
+        condition:
+          rid: -2
+        trueDamage: 0
+    - rid: 1001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        stat: 8
+        statModifier:
+          Flat: 0
+          Percent: 50
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: eb85db8c3096465aa4d737eb0462ff7b, type: 2}
+        condition:
+          rid: -2
+        trueDamage: 0
+    - rid: -2
+      type: {class: , ns: , asm: }

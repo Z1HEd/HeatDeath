@@ -40,6 +40,14 @@ public sealed class StatModifiers
         return copy;
     }
 
+    // A copy of all of them, for something that adds its own bonuses on top (ExplodeEffect).
+    public StatModifiers Copy()
+    {
+        StatModifiers copy = WithoutHitBonuses();
+        copy.forHits.AddRange(forHits);
+        return copy;
+    }
+
     // The stat's modifiers that have a hit condition, as a new array (never changed afterwards), or null for none.
     public HitModifier[] ForHits(StatType stat)
     {

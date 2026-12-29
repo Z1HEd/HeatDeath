@@ -19,7 +19,7 @@ public enum TriggerMode
 // A ship module or an upgrade lists it in its effects, or an ability in its buff (held while the ability runs). Either
 // way the module that hands it out (the ship module, the module the upgrade is bound to, the ability) sets its numbers: its Cooldown modifiers the cooldown, its
 // Duration modifiers the durations, and its other modifiers what instant effects release (a blast's damage, a
-// repair's share). Upgrades add to its effects with BuffEffectsEffect, as to an ability's buff.
+// repair's share). Upgrades add to a ship module's own triggers with BuffEffectsEffect, as to an ability's buff.
 // Its lasting effects are its buff, which ends as a whole when its longest timed effect does: effects without a
 // duration last the whole buff, and a DelayedEffect without one hands out its effects then (an after phase).
 [Serializable]
@@ -129,16 +129,14 @@ public class TriggerEffect : Effect
         return true;
     }
 
-    // Through the module, with what upgrades add to its buffs. A trigger in an ability's buff (Juggernaut's chain rams)
-    // takes only its own effects: what upgrades add to that ability's buff is in the buff already. Plain copies if no
-    // module handed it out.
+    // Through the module. What upgrades add to a module's buffs goes only to the module's own triggers: another
+    // upgrade's trigger would set it off as well (each chained enemy's repair set off Chain Field again), and an
+    // ability's buff has it already (Juggernaut's chain rams). Plain copies if no module handed it out.
     private List<Effect> Emit(List<Effect> templates)
     {
-        if (module is AbilityModule)
-            return module.EmitEffects(templates);
-        if (module != null)
-            return module.EmitBuffEffects(templates, 1f);
-        return templates.Where(e => e != null).Select(e => e.Copy()).ToList();
+        if (module == null)
+            return templates.Where(e => e != null).Select(e => e.Copy()).ToList();
+        return module.Owns(this) ? module.EmitBuffEffects(templates, 1f) : module.EmitEffects(templates);
     }
 
     // Stacks and multipliers reach what it hands out, each by its own Stacking.

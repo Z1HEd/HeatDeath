@@ -107,9 +107,9 @@ public class RammedCondition : EventCondition
     public override int Count(Ship ship) => ship.RamCount;
 }
 
-// A module of the ship counted an event of this kind within the last moment (ModuleBase.RecordEvent): its own (Chain
-// Grappler: each ship its chains take hold of, for Chain Repairs), a weapon's shots (Spin-Up Motor), or a weapon's
-// kills (fire rate after kills). Every installed copy of the module counts (Yamato's).
+// A module of the ship counted an event of this kind within the last moment (ModuleBase.RecordEvent): its own (each
+// ship Shock Field hits, for Leech Field), a weapon's shots (Spin-Up Motor), or a weapon's kills (fire rate after
+// kills). Every installed copy of the module counts (Yamato's).
 [Serializable]
 public class ModuleEventCondition : EventCondition
 {

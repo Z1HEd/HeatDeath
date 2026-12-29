@@ -84,6 +84,15 @@ public sealed class Attack
     public static Attack TrueDamage(float damage, ModuleDefinition source, Ship attacker, Vector2 from) =>
         new Attack(HitterStats.Typeless(ScalarStat.TrueDamage(damage)), null, source, attacker, null, from, 1f);
 
+    // A hit of a module with nothing but the damage its modifiers give: a tether's pull, a chain's jump (Hard Pull,
+    // Whiplash). No push, no effects. Null while they give none, so nothing lands without the upgrade.
+    public static Attack FromBonuses(ModuleBase module, Vector2 from)
+    {
+        var attack = new Attack(new HitterStats(0f, 0f).ResolvedUnder(module.Modifiers), null,
+            module.ModuleDefinition, module.Ship, null, from, 1f);
+        return attack.Stats.Damage.CurrentValue > 0f ? attack : null;
+    }
+
     // What lingering damage (damage over time, a hazard zone) ticks with: its stats as resolved for it, credited to
     // the module that handed it out, and to the weapon if it's one, so its kills count. Each tick deals a tick's share
     // of the damage per second (DamageOverTimeEffect.TickInterval), which its carrier sets.

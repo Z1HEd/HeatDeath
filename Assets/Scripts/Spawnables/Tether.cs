@@ -1,57 +1,42 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // One tether (the Tether path, TetherEffect): a chain from a locked ship to one of its allies. Once the chain reaches
-// the ally, it pulls it in (Pulls), never closer than just short of the locked ship's hull, and keeps it within the
-// distance pulled to (Ship.KeepWithin) until it runs out or either ship dies. A ship is held by one tether at a time.
+// the ally, it pulls it in, never closer than just short of the locked ship's hull, and keeps it within the distance
+// pulled to (Ship.KeepWithin) until it runs out or either ship dies. A ship is held by one tether at a time.
 public class Tether : MonoBehaviour
 {
-    // How a tether pulls: First units, then Echoes more pulls of Echo units each (Echoing Pull), each starting
-    // Interval seconds after the one before. Every pull takes PullTime seconds.
-    public struct Pulls
-    {
-        public float First, Echo, Interval, PullTime;
-        public int Echoes;
-
-        // Units pulled in by t seconds after the first pull started.
-        public float By(float t)
-        {
-            float pulled = First * Share(t);
-            for (int i = 1; i <= Echoes; i++)
-                pulled += Echo * Share(t - i * Interval);
-            return pulled;
-        }
-
-        private float Share(float t) => PullTime > 0f ? Mathf.Clamp01(t / PullTime) : t >= 0f ? 1f : 0f;
-    }
-
     // Room left between the two hulls at the closest.
     private const float Gap = 0.1f;
 
-    private static readonly HashSet<Ship> Held = new();
+    private static readonly List<Tether> Active = new();
 
     private Ship centre, held;
     private LinkLine chain;
-    private Pulls pulls;
+    // Lands as the pull starts (Hard Pull); null for none.
+    private Attack hit;
     private float startDistance, closest;
-    private float pullDelay, holdFor, age;
-    private int tugs;
+    private float pull, pullTime, pullDelay, holdFor, age;
+    private bool pulling;
 
-    public static bool IsHeld(Ship ship)
-    {
-        Held.RemoveWhere(s => s == null);
-        return Held.Contains(ship);
-    }
+    public static bool IsHeld(Ship ship) => Active.Exists(tether => tether.held == ship);
 
-    // Pulls held in toward centre and holds it for holdFor seconds.
-    public static void Bind(Ship centre, Ship held, Pulls pulls, float holdFor, LinkLine look)
+    // The ships tethered to this one now, as a new list, so hitting them can't change it (Shared Damage).
+    public static List<Ship> HeldBy(Ship centre) =>
+        Active.Where(tether => tether.centre == centre && tether.held != null).Select(tether => tether.held).ToList();
+
+    // Pulls held in toward centre by pull units, over pullTime seconds, and holds it for holdFor seconds.
+    public static void Bind(Ship centre, Ship held, float pull, float pullTime, float holdFor, Attack hit, LinkLine look)
     {
         var tether = new GameObject("Tether").AddComponent<Tether>();
         tether.centre = centre;
         tether.held = held;
-        tether.pulls = pulls;
+        tether.pull = pull;
+        tether.pullTime = pullTime;
         tether.holdFor = holdFor;
-        Held.Add(held);
+        tether.hit = hit;
+        Active.Add(tether);
 
         float distance = Vector2.Distance(centre.transform.position, held.transform.position);
         tether.startDistance = distance;
@@ -66,27 +51,32 @@ public class Tether : MonoBehaviour
     private void Update()
     {
         age += Time.deltaTime;
-        // Each pull jerks the chain as it starts.
-        while (chain != null && tugs <= pulls.Echoes && age - pullDelay >= tugs * pulls.Interval)
-        {
-            chain.Tug();
-            tugs++;
-        }
         if (age >= holdFor || centre == null || centre.IsDead || held == null || held.IsDead)
+        {
             Destroy(gameObject);
+            return;
+        }
+        if (pulling || age < pullDelay)
+            return;
+        // The pull jerks the chain as it starts.
+        pulling = true;
+        if (chain != null)
+            chain.Tug();
+        if (hit != null)
+            held.TakeHit(hit);
     }
 
     private void FixedUpdate()
     {
         if (centre == null || held == null)
             return;
-        float reach = Mathf.Max(startDistance - pulls.By(age - pullDelay), closest);
-        held.KeepWithin(centre.transform.position, reach);
+        float pulled = pull * Mathf.Clamp01((age - pullDelay) / pullTime);
+        held.KeepWithin(centre.transform.position, Mathf.Max(startDistance - pulled, closest));
     }
 
     private void OnDestroy()
     {
-        Held.Remove(held);
+        Active.Remove(this);
         if (chain != null)
             chain.Drop();
     }

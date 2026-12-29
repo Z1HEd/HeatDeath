@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Chain Field
   key: upgrade.chaingrappler.chainfield
-  description: Each ram that chains an enemy also chains every enemy within 2 units of your ship
+  description: Each ram that chains an enemy also chains every enemy within 2 units of your ship. Secondary chains carry 40% of your chain upgrades' effects
   boundModule: {fileID: 11400000, guid: a0a7e53b542448dda8b1eb0ffdb0ed85, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -56,11 +56,11 @@ MonoBehaviour:
             minValue: 0
           shieldDamage:
             currentValue: 0
-            baseValue: 1
+            baseValue: 0
             minValue: -1
           hullDamage:
             currentValue: 0
-            baseValue: 1
+            baseValue: 0
             minValue: -1
           knockback:
             currentValue: 0
@@ -72,4 +72,5 @@ MonoBehaviour:
             minValue: 0
         detectLayer: 9
         hitEffects: []
+        grantedShare: 0.4
         hitLook: {fileID: 6140000000000000003, guid: 139d88907b024acd96dd7217c70a44fd, type: 3}

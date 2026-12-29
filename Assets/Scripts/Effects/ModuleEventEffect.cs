@@ -1,8 +1,7 @@
 using System;
 
 // Instant: counts an event for the module that handed it out (ModuleBase.RecordEvent), so triggers on
-// ModuleEventCondition act once per event. In Chain Grappler's lock it counts each ship its chains take hold of
-// (Chain Repairs).
+// ModuleEventCondition act once per event. As an on-hit effect it counts each ship the module hits (Leech Field).
 [Serializable]
 public class ModuleEventEffect : Effect
 {

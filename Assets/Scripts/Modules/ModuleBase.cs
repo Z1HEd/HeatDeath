@@ -5,8 +5,8 @@ using System.Collections.Generic;
 // never renumber.
 public enum ModuleEvent
 {
-    Own = 0,  // Whatever the module counts for itself: Chain Grappler, each ship its chains take hold of; a weapon,
-              // each enemy shot it destroys (Heavy Flak).
+    Own = 0,  // Whatever the module counts for itself: a weapon, each enemy shot it destroys (Heavy Flak), or each
+              // ship it hits (Leech Field, a ModuleEventEffect).
     Shot = 1, // A weapon fired (a whole volley once).
     Kill = 2, // A weapon's hit destroyed a ship.
     Hit = 3   // A weapon's hit took shields or hull, killing hits included; ticks of lingering damage aren't hits.
@@ -156,13 +156,14 @@ public abstract class ModuleBase: MonoBehaviour
 
     public void GrantHitEffects(HitEffectsEffect granted) => grantedHitEffects.Add(granted);
 
-    // Copies for one attack: the module's own on-hit effects (times the strength) plus the granted sets with their
-    // chances, which each hit rolls.
-    public HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float times = 1f)
+    // Copies for one attack: the module's own on-hit effects plus the granted sets (times the strength; 0 for none)
+    // with their chances, which each hit rolls.
+    public HitEffects EmitHitEffects(IReadOnlyList<Effect> own, float grantedTimes = 1f)
     {
         var granted = new List<HitEffects.Set>(grantedHitEffects.Count);
-        AddGrantedSets(granted);
-        return new HitEffects(EmitEffects(own, times), granted);
+        if (grantedTimes > 0f)
+            AddGrantedSets(granted, grantedTimes);
+        return new HitEffects(EmitEffects(own), granted);
     }
 
     // The same, plus one more set rolled at its own chance: a weapon's built-in chance effect (Ball Lightning's slow).
@@ -174,12 +175,25 @@ public abstract class ModuleBase: MonoBehaviour
         return new HitEffects(EmitEffects(own), granted);
     }
 
-    // Each set upgrades grant, its effects copied for one attack.
-    private void AddGrantedSets(List<HitEffects.Set> granted)
+    // Only the granted sets, at times the strength, for a chain going on to another ship (a jump, a tether). Without
+    // its own, only what upgrades grant: Chain Grappler's lock is a set the module grants itself.
+    public HitEffects EmitGrantedHitEffects(float times, bool withOwn = true)
+    {
+        var granted = new List<HitEffects.Set>(grantedHitEffects.Count);
+        AddGrantedSets(granted, times, withOwn);
+        return new HitEffects(new List<Effect>(), granted);
+    }
+
+    // Each granted set, its effects copied for one attack.
+    private void AddGrantedSets(List<HitEffects.Set> granted, float times = 1f, bool withOwn = true)
     {
         foreach (var set in grantedHitEffects)
-            granted.Add(new HitEffects.Set(set.Chance, set.Condition, EmitEffects(set.Effects)));
+            if (withOwn || !Owns(set))
+                granted.Add(new HitEffects.Set(set.Chance, set.Condition, EmitEffects(set.Effects, times)));
     }
+
+    // Whether an effect is one the module itself gives its ship (ShipModule), not an upgrade's or an ability's buff's.
+    public virtual bool Owns(Effect effect) => false;
 
     public void GrantBuffEffects(BuffEffectsEffect granted) => grantedBuffEffects.Add(granted);
 

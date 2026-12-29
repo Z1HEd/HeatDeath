@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Tether
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Tether
-  description: "+15 ramming damage. The lock also chains the 2 nearest enemies within 4 units to the locked one: they're pulled closer and can't get away while it lasts."
+  description: "+15 ramming damage. The lock also chains the 2 nearest enemies within 4 units to the locked one: they're pulled closer and can't get away while it lasts. Secondary chains carry 40% of your chain upgrades' effects."
   evolvedPrefab: {fileID: 4410000000000000001, guid: 949b9c92ed9646a2b82f82573664cca7, type: 3}

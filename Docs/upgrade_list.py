@@ -318,7 +318,10 @@ def describe_effect(rid, refs, names):
                 f"to enemies within {number(data.get('reach', '2')):g} units")
     if kind == "RepairEffect":
         hull, shields = number(data.get("hull", "0")), number(data.get("shields", "0"))
-        return join("repairs", f"{hull:g}% of max hull" if hull else "", f"{shields:g}% of max shields" if shields else "")
+        # On an enemy it hits, it repairs the ship that handed it out (Chain Repairs).
+        whose = "your ship for" if int(data.get("repairsGiver", 0)) else ""
+        return join("repairs", whose, f"{hull:g}% of max hull" if hull else "",
+                    f"{shields:g}% of max shields" if shields else "")
     if kind == "RecoilEffect":
         return f"kicks the ship back at {number(data.get('speed', '6')):g} units per second"
     if kind == "ActivateAbilityEffect":
@@ -331,6 +334,9 @@ def describe_effect(rid, refs, names):
         return (f"each enemy the ship kills strikes the {data.get('targets', '2')} closest enemies within "
                 f"{number(data.get('reach', '3')):g} units for {number(data.get('percentOfMaxShields', '25')):g}% of its "
                 f"max shields (true damage); their deaths do the same")
+    if kind == "SharedDamageEffect":
+        return join(f"ships tethered to it take {number(data.get('percent', '20')):g}% of the damage it takes, as true "
+                    f"damage", timed)
     if kind == "TetherEffect":
         return join(f"tethers the {data.get('count', '2')} nearest allies within {number(data.get('reach', '4')):g} units,"
                     f" pulled {number(data.get('pull', '1')):g} units in", timed)
@@ -356,13 +362,16 @@ def describe_effect(rid, refs, names):
 
         def base(key):
             return number(hitter.get(key, {}).get("baseValue", "0"))
-        hits = [f"{base('damage')} damage" if base("damage") else "",
+        hits = [f"{base('damage')} damage" if base("damage") else "", nested("builtInEffects"),
                 f"knockback {base('knockback')}" if base("knockback") else ""]
         hits = ", ".join(hit for hit in hits if hit) or "no damage"
-        # The module's on-hit effects come with it (ModuleBase.EmitHitEffects), next to its own.
+        # The module's on-hit effects come with it (ModuleBase.EmitHitEffects), next to its own, at a share of their
+        # strength (Chain Field), or not at all (Arc Burst).
+        granted = number(data.get("grantedShare", "1"))
+        having = "without" if granted == 0 else "with" if granted == 1 else f"with {granted * 100:g}% of"
         extra = nested("hitEffects")
-        return join(f"blast {number(data.get('diameter', '1')):g} across ({hits}), with the module's on-hit effects",
-                    f"and: {extra}" if extra else "")
+        return join(f"blast {number(data.get('diameter', '1')):g} across ({hits}), {having} the module's on-hit "
+                    f"effects", f"and: {extra}" if extra else "")
     fields = ", ".join(f"{k} {v}" for k, v in data.items()
                        if k != "duration" and not isinstance(v, (dict, list)))
     return join(tags, kind + (f" ({fields})" if fields else ""), timed)

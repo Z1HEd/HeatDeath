@@ -40,6 +40,14 @@ public sealed class HitEffects
     // so it doesn't apply.
     public IEnumerable<Effect> Roll() => Roll(_ => false);
 
+    // Puts them on a ship without a hit: a chain going on from a locked ship to another (a jump, a tether).
+    public void LandOn(Ship target)
+    {
+        foreach (var effect in Roll())
+            if (effect != null)
+                target.EffectManager.AddHitEffect(effect.Copy());
+    }
+
     private IEnumerable<Effect> Roll(Func<HitCondition, bool> holds)
     {
         foreach (var effect in own)

@@ -1,5 +1,5 @@
 // Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 34, 36, 37, 40-42, 45, 48-50, 69,
-// 70, 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
+// 70, 72, 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
 public enum StatType
 {
     None = 0,
@@ -67,6 +67,4 @@ public enum StatType
     HullRepairTime = 67,
     HullRepairSpeed = 68,
     Anchored = 71,
-    // Extra pulls each tether makes after its first (Tether's Echoing Pull).
-    TetherPulls = 72,
 }

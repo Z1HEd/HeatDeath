@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: JumpingChain
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Jumping Chain
-  description: +15 ramming damage. When a lock ends, or the locked enemy dies, the chain jumps to the nearest enemy within 3 units and locks it too. Up to 2 jumps, never to the same enemy twice.
+  description: +15 ramming damage. When a lock ends, or the locked enemy dies, the chain jumps to the nearest enemy within 3 units and locks it too. Up to 2 jumps, never to the same enemy twice. Secondary chains carry 40% of your chain upgrades' effects.
   evolvedPrefab: {fileID: 4410000000000000001, guid: 91de73c6ec8a441e9d0dd386302a7405, type: 3}

@@ -13,6 +13,9 @@ public class ExplodeEffect : Effect
     [Tooltip("What the blast hits with, under the module's modifiers. A percent of each target's max hull is a " +
              "modifier with a hit condition on the module (a built-in effect).")]
     [SerializeField] private HitterStats hitterStats = new HitterStats(0f, 0f);
+    [Tooltip("Its own bonuses, on top of its module's modifiers: Damage Flat 40 with AttackerRamming is 40% of the " +
+             "ship's ramming damage (Arc Burst).")]
+    [SerializeReference, SubclassSelector] private List<StatModifierEffect> builtInEffects = new();
     [Tooltip("Above 0, on a weapon with explosive shots: a smaller copy of the weapon's own blast, with this share of its " +
              "diameter and damage and no on-hit effects, instead of the numbers here (Chain Reaction).")]
     [SerializeField, Range(0f, 1f)] private float weaponShare;
@@ -20,6 +23,10 @@ public class ExplodeEffect : Effect
     [SerializeField] private int detectLayer = 9;
     [Tooltip("Applied to the ships the explosion hits.")]
     [SerializeReference, SubclassSelector] private List<Effect> hitEffects = new();
+    [Tooltip("How strongly the on-hit effects the module is granted land: Chain Field's catches get 0.4 of what " +
+             "upgrades add to the lock. Each effect's Stacking picks what it scales, so the lock stays whole. 0 leaves " +
+             "them all out (Arc Burst chains nobody).")]
+    [SerializeField, Range(0f, 1f)] private float grantedShare = 1f;
     [Tooltip("Optional. Flung from the ship to each target the blast hits, unless its purple shields blocked the " +
              "hit's effects (Chain Field's chains).")]
     [SerializeField] private LinkLine hitLook;
@@ -50,8 +57,35 @@ public class ExplodeEffect : Effect
     }
 
     // Its stats belong to a shared definition, so they're resolved into a copy. It goes off at the ship (Origin).
-    private Attack OwnAttack(Ship ship, Vector2 at) => new Attack(hitterStats.ResolvedUnder(module.Modifiers),
-        module.EmitHitEffects(hitEffects), module.ModuleDefinition, module.Ship, null, at, 1f, ship);
+    private Attack OwnAttack(Ship ship, Vector2 at)
+    {
+        StatModifiers modifiers = module.Modifiers.Copy();
+        foreach (StatModifierEffect bonus in builtInEffects)
+            bonus?.AddTo(modifiers);
+        return new Attack(hitterStats.ResolvedUnder(modifiers), module.EmitHitEffects(hitEffects, grantedShare),
+            module.ModuleDefinition, module.Ship, null, at, 1f, ship);
+    }
+
+    // By its own bonuses, so EffectManager.SetEffects replaces an upgrade's copy when its stacks change.
+    public override bool IsAtLeastAsStrongAs(Effect other)
+    {
+        if (other is not ExplodeEffect o || o.builtInEffects.Count != builtInEffects.Count)
+            return true;
+        for (int i = 0; i < builtInEffects.Count; i++)
+            if (builtInEffects[i] != null && !builtInEffects[i].IsAtLeastAsStrongAs(o.builtInEffects[i]))
+                return false;
+        return true;
+    }
+
+    // Stacks scale its own bonuses; the numbers in its Hitter Stats stay (Thunder's EMP).
+    protected override Effect Stacked(float times)
+    {
+        var copy = (ExplodeEffect)base.Stacked(times);
+        copy.builtInEffects = new List<StatModifierEffect>(builtInEffects.Count);
+        foreach (StatModifierEffect bonus in builtInEffects)
+            copy.builtInEffects.Add((StatModifierEffect)bonus?.Copy(StrengthTimes(times)));
+        return copy;
+    }
 
     private void FlingTo(Ship from, IHittable target)
     {

@@ -10,16 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: EchoingPull
+  m_Name: Whiplash
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Echoing Pull
-  key: upgrade.chaingrappler.echoingpull
-  description: Tethers pull once more, 0.5 units
+  displayName: Whiplash
+  key: upgrade.chaingrappler.whiplash
+  description: Each jump deals 40%/stack of your ramming damage to the next enemy
   boundModule: {fileID: 11400000, guid: a0a7e53b542448dda8b1eb0ffdb0ed85, type: 2}
   role: 1
-  evolutionPath: {fileID: 11400000, guid: 000062eb66d344c5907825ffc79e60a6, type: 2}
-  rarity: 2
-  maxStacks: 2
+  evolutionPath: {fileID: 11400000, guid: 994266f5ea83426dbbe789f647dc205a, type: 2}
+  rarity: 1
+  maxStacks: 3
   evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
@@ -34,13 +34,19 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 72
+        stacking: 0
+        stat: 6
         statModifier:
-          Flat: 1
+          Flat: 40
           Percent: 0
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: eb85db8c3096465aa4d737eb0462ff7b, type: 2}
+        condition:
+          rid: 1001
+        trueDamage: 0
+    - rid: 1001
+      type: {class: AttackerRammingCondition, ns: , asm: Assembly-CSharp}
+      data:
