@@ -88,7 +88,8 @@ Damage types: **kinetic** (Cannon, Shotgun, Railgun) hits shields and hull alike
   - **Thunder Spear:** locks onto the enemy with the most max shields and keeps striking it in quick, weak bolts until it dies or leaves range, jamming its weapons.
 - **Mines:** drops mines that explode in an area when enemies come close; a limited number at once.
   - **Multicharge Mines:** each mine explodes again and again, rearming after each blast, until a new one replaces it.
-  - **Nanite Bombs:** mines that briefly stun and leave nanites that deal damage over time.
+  - **Nanite Bombs:** mines that leave nanites that deal damage over time.
+  - **Orbital Mines:** mines that circle the ship and go off when an enemy touches them, for flying close.
 
 ### Ship modules
 

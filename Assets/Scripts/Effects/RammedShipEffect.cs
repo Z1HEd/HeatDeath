@@ -12,7 +12,7 @@ using UnityEngine;
 [Serializable]
 public class RammedShipEffect : Effect
 {
-    [Tooltip("Handed to the rammed ship like on-hit effects (slots, repeats), so give them durations.")]
+    [Tooltip("Handed to the rammed ship like on-hit effects, so give them durations.")]
     [SerializeReference, SubclassSelector] private List<Effect> effects = new();
     [Tooltip("Optional. Flung from this ship to the rammed one as it hands them out (Chain Grappler's chain).")]
     [SerializeField] private LinkLine look;

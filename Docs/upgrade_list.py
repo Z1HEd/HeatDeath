@@ -174,6 +174,10 @@ def describe_condition(condition, names):
         return f"for {number(data['seconds'])} s after a kill"
     if kind == "BurstedWithinCondition":
         return f"for {number(data['seconds'])} s after a burst"
+    if kind == "RammedCondition":
+        return f"for {number(data.get('seconds', '0.25')):g} s after a ram"
+    if kind == "LingeringDamageCondition":
+        return "from damage over time and hazard zones"
     if kind == "ModuleEventCondition":
         event = MODULE_EVENTS[int(data.get("kind", 0))]
         return f"for {number(data.get('seconds', '0.25')):g} s after each {names.asset(data.get('module'))} {event}"
@@ -223,8 +227,7 @@ def describe_effect(rid, refs, names):
     timed = "" if duration == "Infinity" else f"for {number(duration)} s"
     # What stacks raise, when it isn't the default (strength): Effect.stacking. And whether the module's Duration
     # upgrades leave it as it is: Effect.fixedDuration.
-    notes = [STACKING.get(int(data.get("stacking", 0))), "fixed length" if int(data.get("fixedDuration", 0)) else None,
-             "not a debuff" if not int(data.get("isDebuff", 1)) else None]
+    notes = [STACKING.get(int(data.get("stacking", 0))), "fixed length" if int(data.get("fixedDuration", 0)) else None]
     notes = ", ".join(note for note in notes if note)
     if notes:
         timed = f"{timed} ({notes})".strip()
@@ -237,14 +240,19 @@ def describe_effect(rid, refs, names):
     def join(*parts):
         return " ".join(part for part in parts if part)
 
+    # A stackable effect counts its strength once per stack, and each repeat adds one (a mark, a trigger firing again).
+    # Its stacks go all at once, or one by one.
+    fading = ", fading one at a time" if int(data.get("stacksFadeOneByOne", 0)) else ""
+    per_stack = (f"per stack (each repeat adds one, up to {data.get('maxStacks', '5')}{fading}),"
+                 if int(data.get("isStackable", 0)) else "")
+
+    if kind == "StatusEffect":
+        # What the kind does is in the "Effect kinds" table; a strength of 1 goes without saying.
+        strength = number(data.get("strength", "1"))
+        return join(f"**{names.asset(data.get('kind'))}**", f"{strength:g}" if strength != 1 else "", per_stack, timed)
     if kind == "StatModifierEffect":
         stat = names.stats.get(int(data["stat"]), f"stat {data['stat']}")
         condition = refs.get(data.get("condition", {}).get("rid"))
-        # A stackable effect counts its modifier once per stack, and each repeat adds one (a mark, a trigger firing
-        # again). Its stacks go all at once, or one by one.
-        fading = ", fading one at a time" if int(data.get("stacksFadeOneByOne", 0)) else ""
-        per_stack = (f"per stack (each repeat adds one, up to {data.get('maxStacks', '5')}{fading}),"
-                     if int(data.get("isStackable", 0)) else "")
         # StatModifierEffect.trueDamage: added after every multiplier, so nothing changes it.
         true_damage = "as true damage" if int(data.get("trueDamage", 0)) else ""
         return join(tags, stat, describe_modifier(data.get("statModifier", {})), per_stack,
@@ -259,9 +267,7 @@ def describe_effect(rid, refs, names):
         condition = refs.get(data.get("condition", {}).get("rid"))
         extra = f", {describe_condition(condition, names)}" if condition else ""
         chance = number(data["chance"]) * 100
-        immunity = number(data.get("immunity", 0))
-        after = f"; then the enemy is immune to it for {immunity:g} s" if immunity else ""
-        return join(tags, f"on hit, {chance:g}% chance{extra}: {nested('effects')}{after}")
+        return join(tags, f"on hit, {chance:g}% chance{extra}: {nested('effects')}")
     if kind == "VisualEffect":
         return join("look", names.asset(data.get("prefab")), timed)
     if kind == "MultiplyRigidbodyVelocityEffect":
@@ -292,6 +298,9 @@ def describe_effect(rid, refs, names):
         # FlankingProjectileRoute: "flanking route".
         route = refs.get(data.get("route", {}).get("rid"), {}).get("type", "?").replace("Projectile", "")
         return join(tags, "homing shots take a", re.sub(r"(?<!^)(?=[A-Z])", " ", route).lower())
+    if kind == "SpreadOnDeathEffect":
+        return (f"enemies that die with **{names.asset(data.get('kind'))}** pass it, all stacks and its whole duration, "
+                f"to enemies within {number(data.get('reach', '2')):g} units")
     if kind == "RepairEffect":
         hull, shields = number(data.get("hull", "0")), number(data.get("shields", "0"))
         return join("repairs", f"{hull:g}% of max hull" if hull else "", f"{shields:g}% of max shields" if shields else "")
@@ -309,14 +318,15 @@ def describe_effect(rid, refs, names):
         return join(f"tethers the {data.get('count', '2')} nearest allies within {number(data.get('reach', '4')):g} units,"
                     f" pulled {number(data.get('pull', '1')):g} units in", timed)
     if kind == "DamageOverTimeEffect":
-        # Its kind (EffectKind), its HitterStats' damage per second (under the module's plain modifiers), and its own
-        # bonuses (built-in effects: a percent of max hull per second).
-        per_second = number(data.get("hitterStats", {}).get("damage", {}).get("baseValue", "0"))
-        kind_name = names.asset(data["kind"]) if guid_of(data.get("kind")) else "no kind"
+        # Its HitterStats' damage per second and damage types, and its own bonuses (built-in effects: a percent of max
+        # hull per second).
+        hitter = data.get("hitterStats", {})
+        per_second, shields, hull = (number(hitter.get(key, {}).get("baseValue", "0"))
+                                     for key in ("damage", "shieldDamage", "hullDamage"))
         bonuses = nested("builtInEffects")
-        parts = [f"{per_second:g} damage per second" if per_second else "",
+        parts = [f"{per_second:g} damage per second (×{shields:g} to shields, ×{hull:g} to hull)" if per_second else "",
                  f"per second: {bonuses}" if bonuses else ""]
-        return join(f"damage over time ({kind_name})", ", ".join(p for p in parts if p), timed)
+        return join(", ".join(p for p in parts if p), timed)
     if kind == "ChainJumpEffect":
         return join(f"when it ends ({timed.removeprefix('for ')}) or the ship dies:" if timed else "when the ship dies:",
                     f"jumps to the nearest ally within {number(data.get('reach', '3')):g} units and hands it the module's"
@@ -413,6 +423,20 @@ def cell(text):
     return text.replace("|", "\\|").replace("\n", " ")
 
 
+def kinds_section(names):
+    """What each kind of on-hit effect does (EffectKind)."""
+    rows = ["## Effect kinds", "",
+            "What an on-hit effect of each kind does at strength 1 (Slow 50 is 50 times that: -50%). A ship has at most "
+            "one of each: a stronger one replaces it, an equal one starts its time again, a weaker one does nothing.", "",
+            "| Kind | Does | Immune afterwards | Counts as a debuff |", "|---|---|---|---|"]
+    for path in sorted((RESOURCES / "EffectKinds").glob("*.asset")):
+        kind = read_asset(path)
+        immunity = number(kind.get("immunity", "0"))
+        rows.append(f"| {path.stem} | {cell('; '.join(describe_effects(kind, names)))} | "
+                    f"{f'{immunity:g} s' if immunity else 'no'} | {'yes' if int(kind.get('isDebuff', 1)) else 'no'} |")
+    return rows + [""]
+
+
 def table(upgrades):
     rows = ["| Upgrade | Rarity | Stacks | Description | Effects |", "|---|---|---|---|---|"]
     for u in sorted(upgrades, key=lambda u: (u["rarity"], u["name"])):
@@ -479,6 +503,7 @@ def main():
     unbound = [u for u in upgrades if u["path"] not in listed]
     if unbound:
         body += ["## Not bound to a listed module", ""] + table(unbound) + [""]
+    body += kinds_section(names)
 
     header = [
         "# Upgrades",
@@ -488,7 +513,8 @@ def main():
         "a flat value adds to the stat's base and a percent multiplies it (`Docs/Balance.md`). Effects are per "
         "stack: stacks multiply an effect's strength (an on-hit set's chance) unless it says otherwise in "
         "parentheses (`CLAUDE.md`). A \"fixed length\" effect keeps its duration when the module's Duration "
-        "upgrades lengthen the rest (`Effect.fixedDuration`). Each module has 3 base slots. Every pick also grows the module's Module bonus "
+        "upgrades lengthen the rest (`Effect.fixedDuration`). What an on-hit effect in **bold** does is under "
+        "\"Effect kinds\" at the end. Each module has 3 base slots. Every pick also grows the module's Module bonus "
         "(its investment, listed per module; an upgrade that grows another one says so): a Common pick by the "
         "listed amount, a Rare by ×1.4, an Epic ×2, a Legendary ×4 (its evolved twist ×6), an infinite upgrade "
         "×1; evolving grows none. Picks into the same bonus add up (`Docs/Balance.md`). Infinite upgrades unlock "

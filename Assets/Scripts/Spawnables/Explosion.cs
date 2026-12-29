@@ -32,6 +32,11 @@ public class Explosion : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
     private CircleCollider2D circleCollider;
+    // For looks that are more than a fading picture (Explosion.shader): how far the blast has grown and faded, and a
+    // seed, so no two blasts look alike.
+    private static readonly int GrownId = Shader.PropertyToID("_Grown"), FadedId = Shader.PropertyToID("_Faded"),
+        SeedId = Shader.PropertyToID("_Seed");
+    private MaterialPropertyBlock look;
 
     private readonly HashSet<IHittable> struck = new();
 
@@ -45,6 +50,9 @@ public class Explosion : MonoBehaviour
 
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         circleCollider = GetComponent<CircleCollider2D>();
+        look = new MaterialPropertyBlock();
+        spriteRenderer.GetPropertyBlock(look);
+        look.SetFloat(SeedId, UnityEngine.Random.value);
 
         targetScale = scale;
         // The ships its layer detects, and with Flak their shots.
@@ -63,7 +71,7 @@ public class Explosion : MonoBehaviour
         circleCollider.enabled = true;
         // A blast without shake (the EMP, Shock Field) mustn't strengthen a shake that's already running.
         float shakeScale = BlastRadius / ShakeReferenceRadius;
-        if (shakeScreenDuration > 0f)
+        if (shakeScreenDuration > 0f && ScreenShaker.Instance != null)
             ScreenShaker.Instance.Shake(shakeScreenDuration * shakeScale, shakeStrength * shakeScale);
     }
 
@@ -76,6 +84,7 @@ public class Explosion : MonoBehaviour
             float t = Mathf.Clamp01(timer / ExpansionDuration);
 
             transform.localScale = Vector3.one * Mathf.Lerp(0f, targetScale, t);
+            ShowLook(t, 0f);
 
             // Fully visible during damage phase
             var c = spriteRenderer.color;
@@ -95,6 +104,7 @@ public class Explosion : MonoBehaviour
             float t = Mathf.Clamp01(timer / fadeDuration);
 
             transform.localScale = Vector3.one * targetScale;
+            ShowLook(1f, t);
 
             var c = spriteRenderer.color;
             spriteRenderer.color = new Color(c.r, c.g, c.b, 1f - t);
@@ -102,6 +112,13 @@ public class Explosion : MonoBehaviour
             if (t >= 1f)
                 Destroy(gameObject);
         }
+    }
+
+    private void ShowLook(float grown, float faded)
+    {
+        look.SetFloat(GrownId, grown);
+        look.SetFloat(FadedId, faded);
+        spriteRenderer.SetPropertyBlock(look);
     }
 
     private void OnTriggerEnter2D(Collider2D other)

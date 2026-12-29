@@ -19,8 +19,7 @@ public interface IHittable
     float Shields => 0f;
     // Hull and active shields left, as a share of both maxima together.
     float HullAndShieldsShare => HullShare;
-    // Carries an on-hit debuff (Effect.IsDebuff), and how many kinds, told apart by their looks.
-    bool IsDebuffed => false;
+    // How many kinds of debuff it carries (EffectKind.IsDebuff).
     int DebuffKinds => 0;
     // Purple shields are up: on-hit effects and knockback don't reach it.
     bool BlocksControl => false;

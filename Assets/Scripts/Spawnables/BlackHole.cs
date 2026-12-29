@@ -46,7 +46,7 @@ public class BlackHole : MonoBehaviour
         picture = GetComponent<SpriteRenderer>();
         look = new MaterialPropertyBlock();
         picture.GetPropertyBlock(look);
-        // Tilts the disc and moves the streaks, so no two holes look alike.
+        // Tilts the disc and changes its gas and the streaks, so no two holes look alike.
         look.SetFloat(SeedId, Random.value);
     }
 

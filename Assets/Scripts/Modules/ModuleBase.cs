@@ -173,13 +173,11 @@ public abstract class ModuleBase: MonoBehaviour
         return new HitEffects(EmitEffects(own), granted);
     }
 
-    // Each set upgrades grant, its effects copied for one attack. Its source is the upgrade's asset effect, whatever
-    // the stacks, so a ship immune to it stays immune when the stacks change.
+    // Each set upgrades grant, its effects copied for one attack.
     private void AddGrantedSets(List<HitEffects.Set> granted)
     {
         foreach (var set in grantedHitEffects)
-            granted.Add(new HitEffects.Set(set.Chance, set.Condition, EmitEffects(set.Effects), set.Template,
-                set.Immunity));
+            granted.Add(new HitEffects.Set(set.Chance, set.Condition, EmitEffects(set.Effects)));
     }
 
     public void GrantBuffEffects(BuffEffectsEffect granted) => grantedBuffEffects.Add(granted);

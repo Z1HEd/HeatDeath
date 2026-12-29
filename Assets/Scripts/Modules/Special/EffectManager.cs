@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A ship's effects come in two ways: effects an owner holds (SetEffects: upgrades, abilities, ship modules,
@@ -7,10 +8,9 @@ using UnityEngine;
 public class EffectManager : MonoBehaviour
 {
     [SerializeReference] [SubclassSelector] private List<Effect> activeEffects = new List<Effect>();
-    // The on-hit subset of activeEffects, and those of them waiting behind a stronger one in their slot.
+    // The on-hit subset of activeEffects.
     private readonly List<Effect> hitEffects = new List<Effect>();
-    private readonly HashSet<Effect> waitingEffects = new HashSet<Effect>();
-    // What modules and the appearance get: the active effects that aren't waiting.
+    // The active effects as of the last recalculation: what modules and the appearance have.
     private readonly List<Effect> appliedEffects = new List<Effect>();
     // Effects set with SetEffects, by owner (an upgrade, a module, a buff), and the owner of each.
     private readonly Dictionary<object, List<Effect>> sourcedEffects = new Dictionary<object, List<Effect>>();
@@ -20,34 +20,14 @@ public class EffectManager : MonoBehaviour
     // The effects this frame updates: a trigger firing can add and remove effects meanwhile.
     private readonly List<Effect> updating = new List<Effect>();
 
-    // Carries any on-hit debuff (from an attacker), waiting ones included: a slow, stun, jam, and so on. A delayed
-    // effect still waiting to land doesn't count.
-    public bool HasDebuffs => hitEffects.Exists(e => e.IsDebuff);
+    // How many kinds of debuff attackers have put on it (a slow, a stun; not marks): one of each kind at most.
+    public int DebuffKinds => hitEffects.Count(e => e.Kind != null && e.Kind.IsDebuff);
 
-    // How many kinds of debuff it carries, told apart by their looks, so a stun from two weapons counts once (Full
-    // Exploit). At least 1 while debuffed, for a debuff without a look.
-    public int DebuffKinds
-    {
-        get
-        {
-            if (!HasDebuffs)
-                return 0;
-            debuffLooks.Clear();
-            foreach (var effect in hitEffects)
-                if (effect is VisualEffect look && look.Prefab != null)
-                    debuffLooks.Add(look.Prefab);
-            return Mathf.Max(1, debuffLooks.Count);
-        }
-    }
-    private readonly HashSet<StatusVisual> debuffLooks = new HashSet<StatusVisual>();
+    // The effect of this kind attackers have put on it; null for none.
+    public Effect HitEffectOf(EffectKind kind) => hitEffects.Find(e => e.Kind == kind);
 
-    // Upgrades' on-hit sets this ship ignores for now, and when each stops (HitEffectsEffect's immunity).
-    private readonly Dictionary<object, float> immuneUntil = new Dictionary<object, float>();
-
-    public bool IsImmuneTo(object source) =>
-        source != null && immuneUntil.TryGetValue(source, out float until) && Time.time < until;
-
-    public void MakeImmune(object source, float seconds) => immuneUntil[source] = Time.time + seconds;
+    // The kinds this ship is immune to (EffectKind.Immunity): until when, and how long the one that made it immune lasts.
+    private readonly Dictionary<EffectKind, (float until, float duration)> immunities = new();
 
     private void Awake()
     {
@@ -63,14 +43,10 @@ public class EffectManager : MonoBehaviour
             // Removed meanwhile: a trigger replaced its buff.
             if (!activeEffects.Contains(effect))
                 continue;
-            // A waiting effect's time runs, but it doesn't act: a waiting DOT doesn't tick.
             int stacks = effect.Stacks;
-            bool running = waitingEffects.Contains(effect)
-                ? effect.Elapse(Time.deltaTime)
-                : effect.Update(Time.deltaTime);
-            if (!running)
+            if (!effect.Update(Time.deltaTime))
                 RemoveEffect(effect);
-            // A stack faded (Effect.Elapse), which changes its strength.
+            // A stack faded, which changes its strength.
             else if (effect.Stacks != stacks)
                 shouldRecalculate = true;
         }
@@ -91,10 +67,7 @@ public class EffectManager : MonoBehaviour
     private void ReapplyEffects()
     {
         appliedEffects.Clear();
-        foreach (var effect in activeEffects)
-            if (!waitingEffects.Contains(effect))
-                appliedEffects.Add(effect);
-
+        appliedEffects.AddRange(activeEffects);
         foreach (var module in ship.ModuleManager.GetModules<ModuleBase>())
             module.UpdateEffects(appliedEffects);
         ship.Appearance.Rebuild(appliedEffects);
@@ -128,68 +101,47 @@ public class EffectManager : MonoBehaviour
         shouldRecalculate = true;
     }
 
-    // On-hit effects. One the ship already has (Effect.IsSameEffectAs: a copy of the same asset effect, or damage over
-    // time of the same kind) is replaced by a stronger one, which keeps its stacks; anything else only extends it, so
-    // it keeps running (a DOT keeps its ticks), and adds a stack if it's stackable (user: "only stronger effect
-    // replaces, anything else extends"). Different effects in the same slot (SharesSlotWith) don't stack: the
-    // strongest applies, the first of equals, and the others wait with their time running and take over when it
-    // ends. Effects that owners hold stack: see SetEffects.
+    // On-hit effects: at most one of each kind (Effect.IsSameEffectAs), whichever weapons they come from. When another
+    // of a kind it has lands, a stronger one takes its place and keeps its stacks, an equal one starts its time again and
+    // adds a stack if it's stackable, and a weaker one does nothing. Effects that owners hold stack: see SetEffects.
     public void AddHitEffect(Effect effect)
     {
-        if (ApplyIfInstant(effect))
+        if (ApplyIfInstant(effect) || IsImmuneTo(effect))
             return;
 
-        foreach (var current in hitEffects)
+        Effect current = hitEffects.Find(e => e.IsSameEffectAs(effect));
+        if (current == null)
+            AddNewHitEffect(effect);
+        else if (effect.IsStrongerThan(current))
         {
-            if (!current.IsSameEffectAs(effect))
-                continue;
-            if (effect.IsAtLeastAsStrongAs(current) && !current.IsAtLeastAsStrongAs(effect))
-            {
-                Replace(current, effect);
-                return;
-            }
-            // A new stack changes its strength (a mark).
-            int stacks = current.Stacks;
-            current.OnRepeated(effect);
-            if (current.Stacks != stacks)
-                shouldRecalculate = true;
-            return;
+            effect.TakeStacksFrom(current);
+            RemoveEffect(current);
+            AddNewHitEffect(effect);
         }
+        else if (current.IsStrongerThan(effect))
+            return;
+        else if (current.OnRepeated(effect))
+            shouldRecalculate = true;
 
+        MakeImmune(effect);
+    }
+
+    private void AddNewHitEffect(Effect effect)
+    {
         hitEffects.Add(effect);
         AddEffect(effect);
-        UpdateWaiting();
     }
 
-    // A stronger copy takes the old one's place, and its stacks (user: "the replacement keeps the old stack count").
-    // The hit that brought it still adds its own stack, as a repeat would.
-    private void Replace(Effect old, Effect stronger)
-    {
-        stronger.TakeStacksFrom(old);
-        stronger.AddStack();
-        RemoveEffect(old);
-        hitEffects.Add(stronger);
-        AddEffect(stronger);
-        UpdateWaiting();
-    }
+    // An immunity holds against effects no longer than the one that gave it, so a long stun lands through a short one's.
+    private bool IsImmuneTo(Effect effect) =>
+        effect.Kind != null && immunities.TryGetValue(effect.Kind, out var immunity)
+        && Time.time < immunity.until && effect.Duration <= immunity.duration;
 
-    // An on-hit effect waits while another in its slot outranks it: a stronger one, or an equal one that came first.
-    private void UpdateWaiting()
+    // From when it lands until a while after it ends, so repeats can't keep it on.
+    private void MakeImmune(Effect effect)
     {
-        waitingEffects.Clear();
-        for (int i = 0; i < hitEffects.Count; i++)
-        {
-            for (int j = 0; j < hitEffects.Count; j++)
-            {
-                Effect effect = hitEffects[i], rival = hitEffects[j];
-                if (i != j && effect.SharesSlotWith(rival) && rival.IsAtLeastAsStrongAs(effect)
-                    && (j < i || !effect.IsAtLeastAsStrongAs(rival)))
-                {
-                    waitingEffects.Add(effect);
-                    break;
-                }
-            }
-        }
+        if (effect.Kind != null && effect.Kind.Immunity > 0f)
+            immunities[effect.Kind] = (Time.time + effect.Duration + effect.Kind.Immunity, effect.Duration);
     }
 
     // Makes the owner's effects exactly these copies, so calling it again replaces them instead of adding more.
@@ -289,14 +241,12 @@ public class EffectManager : MonoBehaviour
         return false;
     }
 
-    private static bool IsEquallyStrong(Effect a, Effect b) => a.IsAtLeastAsStrongAs(b) && b.IsAtLeastAsStrongAs(a);
-
-    private static bool IsSameCopy(Effect a, Effect b) => a.Duration == b.Duration && IsEquallyStrong(a, b);
+    private static bool IsSameCopy(Effect a, Effect b) =>
+        a.Duration == b.Duration && !a.IsStrongerThan(b) && !b.IsStrongerThan(a);
 
     private void RemoveEffect(Effect effect)
     {
-        if (hitEffects.Remove(effect))
-            UpdateWaiting();
+        hitEffects.Remove(effect);
         if (effectSources.Remove(effect, out object source))
         {
             List<Effect> list = sourcedEffects[source];

@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Minefield
   key: upgrade.mines.minefield
-  description: +1 mine on the field
+  description: +1 mine/stack on the field
   boundModule: {fileID: 11400000, guid: 56eed34eb1876394db226823338d1c74, type: 2}
-  role: 0
-  evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 4a8d3af9bb874cb4bfb374abc70f45c2, type: 2}
+  rarity: 0
+  maxStacks: 4
   mutuallyExclusiveWith: []
   effects:
   - rid: 7560140318346840511

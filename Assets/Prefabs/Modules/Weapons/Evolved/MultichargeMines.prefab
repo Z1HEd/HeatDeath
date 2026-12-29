@@ -147,7 +147,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 795013482560051220, guid: 6cf12e753f4842cd974d0ae6cf02565b, type: 3}
   projectileSpeed:
     currentValue: 0
-    baseValue: 8
+    baseValue: 12
     minValue: 0
   projectilePiercing:
     currentValue: 0
@@ -161,9 +161,17 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 0
     minValue: 0
+  directionArc:
+    currentValue: 0
+    baseValue: 30
+    minValue: 0
   blastDiameter:
     currentValue: 0
     baseValue: 3
+    minValue: 0
+  seekingRange:
+    currentValue: 0
+    baseValue: 0
     minValue: 0
 --- !u!1 &3014855846730604681
 GameObject:

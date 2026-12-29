@@ -87,17 +87,6 @@ public class StatModifierEffect : Effect
         return true;
     }
 
-    // Same stat, targets, and condition, same direction: a slow and a speed-up never share a slot. Conditions match
-    // by asset, so only copies of the same effect share one when it has a condition.
-    public override bool SharesSlotWith(Effect other)
-    {
-        return other is StatModifierEffect o
-            && o.stat == stat
-            && Mathf.Sign(Direction) == Mathf.Sign(o.Direction)
-            && HasSameTags(o.targetTags)
-            && ReferenceEquals(condition, o.condition);
-    }
-
     // Percent decides first, flat breaks ties, then the same for the per-level part.
     public override bool IsAtLeastAsStrongAs(Effect other)
     {
@@ -112,27 +101,6 @@ public class StatModifierEffect : Effect
     }
 
     private static int CompareSize(float a, float b) => Mathf.Abs(a).CompareTo(Mathf.Abs(b));
-
-    private float Direction
-    {
-        get
-        {
-            StatModifier current = CurrentModifier;
-            return current.Percent != 0f ? current.Percent : current.Flat;
-        }
-    }
-
-    private bool HasSameTags(List<TagDefinition> otherTags)
-    {
-        if (targetTags.Count != otherTags.Count)
-            return false;
-
-        foreach (var tag in targetTags)
-            if (!otherTags.Contains(tag))
-                return false;
-
-        return true;
-    }
 
     protected override Effect Stacked(float times)
     {

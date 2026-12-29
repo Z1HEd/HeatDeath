@@ -34,10 +34,6 @@ public class ChainJumpEffect : Effect
     [NonSerialized] private Ship carrier;
     [NonSerialized] private bool jumped;
 
-    // The lock's own effects make the ship debuffed; this only watches.
-    public override bool IsDebuff => false;
-    public override bool SharesSlotWith(Effect other) => false;
-
     public override void OnEmittedBy(ModuleBase giver)
     {
         module = giver;

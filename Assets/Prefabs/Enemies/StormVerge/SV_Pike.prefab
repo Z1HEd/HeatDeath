@@ -4916,7 +4916,6 @@ MonoBehaviour:
     baseValue: 0
   appliesEffects:
   - rid: 1000
-  - rid: 1001
   hitterStats:
     damage:
       currentValue: 0
@@ -5005,33 +5004,19 @@ MonoBehaviour:
     - rid: -2
       type: {class: , ns: , asm: }
     - rid: 1000
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
-        isDebuff: 1
-        stat: 22
-        statModifier:
-          Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
-        condition:
-          rid: -2
-    - rid: 1001
-      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.5
-          baseValue: 0.5
-          minValue: 0
-        isDebuff: 1
-        prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
+        stacking: 3
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: 5a0c37eb79c448a9b080fc300b606916, type: 2}
+        strength: 1
 --- !u!212 &7214515586179679534
 SpriteRenderer:
   serializedVersion: 2

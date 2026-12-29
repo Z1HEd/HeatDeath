@@ -19,7 +19,7 @@ public class ProjectileRicochet : ProjectileComponent
             return;
 
         Rigidbody2D body = projectile.Body;
-        foreach (IHittable next in TeslaModule.HittablesAround(body.position, range, 1 << (gameObject.layer - 2)))
+        foreach (IHittable next in RangeDetector.HittablesAround(body.position, range, 1 << (gameObject.layer - 2)))
         {
             if (projectile.HasHit(next) || !next.IsTargetable)
                 continue;

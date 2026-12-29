@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: HeavyFlashbang
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Heavy Flashbang
+  key: upgrade.mines.heavyflashbang
+  description: Blasts have a 20%/stack chance to stun for 1 s. The enemy is then immune for 1 s
+  boundModule: {fileID: 11400000, guid: 56eed34eb1876394db226823338d1c74, type: 2}
+  role: 3
+  evolutionPath: {fileID: 0}
+  rarity: 1
+  maxStacks: 5
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  effects:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        isDebuff: 1
+        targetTags:
+        - {fileID: 11400000, guid: 69e6dfaa9f2c4564198e1eb8d225a1ce, type: 2}
+        chance: 0.2
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 1
+          baseValue: 1
+          minValue: 0
+        stacking: 3
+        fixedDuration: 1
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: e8650bf451c246e2b8ea2c5072bb557c, type: 2}
+        strength: 1

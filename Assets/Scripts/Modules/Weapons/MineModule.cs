@@ -5,14 +5,13 @@ public class MineModule : ProjectileModule
 {
     private readonly List<Projectile> activeMines = new List<Projectile>();
 
-    // One mine per throw: Projectile Count is the most mines on the field.
-    protected override void SpawnProjectiles(Vector3 position, Vector3 aimDirection) =>
-        SpawnProjectile(position, aimDirection, 0, 1);
+    // One mine in each direction of a throw: Projectile Count is the most mines on the field.
+    protected override int ShotsPerDirection => 1;
 
     // A mine past the most allowed sets off the oldest.
     protected override void OnProjectileSpawned(Projectile projectile, int direction, int directions)
     {
-        activeMines.RemoveAll(m => m == null);
+        activeMines.RemoveAll(m => m == null || m.IsDead);
         activeMines.Add(projectile);
 
         while (activeMines.Count > Mathf.FloorToInt(projectileCount))

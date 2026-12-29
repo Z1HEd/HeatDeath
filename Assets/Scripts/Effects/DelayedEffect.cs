@@ -6,8 +6,8 @@ using UnityEngine;
 // Holds effects and hands them out when it ends: when its duration (the delay) runs out, or when the buff it's part
 // of ends first (EffectManager.EndEffects: an ability ending, a trigger's buff running its length). Without a duration
 // it waits for the buff's end, which makes it an after phase: Reaper's buff after Ghost, the Harbringer's burnout after
-// Overdrive. As an on-hit effect it needs a duration, and its effects land on the ship it hit like any on-hit effect
-// (slots, repeats). Nested ones need durations, since what it hands out isn't part of a buff that ends.
+// Overdrive. As an on-hit effect it needs a duration, and its effects land on the ship it hit like any on-hit effect.
+// Nested ones need durations, since what it hands out isn't part of a buff that ends.
 // Handed out again, its effects replace the ones it handed out before instead of stacking.
 [Serializable]
 public class DelayedEffect : Effect
@@ -58,15 +58,9 @@ public class DelayedEffect : Effect
             ship.EffectManager.SetEffects(Template, effects);
     }
 
-    // Each waits for its own end: none waits behind another in a slot.
-    public override bool SharesSlotWith(Effect other) => false;
-
     // On hit, the first hit starts the delay and repeats are ignored until it ends, so steady fire can't keep pushing
     // it back (user).
-    public override void OnRepeated(Effect repeat) {}
-
-    // Nothing has landed yet: only what it hands out makes the target debuffed (user).
-    public override bool IsDebuff => false;
+    public override bool OnRepeated(Effect repeat) => false;
 
     // By each held effect's duration, then strength, so EffectManager.SetEffects replaces the copy when stacks change
     // either (Jamming Chains' stacks lengthen the jam it holds).

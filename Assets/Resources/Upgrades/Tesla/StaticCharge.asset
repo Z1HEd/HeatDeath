@@ -42,7 +42,7 @@ MonoBehaviour:
         effects:
         - rid: 1001
     - rid: 1001
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: 2
@@ -50,21 +50,8 @@ MonoBehaviour:
           minValue: 0
         stacking: 0
         fixedDuration: 1
-        isDebuff: 0
-        stat: 32
-        statModifier:
-          Flat: 0
-          Percent: 10
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
-        condition:
-          rid: 1002
-    - rid: 1002
-      type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
-      data:
-        tags:
-        - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
-        allBut: 1
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: 5b20a87e1736489cba9b97d7d54b7345, type: 2}
+        strength: 10

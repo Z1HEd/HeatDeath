@@ -26,15 +26,12 @@ public abstract class Effect
     [Tooltip("Each repeat while it runs adds a stack, up to Max Stacks, and its strength counts once per stack: a " +
              "repeat hit for an on-hit effect (a mark), the owner handing it out again for one an owner holds (a " +
              "trigger firing again: Spin-Up Motor). When it runs out, every stack goes, unless they fade one by one. " +
-             "Effects with a strength read Stacks (stat modifiers so far). Not the same as upgrade stacks (Stacking).")]
+             "Effects with a strength read Stacks. Not the same as upgrade stacks (Stacking).")]
     [SerializeField] private bool isStackable;
     [SerializeField, Min(1)] private int maxStacks = 5;
     [Tooltip("Stackable only: when its duration runs out it loses one stack and starts again, until the last one " +
              "goes, so the stacks wind down one by one.")]
     [SerializeField] private bool stacksFadeOneByOne;
-    [Tooltip("Makes the ship debuffed while it carries it as an on-hit effect, for bonuses against debuffed targets " +
-             "(Exploit). Off for marks.")]
-    [SerializeField] private bool isDebuff = true;
     // Stacks beyond the first, added by repeats.
     [NonSerialized] private int extraStacks;
     // Time since it started, so an effect that wasn't copied (one saved in a prefab, or built in code) starts at its
@@ -42,22 +39,23 @@ public abstract class Effect
     [NonSerialized] private float elapsed;
     // The asset effect this is a copy of, so EffectManager can match copies of the same effect.
     [NonSerialized] private Effect template;
+    // The effect this is a part of (StatusEffect), whose time and stacks it goes by. None for most.
+    [NonSerialized] private Effect whole;
 
     public float Duration => duration.BaseValue;
     public bool HasFixedDuration => fixedDuration;
-    public float TimeLeft => Duration - elapsed;
+    public float TimeLeft => whole?.TimeLeft ?? Duration - elapsed;
     // Until the last stack goes: stacks that fade one by one each last the whole duration after this one.
     public float TotalTimeLeft => TimeLeft + (stacksFadeOneByOne ? extraStacks * Duration : 0f);
     public Effect Template => template ?? this;
     // 1, or more for a stackable effect repeated while it runs.
-    public int Stacks => 1 + extraStacks;
+    public int Stacks => whole?.Stacks ?? 1 + extraStacks;
 
-    // Runs while the effect applies. Returns false once it has run out.
-    public virtual bool Update(float delta) => Elapse(delta);
+    public void MakePartOf(Effect effect) => whole = effect;
 
-    // Only the time passes: for an on-hit effect waiting behind a stronger one in its slot. Stacks that fade one by
-    // one lose one each time the duration runs out.
-    public bool Elapse(float delta)
+    // Runs while the effect applies. Returns false once it has run out. Stacks that fade one by one lose one each time
+    // the duration runs out.
+    public virtual bool Update(float delta)
     {
         elapsed += delta;
         while (stacksFadeOneByOne && extraStacks > 0 && elapsed >= Duration)
@@ -93,35 +91,30 @@ public abstract class Effect
     // Restarts the duration without reapplying the effect.
     public void Restart() => elapsed = 0f;
 
-    // A repeat of this effect lasts as long as the longer of the two, and changes nothing else (a DOT keeps its ticks).
-    // A repeat that lasts longer than this copy's whole duration moves its start ahead of now.
-    public void ExtendTo(float time)
+    // An on-hit repeat landed while this one runs, exactly as strong (EffectManager.AddHitEffect). It starts its time
+    // again, keeping the longer of the two (one that lasts longer than this copy's whole duration moves its start ahead
+    // of now), and adds a stack if it's stackable. Returns whether it got one.
+    public virtual bool OnRepeated(Effect repeat)
     {
-        if (time > TimeLeft)
-            elapsed = Duration - time;
+        if (repeat.TimeLeft > TimeLeft)
+            elapsed = Duration - repeat.TimeLeft;
+        return AddStack();
     }
 
-    // An on-hit repeat landed while this one runs (EffectManager.AddHitEffect): one at most as strong. By default it
-    // extends this one, and adds a stack if it's stackable.
-    public virtual void OnRepeated(Effect repeat)
-    {
-        ExtendTo(repeat.TimeLeft);
-        AddStack();
-    }
-
-    // Replacing an older copy of the same effect (a stronger one hit): it keeps the stacks the old one built.
+    // Replacing an older copy of the same effect (a stronger one hit): it keeps the stacks the old one built, and the
+    // hit that brought it adds its own.
     public void TakeStacksFrom(Effect old)
     {
         if (isStackable)
-            extraStacks = Mathf.Min(old.extraStacks, maxStacks - 1);
+            extraStacks = Mathf.Min(old.extraStacks + 1, maxStacks - 1);
     }
 
-    // Whether another on-hit effect is this one on a ship, so it replaces or extends it (EffectManager.AddHitEffect):
-    // a copy of the same asset effect. Damage over time also counts one of its kind (EffectKind).
-    public virtual bool IsSameEffectAs(Effect other) => other != null && other.Template == Template;
+    // What kind of effect it is on a ship (Stun, Fire), which holds at most one of each. Only a StatusEffect has one.
+    public virtual EffectKind Kind => null;
 
-    // Whether carrying it as an on-hit effect makes the ship debuffed, for damage bonuses against debuffed targets.
-    public virtual bool IsDebuff => isDebuff;
+    // Whether another on-hit effect is this one on a ship: one of its kind, or without a kind, a copy of the same asset
+    // effect.
+    public bool IsSameEffectAs(Effect other) => Kind != null ? other.Kind == Kind : other.Template == Template;
 
     // For an effect a trigger hands out that acts on another ship (RammedShipEffect): false while there's none to act
     // on, so the trigger doesn't fire or spend its cooldown.
@@ -157,12 +150,10 @@ public abstract class Effect
     // Looks (VisualEffect) and ghosting: rebuilt from every active effect on each recalculation, like stats.
     public virtual void ApplyToAppearance(ShipAppearance appearance) {}
 
-    // On-hit effects in the same slot don't stack: the strongest applies. See EffectManager.AddHitEffect.
-    public virtual bool SharesSlotWith(Effect other) => other != null && other.GetType() == GetType();
-
-    // Compared between effects that share a slot, and between copies of one effect in EffectManager. Equal strength
-    // counts as true, so a repeat hit extends the effect.
+    // Compared between two of the same effect (IsSameEffectAs, or copies of one asset effect in SetEffects).
     public virtual bool IsAtLeastAsStrongAs(Effect other) => true;
+
+    public bool IsStrongerThan(Effect other) => !other.IsAtLeastAsStrongAs(this);
 
     // Called on each copy a module hands out (ModuleBase.EmitEffects; an upgrade's effects by the module it's bound
     // to), so an effect that deals damage can credit it and a trigger knows whose stats set its numbers.

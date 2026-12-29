@@ -23,6 +23,22 @@ public class RangeDetector : MonoBehaviour
         return detector;
     }
 
+    // Without a detector, once: what can be hit on these layers within the radius of a point, the dead left out, closest
+    // first.
+    public static List<IHittable> HittablesAround(Vector2 at, float radius, int targetMask)
+    {
+        var found = new List<IHittable>();
+        foreach (Collider2D col in Physics2D.OverlapCircleAll(at, radius, targetMask))
+        {
+            var target = col.GetComponent<IHittable>();
+            if (target != null && !target.IsDead && !found.Contains(target))
+                found.Add(target);
+        }
+        found.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
+            .CompareTo(((Vector2)b.transform.position - at).sqrMagnitude));
+        return found;
+    }
+
     public void Initialize(float radius)
     {
         tracked.Clear();

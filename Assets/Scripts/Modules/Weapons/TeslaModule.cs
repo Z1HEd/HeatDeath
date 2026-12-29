@@ -70,21 +70,6 @@ public class TeslaModule : WeaponModule
     // The layers of the targets it hits: enemies for the player's weapons, the player for enemies'.
     protected int TargetMask => 1 << (DetectLayer - 2);
 
-    // What can be hit on the target layers within the radius of a point, the dead left out, closest first.
-    public static List<IHittable> HittablesAround(Vector2 at, float radius, int targetMask)
-    {
-        var found = new List<IHittable>();
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(at, radius, targetMask))
-        {
-            var target = col.GetComponent<IHittable>();
-            if (target != null && !target.IsDead && !found.Contains(target))
-                found.Add(target);
-        }
-        found.Sort((a, b) => ((Vector2)a.transform.position - at).sqrMagnitude
-            .CompareTo(((Vector2)b.transform.position - at).sqrMagnitude));
-        return found;
-    }
-
     // From the first target, each jump goes to the closest living target not yet hit, within a range that shrinks per
     // jump.
     private List<IHittable> BuildChain(IHittable first)

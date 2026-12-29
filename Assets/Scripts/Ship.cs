@@ -62,7 +62,6 @@ public class Ship : MonoBehaviour, IHittable
     public float MaxShields => coreModule.MaxShields;
     public float Shields => coreModule.ActiveShields;
     public float HullAndShieldsShare => coreModule.PoolFraction;
-    public bool IsDebuffed => EffectManager.HasDebuffs;
     public int DebuffKinds => EffectManager.DebuffKinds;
     // Events, for conditions and triggers: this ship's kills by any hit it dealt, and the hits it took, by the part
     // they damaged. The counts let a trigger fire once per event, however many land in one frame. The times of
@@ -329,7 +328,7 @@ public class Ship : MonoBehaviour, IHittable
             return;
 
         bool takesAll = !BlocksControl && coreModule.CurrentHealth > 0f;
-        foreach (var effect in attack.Effects.Roll(attack, this, EffectManager))
+        foreach (var effect in attack.Effects.Roll(attack, this))
             if (takesAll || effect.AlwaysLands)
                 EffectManager.AddHitEffect(effect.Copy());
     }

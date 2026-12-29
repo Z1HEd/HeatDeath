@@ -96,10 +96,6 @@ MonoBehaviour:
     baseValue: 0
   appliesEffects:
   - rid: 1003
-  - rid: 1004
-  - rid: 1005
-  - rid: 1006
-  - rid: 1007
   hitterStats:
     damage:
       currentValue: 0
@@ -188,123 +184,37 @@ MonoBehaviour:
   strikeEffectChance: 0.1
   strikeEffects:
   - rid: 1000
-  - rid: 1001
-  - rid: 1002
   references:
     version: 2
     RefIds:
     - rid: 1003
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: 0.1
           baseValue: 0.1
           minValue: 0
-        isDebuff: 1
-        stat: 22
-        statModifier:
-          Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
-    - rid: 1004
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.1
-          baseValue: 0.1
-          minValue: 0
-        isDebuff: 1
-        stat: 4
-        statModifier:
-          Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
-    - rid: 1005
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.1
-          baseValue: 0.1
-          minValue: 0
-        isDebuff: 1
-        stat: 52
-        statModifier:
-          Flat: 1
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
-    - rid: 1006
-      type: {class: MultiplyRigidbodyVelocityEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0
-          baseValue: Infinity
-          minValue: 0
-        isDebuff: 1
-        multiplier: 0.5
-    - rid: 1007
-      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.1
-          baseValue: 0.1
-          minValue: 0
-        isDebuff: 1
-        prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
+        stacking: 3
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: 86a49633538540e698a7d6daacdd070c, type: 2}
+        strength: 1
     - rid: 1000
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: 1
           baseValue: 1
           minValue: 0
-        isDebuff: 1
-        stat: 5
-        statModifier:
-          Flat: 0
-          Percent: -40
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
-    - rid: 1001
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 1
-          baseValue: 1
-          minValue: 0
-        isDebuff: 1
-        stat: 4
-        statModifier:
-          Flat: 0
-          Percent: -40
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
-    - rid: 1002
-      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 1
-          baseValue: 1
-          minValue: 0
-        isDebuff: 1
-        prefab: {fileID: 6110000000000000003, guid: 3a9a32ccc996481da081359fffbc0253, type: 3}
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: bbc84beff691426a8e5cde8f2d071bc1, type: 2}
+        strength: 40
 --- !u!212 &2551257047116999865
 SpriteRenderer:
   serializedVersion: 2
@@ -10162,7 +10072,6 @@ MonoBehaviour:
     baseValue: 0
   appliesEffects:
   - rid: 1000
-  - rid: 1001
   hitterStats:
     damage:
       currentValue: 0
@@ -10260,33 +10169,19 @@ MonoBehaviour:
     - rid: -2
       type: {class: , ns: , asm: }
     - rid: 1000
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
-        isDebuff: 1
-        stat: 22
-        statModifier:
-          Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
-        condition:
-          rid: -2
-    - rid: 1001
-      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.5
-          baseValue: 0.5
-          minValue: 0
-        isDebuff: 1
-        prefab: {fileID: 6110000000000000003, guid: 30788f3cec1d413188cedc0407bb81d3, type: 3}
+        stacking: 3
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: 5a0c37eb79c448a9b080fc300b606916, type: 2}
+        strength: 1
 --- !u!212 &117446865407332502
 SpriteRenderer:
   serializedVersion: 2

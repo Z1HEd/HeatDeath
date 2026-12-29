@@ -87,7 +87,7 @@ public class BallLightningOrb : MonoBehaviour
         Vector2 at = transform.position;
         // Each bolt comes from where the orb is now. Its distance counts from the launch, as the orb flew there.
         attack.From = at;
-        List<IHittable> found = TeslaModule.HittablesAround(at, reach, targetMask);
+        List<IHittable> found = RangeDetector.HittablesAround(at, reach, targetMask);
         for (int i = 0; i < found.Count; i++)
         {
             IHittable target = found[i];

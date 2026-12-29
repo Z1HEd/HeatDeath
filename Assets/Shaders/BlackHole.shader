@@ -8,7 +8,7 @@
 // - streaks that appear at the edge of the pull and fall in, faster and hotter as they go;
 // - the blast: the disc's threads of gas flung out, a flat wave, a flash, embers.
 // Lengths are in the look's own units: the pull reaches 3, the blast 1.5, and the whole look scales with the sprite.
-// Pixels keep their size. BlackHole.cs sets the moment it's at; _Seed (0 to 1) tilts the disc and moves the streaks.
+// Pixels keep their size. BlackHole.cs sets the moment it's at; _Seed (0 to 1) gives each its own tilt, gas, and streaks.
 // It draws only the pixels it changes, so two holes close together don't cut each other off.
 Shader "Custom/BlackHole"
 {
@@ -131,9 +131,11 @@ Shader "Custom/BlackHole"
                 return float2(c * p.x - s * p.y, s * p.x + c * p.y);
             }
 
-            // Value noise around a circle: y wraps every `around` cells.
+            // Value noise around a circle: y wraps every `around` cells. The seed moves it to another stretch, so every
+            // hole has its own gas.
             float RingNoise(float2 p, float around)
             {
+                p.x += _Seed * 100;
                 float2 i = floor(p), f = frac(p), u = f * f * (3 - 2 * f);
                 float y0 = Wrap(i.y, around), y1 = Wrap(i.y + 1, around);
                 return lerp(lerp(hash21(float2(i.x, y0)), hash21(float2(i.x + 1, y0)), u.x),

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: MultichargeMines
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Multicharge Mines
-  description: Mines explode every time an enemy comes close and stay until replaced.
+  description: Mines go off every time an enemy moves into them and stay until replaced.
   evolvedPrefab: {fileID: 2658622645487082905, guid: 3f9389c7d83c4746aa3e470cdf077753, type: 3}

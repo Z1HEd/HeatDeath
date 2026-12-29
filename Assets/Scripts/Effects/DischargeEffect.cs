@@ -47,7 +47,7 @@ public class DischargeEffect : Effect
         // destroyed yet while its hit finishes, nor are earlier links of the chain, so ships out of hull are skipped.
         Vector2 at = hit.transform.position;
         int struck = 0;
-        foreach (IHittable target in TeslaModule.HittablesAround(at, reach, 1 << hit.gameObject.layer))
+        foreach (IHittable target in RangeDetector.HittablesAround(at, reach, 1 << hit.gameObject.layer))
         {
             if (struck >= targets)
                 break;

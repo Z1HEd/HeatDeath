@@ -21,6 +21,13 @@ public class SourceTagsCondition : HitCondition
         (attack.Source != null && attack.Source.MatchesAnyTag(tags)) != allBut ? 1f : 0f;
 }
 
+// Damage that lingers instead of a hit: damage over time and hazard zones, from any module (Corrosive Nanites).
+[Serializable]
+public class LingeringDamageCondition : HitCondition
+{
+    public override float Amount(Attack attack, IHittable target) => attack.Lingering ? 1f : 0f;
+}
+
 // Hits fired (or rams made) from within this distance of what they hit. On a resistance, that's damage from enemies
 // close by when they fired.
 [Serializable]
@@ -123,15 +130,14 @@ public class TargetShieldsDownCondition : HitCondition
         target.MaxShields > 0f && target.Shields <= 0f ? 1f : 0f;
 }
 
-// Hits on a target carrying any on-hit debuff (slow, stun, jam, exposed, disrupted; Effect.IsDebuff).
+// Hits on a target carrying any debuff (slow, stun, jam, exposed, burning; EffectKind.IsDebuff).
 [Serializable]
 public class TargetDebuffedCondition : HitCondition
 {
-    public override float Amount(Attack attack, IHittable target) => target.IsDebuffed ? 1f : 0f;
+    public override float Amount(Attack attack, IHittable target) => target.DebuffKinds > 0 ? 1f : 0f;
 }
 
-// Counts once per kind of debuff the target carries beyond the first, up to a limit. Kinds are told apart by their
-// look (Full Exploit).
+// Counts once per kind of debuff the target carries beyond the first, up to a limit (Full Exploit).
 [Serializable]
 public class DebuffKindsCondition : HitCondition
 {

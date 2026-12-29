@@ -20,7 +20,7 @@ public class ProjectileModule : WeaponModule
     [SerializeField, Min(0f)] private float ricochetRange = 4f;
     [Tooltip("Explosive shots only: the diameter of each blast.")]
     [SerializeField] private ScalarStat blastDiameter = new ScalarStat(StatType.BlastDiameter, 1f, 0f);
-    [Tooltip("Homing shots only: how far each looks for an enemy.")]
+    [Tooltip("Shots that move toward enemies on their own (homing missiles, drifting mines): how far each looks for one.")]
     [SerializeField] private ScalarStat seekingRange = new ScalarStat(StatType.SeekingRange, 1f, 0f);
     [Tooltip("The gun with a shot ready and without one (missile launchers). Leave both empty to keep its sprite.")]
     [SerializeField] private Sprite loadedSprite;
@@ -71,10 +71,13 @@ public class ProjectileModule : WeaponModule
         SpawnProjectiles(firePoint.position, (firePoint.position - transform.position).normalized);
     }
 
-    // The volley: Projectile Count projectiles in each of the Projectile Directions.
+    // Projectiles in each direction of a volley.
+    protected virtual int ShotsPerDirection => Mathf.Max(1, Mathf.FloorToInt(projectileCount));
+
+    // The volley, in each of the Projectile Directions.
     protected virtual void SpawnProjectiles(Vector3 position, Vector3 aimDirection)
     {
-        int count = Mathf.Max(1, Mathf.FloorToInt(projectileCount));
+        int count = ShotsPerDirection;
         int directions = Mathf.Max(1, Mathf.FloorToInt(projectileDirections));
         for (int d = 0; d < directions; d++)
         {

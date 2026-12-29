@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Impact Shock
   key: upgrade.railgun.impactshock
-  description: Hits have a 20% chance to stun for 0.5 s
+  description: Hits have a 20% chance to stun for 0.5 s. The enemy is then immune for 1 s
   boundModule: {fileID: 11400000, guid: 90240251ac9882a4e8ff2cb834625980, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
@@ -40,81 +40,17 @@ MonoBehaviour:
         chance: 0.2
         effects:
         - rid: 7560140318346840342
-        - rid: 7560140318346840343
-        - rid: 7560140318346840344
-        - rid: 7560140318346840345
-        - rid: 7560140318346840346
     - rid: 7560140318346840342
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: 0.5
           baseValue: 0.5
           minValue: 0
         stacking: 3
-        isDebuff: 1
-        stat: 22
-        statModifier:
-          Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
-    - rid: 7560140318346840346
-      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.5
-          baseValue: 0.5
-          minValue: 0
-        stacking: 3
-        isDebuff: 1
-        prefab: {fileID: 6110000000000000003, guid: bbd89c7433974020b59ec6a190c9b301, type: 3}
-    - rid: 7560140318346840343
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.5
-          baseValue: 0.5
-          minValue: 0
-        stacking: 3
-        isDebuff: 1
-        stat: 4
-        statModifier:
-          Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
-    - rid: 7560140318346840344
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0.5
-          baseValue: 0.5
-          minValue: 0
-        stacking: 3
-        isDebuff: 1
-        stat: 52
-        statModifier:
-          Flat: 1
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: df54a4c9aee35f5478056d725b32b0c6, type: 2}
-    - rid: 7560140318346840345
-      type: {class: MultiplyRigidbodyVelocityEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 0
-          baseValue: Infinity
-          minValue: 0
-        stacking: 3
-        isDebuff: 1
-        multiplier: 0.1
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: e8650bf451c246e2b8ea2c5072bb557c, type: 2}
+        strength: 1

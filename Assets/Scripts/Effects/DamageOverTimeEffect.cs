@@ -2,12 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Damage over time (fire, nanites, a spiked chain): a ship carries it while it lasts, and it ticks every 0.2 s for
-// everything (user, 2026-12-27: a fixed interval, no upgrade changes it), each tick a fifth of its damage per second.
+// Damage over time, part of an EffectKind (Fire, Nanites, SpikedChain): it ticks every 0.2 s for everything (user,
+// 2026-12-27: a fixed interval, no upgrade changes it), each tick a fifth of its damage per second.
 // It has its own HitterStats, made once when its module hands it out: raised by that module's plain modifiers, not by
 // its hit bonuses, since a tick isn't a hit (user: "hit bonuses shouldnt reach ticks"), and by its own bonuses (a
-// percent of max hull). Each stack (a repeat while it runs, if it's stackable) deals as much again. Give it a finite
-// duration, as every on-hit effect needs.
+// percent of max hull). Each stack (a repeat while it runs, if its StatusEffect is stackable) deals as much again.
 [Serializable]
 public class DamageOverTimeEffect : Effect
 {
@@ -15,14 +14,11 @@ public class DamageOverTimeEffect : Effect
     // Absorbs float error, so the tick on the last moment isn't lost.
     private const float Tolerance = 1e-3f;
 
-    [Tooltip("What it is (Fire, Nanites). One of a kind per ship, whichever module handed it out; different kinds " +
-             "tick side by side.")]
-    [SerializeField] private EffectKind kind;
-    [Tooltip("Damage is per second; upgrade stacks multiply it. Its damage types are its own. Knockback and backstab " +
-             "angle do nothing: a tick never pushes and comes from nowhere.")]
+    [Tooltip("Damage is per second; the kind's strength multiplies it. Its damage types are its own. Knockback and " +
+             "backstab angle do nothing: a tick never pushes and comes from nowhere.")]
     [SerializeField] private HitterStats hitterStats = new HitterStats(0f, 0f);
-    [Tooltip("Its own bonuses, on top of its module's plain modifiers: Damage Flat 2 with TargetMaxHull and True " +
-             "Damage on is 2% of the target's max hull per second as true damage. Upgrade stacks multiply them.")]
+    [Tooltip("Its own bonuses, on top of its module's plain modifiers: Damage Flat 1 with TargetMaxHull and True " +
+             "Damage on is 1% of the target's max hull per second as true damage. The kind's strength multiplies them.")]
     [SerializeReference, SubclassSelector] private List<StatModifierEffect> builtInEffects = new();
 
     // Made when its module hands it out (OnEmittedBy); nothing ticks before. Each ship's copy has its own.
@@ -64,38 +60,6 @@ public class DamageOverTimeEffect : Effect
     {
         attack.DamageScale = TickInterval * share;
         attack.ReportHit(target, target.TakeHit(attack));
-    }
-
-    // One of a kind per ship (EffectKind). Without a kind, only copies of the same asset effect are the same.
-    public override bool IsSameEffectAs(Effect other)
-    {
-        if (kind == null)
-            return base.IsSameEffectAs(other);
-        return other is DamageOverTimeEffect o && o.kind == kind;
-    }
-
-    // Different kinds never wait for each other: they tick side by side.
-    public override bool SharesSlotWith(Effect other) => false;
-
-    // By its own numbers before any module's modifiers: its damage per second, then its bonuses' flats.
-    public override bool IsAtLeastAsStrongAs(Effect other)
-    {
-        if (other is not DamageOverTimeEffect o)
-            return true;
-        float damage = hitterStats.Damage.BaseValue, otherDamage = o.hitterStats.Damage.BaseValue;
-        return damage != otherDamage ? damage > otherDamage : BonusFlats >= o.BonusFlats;
-    }
-
-    private float BonusFlats
-    {
-        get
-        {
-            float total = 0f;
-            foreach (StatModifierEffect bonus in builtInEffects)
-                if (bonus != null)
-                    total += bonus.CurrentModifier.Flat;
-            return total;
-        }
     }
 
     // Each copy keeps its own time and its own attack, for its own target.

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: TarMines
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Tar Mines
+  key: upgrade.mines.tarmines
+  description: Blasts have a 25%/stack chance to slow by 50% for 2 s
+  boundModule: {fileID: 11400000, guid: 56eed34eb1876394db226823338d1c74, type: 2}
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 4a8d3af9bb874cb4bfb374abc70f45c2, type: 2}
+  rarity: 0
+  maxStacks: 4
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  effects:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        targetTags:
+        - {fileID: 11400000, guid: 69e6dfaa9f2c4564198e1eb8d225a1ce, type: 2}
+        chance: 0.25
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 2
+          baseValue: 2
+          minValue: 0
+        stacking: 3
+        fixedDuration: 1
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: bbc84beff691426a8e5cde8f2d071bc1, type: 2}
+        strength: 50
