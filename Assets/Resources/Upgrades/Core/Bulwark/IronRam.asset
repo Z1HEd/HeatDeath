@@ -64,5 +64,4 @@ MonoBehaviour:
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
-        - {fileID: 11400000, guid: 3b6c056f65df44baa5876f8d5b8edaf3, type: 2}
         - {fileID: 11400000, guid: 149d36b7533442ae8e3658eb16699c77, type: 2}

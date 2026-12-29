@@ -101,7 +101,6 @@ Drafted, mostly passive, some with buffs that trigger on their own. The player n
 - **Salvage Processor:** more scrap, at the cost of a defensive slot.
 - **Phase Shroud:** more hull; when the hull is hit, the ship phases out briefly, untargetable and intangible.
 - **Berserker Core:** more shields; a kill streak makes the weapons fire faster for a while.
-- **Emergency Thrusters:** more hull; when the hull is hit, a burst of speed.
 - **Chain Grappler:** the ram build's module. Harder rams, and a ram flings a chain at the enemy every few seconds: loops of chain wind around it one after another and snap tight across the hull, locking it in place for a moment, so the ship can get away or line up the next ram.
 
 **Ideas for active modules** (from the first draft, not player modules: candidates for enemy abilities or triggered ship-module buffs):
