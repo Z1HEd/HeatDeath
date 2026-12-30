@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Quick Phase
   key: upgrade.phaseshroud.quickphase
-  description: Phase Shroud cooldown -12%
+  description: Phase Shroud cooldown -10%/stack
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  rarity: 0
+  maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: 6b64d73109c344358ef8336075da0480, type: 2}
   mutuallyExclusiveWith: []
+  bannedShips: []
   effects:
   - rid: 1000
   references:
@@ -33,13 +35,18 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         stat: 8
         statModifier:
           Flat: 0
-          Percent: -12
+          Percent: -10
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
+        trueDamage: 0

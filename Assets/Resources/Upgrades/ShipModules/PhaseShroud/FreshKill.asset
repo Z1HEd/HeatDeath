@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: FreshKill
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Fresh Kill
+  key: upgrade.phaseshroud.freshkill
+  description: Each kill during the ambush repairs 1%/stack of max hull
+  boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 9213cf7b55824117b0e9bdcf59217a2f, type: 2}
+  rarity: 0
+  maxStacks: 4
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  bannedShips: []
+  effects:
+  - rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BuffEffectsEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        targetTags:
+        - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
+        effects:
+        - rid: 1001
+    - rid: 1001
+      type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        effects:
+        - rid: 1002
+    - rid: 1002
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 4
+          baseValue: 4
+          minValue: 0
+        stacking: 0
+        fixedDuration: 1
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        condition:
+          rid: 1003
+        mode: 2
+        cooldown: 0
+        fixedCooldown: 0
+        effects:
+        - rid: 1004
+        alwaysLands: 0
+    - rid: 1003
+      type: {class: KilledRecentlyCondition, ns: , asm: Assembly-CSharp}
+      data:
+        seconds: 3
+    - rid: 1004
+      type: {class: RepairEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        hull: 1
+        shields: 0
+        repairsGiver: 0
+        damageWithin: 0

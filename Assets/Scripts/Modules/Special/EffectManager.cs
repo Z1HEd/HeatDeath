@@ -212,6 +212,14 @@ public class EffectManager : MonoBehaviour
                 effect.Extend(seconds);
     }
 
+    // The same for every running effect of one kind, whoever put it on the ship.
+    public void ExtendKind(EffectKind kind, float seconds)
+    {
+        foreach (var effect in activeEffects)
+            if (effect.Kind == kind)
+                effect.Extend(seconds);
+    }
+
     // Whether it came from an attacker (AddHitEffect) rather than an owner. Known from when it's applied.
     public bool IsHitEffect(Effect effect) => hitEffects.Contains(effect);
 

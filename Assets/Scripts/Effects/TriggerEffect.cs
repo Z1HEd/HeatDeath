@@ -40,6 +40,8 @@ public class TriggerEffect : Effect
     [Tooltip("Optional. While the buff runs, this ends it at once, without its after phase: an enemy's aim stops when " +
              "its weapon is stunned, and the shot it was aiming is lost.")]
     [SerializeReference, SubclassSelector] private ShipCondition interruptedBy;
+    [Tooltip("As an on-hit effect, it lands through purple shields too. What it hands out follows its own rules.")]
+    [SerializeField] private bool alwaysLands;
 
     // A copy's own state: who handed it out, its ship, and its timing.
     [NonSerialized] private ModuleBase module;
@@ -49,14 +51,38 @@ public class TriggerEffect : Effect
     [NonSerialized] private bool held;
     [NonSerialized] private int eventsSeen;
 
+    public override bool AlwaysLands => alwaysLands;
+
     public override void OnEmittedBy(ModuleBase giver) => module = giver;
 
-    // Whatever already holds or happened when it's added doesn't count: Bulwark's shields are always down.
     public override void ApplyToShip(Ship target)
     {
         ship = target;
         readyAt = float.NegativeInfinity;
         buffEndsAt = float.PositiveInfinity;
+        StartWatching();
+    }
+
+    // Something else sets it off from now on (ChangeTriggerEffect). Its cooldown and its running buff go on.
+    public void SetOffBy(ShipCondition newCondition, TriggerMode newMode)
+    {
+        if (condition == newCondition && mode == newMode)
+            return;
+        condition = newCondition;
+        mode = newMode;
+        StartWatching();
+    }
+
+    // What its asset says sets it off again.
+    public void SetOffAsBefore()
+    {
+        var original = (TriggerEffect)Template;
+        SetOffBy(original.condition, original.mode);
+    }
+
+    // Whatever already holds or happened by now doesn't count: Bulwark's shields are always down.
+    private void StartWatching()
+    {
         held = condition != null && Holds();
         eventsSeen = condition is EventCondition events ? events.Count(ship) : 0;
         if (mode == TriggerMode.EachEvent && condition is not EventCondition)

@@ -12,7 +12,7 @@ public class BuffEffectsEffect : Effect
     [SerializeField] private List<TagDefinition> targetTags = new List<TagDefinition>();
     [Tooltip("Added to the buff, which ends as a whole: an ability's when the ability does, a trigger's with its " +
              "longest timed effect. Effects without a duration last the whole buff. For something after it, add a " +
-             "DelayedEffect without a duration (Phase Strike).")]
+             "DelayedEffect without a duration (Still Hidden).")]
     [SerializeReference, SubclassSelector] private List<Effect> effects = new List<Effect>();
 
     public IReadOnlyList<Effect> Effects => effects;

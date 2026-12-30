@@ -99,7 +99,7 @@ Drafted, mostly passive, some with buffs that trigger on their own. The player n
 - **Shield Capacitor:** more shields that recharge faster.
 - **Repair Nanites:** nanites repair the hull all the time, even under fire, and faster the more hurt it is. Evolved, they repair the shields instead (Shield Nanites), bring the ship back from the brink (Emergency Repair), or swarm over the enemies around it (Nanite Cloud).
 - **Salvage Processor:** more scrap, at the cost of a defensive slot.
-- **Phase Shroud:** more hull; when the hull is hit, the ship phases out briefly, untargetable and intangible.
+- **Phase Shroud:** gets the ship out of trouble. When the hull is hit, it phases out briefly, untouchable but with its weapons off, and comes back in better shape. Evolved, it flies through enemies and leaves them jammed (Phase Walker), or comes back with stronger guns (Ambush).
 - **Berserker Core:** the kill-streak module, for builds that clear waves fast. A few quick kills start a rage: the ship and its guns glow red, its outline beating like a heart, faster as the rage runs out, and its weapons hit harder. Evolved, it lives off longer rages (Rampage) or off purple shields while it rages (Shielded Rage).
 - **Chain Grappler:** the ram build's module. Harder rams, and a ram flings a chain at the enemy every few seconds: loops of chain wind around it one after another and snap tight across the hull, locking it in place for a moment, so the ship can get away or line up the next ram.
 

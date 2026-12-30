@@ -257,6 +257,8 @@ def describe_condition(condition, names):
     if kind == "DamagedCondition":
         part = DAMAGED_PARTS[int(data.get("part", 0))]
         return f"for {number(data.get('seconds', '0.25')):g} s after the ship takes a hit to {part}"
+    if kind == "GiverNotPhasedCondition":
+        return "once the ship that put it there is no longer phased out"
     fields = ", ".join(f"{k} {v}" for k, v in data.items() if not isinstance(v, (dict, list)))
     name = re.sub(r"Condition$", "", kind)
     return f"while {name}" + (f" ({fields})" if fields else "")
@@ -340,7 +342,8 @@ def describe_effect(rid, refs, names):
         interruption = refs.get(data.get("interruptedBy", {}).get("rid"))
         return join(f"trigger {when}{every}:", nested("effects"),
                     f"(held {timed})" if timed else "",
-                    f"(ended {describe_condition(interruption, names)})" if interruption else "")
+                    f"(ended {describe_condition(interruption, names)})" if interruption else "",
+                    "(purple shields don't block it)" if int(data.get("alwaysLands", 0)) else "")
     if kind == "RammedShipEffect":
         return f"hands the ship it rammed: {nested('effects')}"
     if kind == "RecoverDamageEffect":
@@ -371,6 +374,11 @@ def describe_effect(rid, refs, names):
         hull, shields = number(data.get("hull", "0")), number(data.get("shields", "0"))
         # On an enemy it hits, it repairs the ship that handed it out (Chain Repairs).
         whose = "your ship for" if int(data.get("repairsGiver", 0)) else ""
+        # RepairEffect.damageWithin: shares of what was just lost instead of the max (Rewind).
+        within = number(data.get("damageWithin", "0"))
+        if within:
+            return join("gives back", whose, f"{hull:g}% of the damage the hull and {shields:g}% of the damage the shields "
+                        f"took in the last {within:g} s")
         return join("repairs", whose, f"{hull:g}% of max hull" if hull else "",
                     f"{shields:g}% of max shields" if shields else "")
     if kind == "RecoilEffect":
@@ -399,7 +407,15 @@ def describe_effect(rid, refs, names):
     if kind == "StartBuffEffect":
         return "starts the module's buff if its cooldown is ready"
     if kind == "ExtendBuffEffect":
-        return f"makes the module's running buff (or ability) last {number(data.get('seconds', '0.5')):g} s longer"
+        # ExtendBuffEffect.kind: the ship's effects of that kind instead of the module's buff.
+        extended = guid_of(data.get("kind"))
+        what = f"**{names.asset(data.get('kind'))}**" if extended else "the module's running buff (or ability)"
+        return f"makes {what} last {number(data.get('seconds', '0.5')):g} s longer"
+    if kind == "ChangeTriggerEffect":
+        condition = refs.get(data.get("condition", {}).get("rid"))
+        when = TRIGGER_MODES[int(data.get("mode", 0))]
+        return join(tags, f"its own triggers fire {when} instead" +
+                    (f", {describe_condition(condition, names)}" if condition else ""))
     if kind == "DelayDamageEffect":
         return f"damage to the ship waits {number(data.get('seconds', '5')):g} s, then takes hull only"
     if kind == "CutDelayedDamageEffect":

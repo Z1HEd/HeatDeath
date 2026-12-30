@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Long Phase
   key: upgrade.phaseshroud.longphase
-  description: Phasing out lasts 15% longer
+  description: Phasing out lasts 10%/stack longer
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 0
   maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: 8920d612247b40a3bea6b34dda0c9fef, type: 2}
   mutuallyExclusiveWith: []
+  bannedShips: []
   effects:
   - rid: 1000
   references:
@@ -33,13 +35,18 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         stat: 24
         statModifier:
           Flat: 0
-          Percent: 15
+          Percent: 10
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
+        trueDamage: 0

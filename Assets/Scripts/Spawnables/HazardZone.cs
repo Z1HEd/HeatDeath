@@ -16,8 +16,11 @@ public class HazardZone : MonoBehaviour
              "pushes and comes from nowhere.")]
     [SerializeField] private HitterStats hitterStats = new HitterStats(0f, 0f);
     [Tooltip("Put on every enemy inside, again with each tick (every 0.2 s), so give them durations a bit longer than " +
-             "that: Nanite Cloud's nanites. The on-hit effects upgrades grant don't come with it: a tick isn't a hit.")]
+             "that: Nanite Cloud's nanites.")]
     [SerializeReference, SubclassSelector] private List<Effect> hitEffects = new();
+    [Tooltip("How strongly the on-hit effects upgrades grant its module come with each tick. 0, none, for most: a tick " +
+             "isn't a hit. Phase Walker's upgrades mark the enemies it touches.")]
+    [SerializeField, Range(0f, 1f)] private float grantedShare;
     [Tooltip("The zone's radius as a share of the blast that left it.")]
     [SerializeField] private float radiusOfBlast = 1f;
     [Tooltip("Seconds the cloud takes to spread from half size and thicken after the blast. Looks only: it hurts at " +
@@ -28,8 +31,9 @@ public class HazardZone : MonoBehaviour
     private float radius;
     private int targetMask;
     private float age;
-    // Time since the last tick.
+    // Time since the last tick, and where the zone was then.
     private float sinceTick;
+    private Vector2 lastTickAt;
     private SpriteRenderer spriteRenderer;
     private Color baseColor;
     private readonly HashSet<IHittable> hitThisTick = new();
@@ -38,7 +42,7 @@ public class HazardZone : MonoBehaviour
     // module that keeps the zone.
     public Attack CreateAttack(ModuleBase module) =>
         Attack.ForTicks(hitterStats.ResolvedUnder(module.Modifiers.WithoutHitBonuses()), module,
-            module.EmitHitEffects(hitEffects, 0f));
+            module.EmitHitEffects(hitEffects, grantedShare));
 
     // How long it lasts when this weapon leaves it, fixed as the weapon fires, like its attack.
     public float DurationFrom(WeaponModule weapon) => weapon.Resolve(StatType.Duration, duration);
@@ -47,6 +51,7 @@ public class HazardZone : MonoBehaviour
     public void Initialize(Attack attack, float duration, float blastRadius, int detectLayer)
     {
         SetNumbers(attack, blastRadius);
+        lastTickAt = transform.position;
         this.duration = duration;
         // The shot's detect layer is two above the layer of the ships it hits, as for explosions.
         targetMask = 1 << (detectLayer - 2);
@@ -90,15 +95,23 @@ public class HazardZone : MonoBehaviour
             baseColor.a * spread * (1f - age / duration));
     }
 
-    // A target can have several colliders on its layer: each is hit once per tick.
+    // Hits everything the zone passed over since the last tick, so a fast ship's zone skips nobody: a circle, drawn out
+    // into a capsule along the way it moved. A target can have several colliders on its layer: each is hit once per
+    // tick.
     private void Tick()
     {
+        Vector2 now = transform.position, way = now - lastTickAt;
+        var size = new Vector2(way.magnitude + radius * 2f, radius * 2f);
+        float angle = Vector2.SignedAngle(Vector2.right, way);
+
         hitThisTick.Clear();
-        foreach (var collider in Physics2D.OverlapCircleAll(transform.position, radius, targetMask))
+        foreach (var collider in Physics2D.OverlapCapsuleAll(lastTickAt + way / 2f, size, CapsuleDirection2D.Horizontal,
+                     angle, targetMask))
         {
             var target = collider.GetComponent<IHittable>();
             if (target != null && !target.IsDead && hitThisTick.Add(target))
                 attack.ReportHit(target, target.TakeHit(attack));
         }
+        lastTickAt = now;
     }
 }

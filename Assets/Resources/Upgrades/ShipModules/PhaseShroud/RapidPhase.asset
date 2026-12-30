@@ -10,17 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: LingeringPhase
+  m_Name: RapidPhase
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Lingering Phase
-  key: upgrade.phaseshroud.lingeringphase
-  description: Phasing out lasts 10% longer
+  displayName: Rapid Phase
+  key: upgrade.phaseshroud.rapidphase
+  description: Phase Shroud cooldown -10%/stack
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
-  role: 1
-  evolutionPath: {fileID: 11400000, guid: 396aef29f9b241c9be735500f948411a, type: 2}
+  role: 3
+  evolutionPath: {fileID: 0}
   rarity: 0
-  maxStacks: 4
+  maxStacks: 5
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
+  bannedShips: []
   effects:
   - rid: 1000
   references:
@@ -33,13 +35,18 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 24
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        stat: 8
         statModifier:
           Flat: 0
-          Percent: 10
+          Percent: -10
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
+        trueDamage: 0

@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Gives part of each hit's damage back over the next seconds: to the hull what the hull lost (Quick Patch), to the
-// shields what they lost (Shield Patch). Every hit is given back on its own, side by side with the others.
+// shields what they lost (Shield Patch). Every hit is given back on its own, side by side with the others. The ship
+// remembers the hits (Ship.DamageWithin).
 [Serializable]
 public class RecoverDamageEffect : Effect
 {
@@ -11,61 +13,35 @@ public class RecoverDamageEffect : Effect
     [SerializeField, Min(0f)] private float hullPercent;
     [Tooltip("Percent of the damage the shields take.")]
     [SerializeField, Min(0f)] private float shieldPercent;
-    [Tooltip("How long it takes to give back one hit.")]
-    [SerializeField, Min(0.1f)] private float seconds = 5f;
+    [Tooltip("How long it takes to give back one hit, up to 30: ships remember no longer.")]
+    [SerializeField, Range(0.1f, 30f)] private float seconds = 5f;
 
     [NonSerialized] private Ship ship;
-    // The hits it's still giving back, the oldest first: percents of max hull and shields per second, and until when.
-    [NonSerialized] private Queue<(float hull, float shields, float until)> hits;
+
+    // The hits it's still giving back. Not ticks of lingering damage, as with damage that's dealt back (user,
+    // 2026-12-28).
+    private IEnumerable<(float time, DamageTaken damage)> Hits =>
+        ship.DamageWithin(seconds).Where(hit => !hit.damage.Lingering);
 
     // What it will still give back to the hull, in percent of the max.
-    public float HullToCome
-    {
-        get
-        {
-            float percent = 0f;
-            foreach (var hit in hits)
-                percent += hit.hull * Mathf.Max(hit.until - Time.time, 0f);
-            return percent;
-        }
-    }
+    public float HullToCome =>
+        Hits.Sum(hit => hit.damage.Hull * (hit.time + seconds - Time.time)) * hullPercent / seconds / ship.MaxHull;
 
-    public override void ApplyToShip(Ship target)
-    {
-        ship = target;
-        hits = new Queue<(float, float, float)>();
-        ship.CoreModule.OnDamageTaken += Remember;
-    }
-
-    public override void RemoveFromShip(Ship target) => target.CoreModule.OnDamageTaken -= Remember;
-
-    // Only hits, not ticks of lingering damage, as with damage that's dealt back (user, 2026-12-28).
-    private void Remember(DamageTaken taken)
-    {
-        if (taken.Lingering)
-            return;
-        float hull = PercentPerSecond(taken.Hull, ship.MaxHull, hullPercent);
-        float shields = PercentPerSecond(taken.Shields, ship.MaxShields, shieldPercent);
-        if (hull > 0f || shields > 0f)
-            hits.Enqueue((hull, shields, Time.time + seconds));
-    }
-
-    // What the core repairs by: a percent of the max.
-    private float PercentPerSecond(float lost, float max, float percent) => max > 0f ? lost / max * percent / seconds : 0f;
+    public override void ApplyToShip(Ship target) => ship = target;
 
     public override bool Update(float delta)
     {
-        while (hits.Count > 0 && hits.Peek().until <= Time.time)
-            hits.Dequeue();
-
         float hull = 0f, shields = 0f;
-        foreach (var hit in hits)
+        foreach (var (_, damage) in Hits)
         {
-            hull += hit.hull;
-            shields += hit.shields;
+            hull += damage.Hull;
+            shields += damage.Shields;
         }
-        if (hits.Count > 0)
-            ship.CoreModule.Repair(hull * delta, shields * delta);
+        if (hull + shields > 0f)
+        {
+            float share = delta / seconds / 100f;
+            ship.CoreModule.RepairAmounts(hull * hullPercent * share, shields * shieldPercent * share);
+        }
         return base.Update(delta);
     }
 

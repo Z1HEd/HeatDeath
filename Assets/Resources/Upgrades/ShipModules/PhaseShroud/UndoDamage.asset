@@ -10,17 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: PhaseMend
+  m_Name: UndoDamage
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Phase Mend
-  key: upgrade.phaseshroud.phasemend
-  description: While phased out, repairs 3% of max hull per second
+  displayName: Undo Damage
+  key: upgrade.phaseshroud.undodamage
+  description: Phasing out undoes 25%/stack of all damage you took in the last 3 s
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
-  role: 0
+  role: 3
   evolutionPath: {fileID: 0}
-  rarity: 1
+  rarity: 2
   maxStacks: 3
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
+  bannedShips: []
   effects:
   - rid: 1000
   references:
@@ -33,26 +35,42 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
-        part: 0
         effects:
         - rid: 1001
     - rid: 1001
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 1.5
-          baseValue: 1.5
+          currentValue: 0.05
+          baseValue: 0.05
           minValue: 0
-        isDebuff: 1
-        stat: 53
-        statModifier:
-          Flat: 3
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        stacking: 0
+        fixedDuration: 1
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        effects:
+        - rid: 1002
+    - rid: 1002
+      type: {class: RepairEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        hull: 25
+        shields: 25
+        repairsGiver: 0
+        damageWithin: 3

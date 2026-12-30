@@ -37,7 +37,7 @@ public class Ship : MonoBehaviour, IHittable
     private Coroutine flashRoutine;
     private static readonly WaitForSeconds FlashWhiteTime = new WaitForSeconds(0.03f);
 
-    // Set by F4 on the player, and by ShipBounds on enemies flying in.
+    // Set by F4 on the player.
     public bool IgnoresKnockback { get; set; }
     // The part of the ship's velocity that comes from pushes. Thrusters steer only the rest, so they never cancel a
     // push: it fades with drag, like any speed the ship doesn't thrust against.
@@ -49,7 +49,7 @@ public class Ship : MonoBehaviour, IHittable
     // Destroyed counts too: held as an IHittable, a destroyed ship isn't == null.
     public bool IsDead => dead || this == null;
     private static int ghostLayer = -1;
-    // On the Ghost layer (GhostEffect): it collides with nothing, and no weapon picks it as a target.
+    // On the Ghost layer (GhostEffect): only the play area's walls stop it, and no weapon picks it as a target.
     public bool IsGhost
     {
         get
@@ -69,11 +69,11 @@ public class Ship : MonoBehaviour, IHittable
     public float HullAndShieldsShare => coreModule.PoolFraction;
     public int DebuffKinds => EffectManager.DebuffKinds;
     // Events, for conditions and triggers: this ship's kills by any hit it dealt, and the hits it took, by the part
-    // they damaged. The counts let a trigger fire once per event, however many land in one frame. The times of
-    // kills and of hits (any part) are kept for 30 s, for streaks.
+    // they damaged. The counts let a trigger fire once per event, however many land in one frame. The times of its
+    // kills, and all damage it took with its time, are kept for 30 s (KillsWithin, DamageWithin).
     private const float EventMemory = 30f;
     private readonly Queue<float> killTimes = new Queue<float>();
-    private readonly Queue<float> hitTimes = new Queue<float>();
+    private readonly Queue<(float time, DamageTaken damage)> damageTaken = new();
     public int KillCount { get; private set; }
     public float LastKillTime { get; private set; } = float.NegativeInfinity;
     private readonly int[] hitCounts = new int[3];
@@ -170,10 +170,7 @@ public class Ship : MonoBehaviour, IHittable
         // Numbing Rage sets the damage aside to land later (DelayDamageEffect). The rest of the hit still lands now.
         bool waits = EffectManager.Running<DelayDamageEffect>().Any(effect => effect.TryDelay(attack));
         DamageTaken taken = waits ? default : coreModule.ApplyDamage(attack);
-        // A tick of lingering damage isn't a hit (user, 2026-12-27): it doesn't count toward hit conditions (under
-        // fire, damaged). It still deals its damage and kills.
-        if (!attack.Lingering)
-            RecordHits(taken);
+        RecordDamage(taken);
         if (coreModule.CurrentHealth <= 0f)
         {
             // The attacker may be gone by now (a shot still flying, damage over time).
@@ -196,50 +193,46 @@ public class Ship : MonoBehaviour, IHittable
         return taken;
     }
 
-    private void RecordHits(in DamageTaken taken)
+    // The one record of the damage the ship took. A tick of lingering damage is remembered too, but it isn't a hit
+    // (user, 2026-12-27), so it doesn't count toward hit conditions (under fire, damaged).
+    private void RecordDamage(in DamageTaken taken)
     {
+        if (taken.Shields + taken.Hull <= 0f)
+            return;
+        damageTaken.Enqueue((Time.time, taken));
+        while (damageTaken.Peek().time < Time.time - EventMemory)
+            damageTaken.Dequeue();
+
+        if (taken.Lingering)
+            return;
+        RecordHit(DamagedPart.Any);
         if (taken.Shields > 0f)
             RecordHit(DamagedPart.Shields);
         if (taken.Hull > 0f)
             RecordHit(DamagedPart.Hull);
-        if (taken.Shields > 0f || taken.Hull > 0f)
-            RecordHit(DamagedPart.Any);
     }
 
     private void RecordHit(DamagedPart part)
     {
         hitCounts[(int)part]++;
         lastHitTimes[(int)part] = Time.time;
-        if (part == DamagedPart.Any)
-            Remember(hitTimes);
     }
 
     private void RecordKill()
     {
         KillCount++;
         LastKillTime = Time.time;
-        Remember(killTimes);
+        killTimes.Enqueue(Time.time);
+        while (killTimes.Peek() < Time.time - EventMemory)
+            killTimes.Dequeue();
     }
 
-    // This ship's kills, and the hits it took, in the last few seconds (up to 30).
-    public int KillsWithin(float seconds) => CountWithin(killTimes, seconds);
-    public int HitsWithin(float seconds) => CountWithin(hitTimes, seconds);
-
-    private static void Remember(Queue<float> times)
-    {
-        times.Enqueue(Time.time);
-        while (times.Peek() < Time.time - EventMemory)
-            times.Dequeue();
-    }
-
-    private static int CountWithin(Queue<float> times, float seconds)
-    {
-        int count = 0;
-        foreach (float time in times)
-            if (Time.time - time <= seconds)
-                count++;
-        return count;
-    }
+    // All damage it took in the last few seconds (up to 30) and when, the oldest first, and how many hits those were.
+    public IEnumerable<(float time, DamageTaken damage)> DamageWithin(float seconds) =>
+        damageTaken.Where(taken => Time.time - taken.time <= seconds);
+    public int HitsWithin(float seconds) => DamageWithin(seconds).Count(taken => !taken.damage.Lingering);
+    // The same for its kills.
+    public int KillsWithin(float seconds) => killTimes.Count(time => Time.time - time <= seconds);
 
     // In contact with something it rammed. A destroyed one may still be listed until contact ends.
     public bool IsClinching

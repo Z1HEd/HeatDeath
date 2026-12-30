@@ -9,18 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: PhaseStrike
-  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Phase Strike
-  key: upgrade.phaseshroud.phasestrike
-  description: For 3 s after phasing out, weapon damage +10%
-  boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
-  role: 0
-  evolutionPath: {fileID: 0}
-  rarity: 0
-  maxStacks: 4
-  mutuallyExclusiveWith: []
+  m_Script: {fileID: 11500000, guid: 56c3b3afa4f24e32867e6ad9ec5cc0eb, type: 3}
+  m_Name: PhaseDamage
+  m_EditorClassIdentifier: Assembly-CSharp::InvestmentDefinition
+  percentPerPick: 2
+  cardText: weapon damage for 4 s after phasing out
   effects:
   - rid: 1000
   references:
@@ -33,35 +26,48 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
         effects:
-        - rid: 1002
-    - rid: 1002
+        - rid: 1001
+    - rid: 1001
       type: {class: DelayedEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         effects:
-        - rid: 1001
-    - rid: 1001
+        - rid: 1002
+    - rid: 1002
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 3
-          baseValue: 3
+          currentValue: 4
+          baseValue: 4
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 1
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         stat: 6
         statModifier:
           Flat: 0
-          Percent: 10
+          Percent: 2
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+        trueDamage: 0

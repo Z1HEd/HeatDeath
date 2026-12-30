@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Phase Recharge
   key: upgrade.phaseshroud.phaserecharge
-  description: While phased out, shields recharge with no delay, 50% faster
+  description: Phasing out recharges 10%/stack of max shields
   boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  rarity: 0
+  maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: 5e5b8acdba7246ae99c550490ea4ba06, type: 2}
   mutuallyExclusiveWith: []
+  bannedShips: []
   effects:
   - rid: 1000
   references:
@@ -33,44 +35,28 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         targetTags:
         - {fileID: 11400000, guid: 0026bc8303934fd98e6029b173f393bf, type: 2}
-        part: 0
         effects:
         - rid: 1001
-        - rid: 1002
     - rid: 1001
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: RepairEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 1.5
-          baseValue: 1.5
+          currentValue: Infinity
+          baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 28
-        statModifier:
-          Flat: 0
-          Percent: -100
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
-    - rid: 1002
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
-      data:
-        duration:
-          currentValue: 1.5
-          baseValue: 1.5
-          minValue: 0
-        isDebuff: 1
-        stat: 30
-        statModifier:
-          Flat: 0
-          Percent: 50
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        hull: 0
+        shields: 10
+        repairsGiver: 0
+        damageWithin: 0

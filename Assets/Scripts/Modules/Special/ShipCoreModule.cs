@@ -195,10 +195,14 @@ public class ShipCoreModule : ModuleBase
     public bool IsFull => health.CurrentValue >= health.MaxValue && shields.CurrentValue >= shields.MaxValue;
 
     // Restores these percents of max hull and max shields at once (offline shields included: they're only offline).
-    public void Repair(float hullPercent, float shieldsPercent)
+    public void Repair(float hullPercent, float shieldsPercent) =>
+        RepairAmounts(hullPercent / 100f * health.MaxValue, shieldsPercent / 100f * shields.MaxValue);
+
+    // The same in points of hull and shields, for repairs sized by damage (Quick Patch, Rewind, lifesteal).
+    public void RepairAmounts(float hull, float shieldPoints)
     {
-        health.AddCurrent(hullPercent / 100f * health.MaxValue);
-        shields.AddCurrent(shieldsPercent / 100f * shields.MaxValue);
+        health.AddCurrent(hull);
+        shields.AddCurrent(shieldPoints);
         OnHPShieldsChanged?.Invoke();
     }
 
@@ -345,11 +349,8 @@ public class ShipCoreModule : ModuleBase
         float dealt = taken.Shields + taken.Hull;
         float toHull = dealt * lifesteal.For(attack, target) / 100f;
         float toShields = dealt * shieldLifesteal.For(attack, target) / 100f;
-        if (toHull <= 0f && toShields <= 0f)
-            return;
-        health.AddCurrent(toHull);
-        shields.AddCurrent(toShields);
-        OnHPShieldsChanged?.Invoke();
+        if (toHull > 0f || toShields > 0f)
+            RepairAmounts(toHull, toShields);
     }
 
     private void HideShield()

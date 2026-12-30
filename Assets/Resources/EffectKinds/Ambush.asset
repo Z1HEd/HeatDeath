@@ -9,20 +9,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: PhasePlating
-  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Phase Plating
-  key: upgrade.phaseshroud.phaseplating
-  description: Max hull +6%
-  boundModule: {fileID: 11400000, guid: d16f20bed59c48c98c4fda719a857173, type: 2}
-  role: 0
-  evolutionPath: {fileID: 0}
-  rarity: 0
-  maxStacks: 4
-  mutuallyExclusiveWith: []
+  m_Script: {fileID: 11500000, guid: 81ca60f94f174c92a1d15676c8402f6e, type: 3}
+  m_Name: Ambush
+  m_EditorClassIdentifier: Assembly-CSharp::EffectKind
   effects:
   - rid: 1000
+  immunity: 0
+  isDebuff: 0
   references:
     version: 2
     RefIds:
@@ -33,13 +26,18 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        stat: 6
         statModifier:
           Flat: 0
-          Percent: 6
+          Percent: 1
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+        trueDamage: 0

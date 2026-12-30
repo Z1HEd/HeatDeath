@@ -1,12 +1,15 @@
 using System;
 using UnityEngine;
 
-// Instant: the running buff of the module that hands it out lasts longer: the ability's (Extra Time: each kill while
-// invincible) or a ship module's (Rampage: each kill during the rage). Does nothing while none runs.
+// Instant: something running on the ship lasts longer. Either the buff of the module that hands it out: the ability's
+// (Extra Time: each kill while invincible) or a ship module's (Rampage: each kill during the rage). Or the ship's effects
+// of one kind, whoever put them there (On the Hunt: each kill, the ambush). Does nothing while none runs.
 [Serializable]
 public class ExtendBuffEffect : Effect
 {
     [SerializeField, Min(0f)] private float seconds = 0.5f;
+    [Tooltip("Optional. Lengthens the ship's effects of this kind instead of the module's buff.")]
+    [SerializeField] private EffectKind kind;
 
     [NonSerialized] private ModuleBase module;
 
@@ -16,7 +19,9 @@ public class ExtendBuffEffect : Effect
 
     public override void ApplyToShip(Ship ship)
     {
-        if (module != null)
+        if (kind != null)
+            ship.EffectManager.ExtendKind(kind, seconds);
+        else if (module != null)
             module.ExtendBuff(seconds);
     }
 

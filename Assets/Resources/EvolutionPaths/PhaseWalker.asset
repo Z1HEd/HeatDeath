@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PhaseWalker
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Phase Walker
-  description: +150 max hull. Phases out for 4 s (weapons off) when the hull is hit, with a 15 s cooldown.
+  description: "+75 max hull. Phasing out lasts 4 s, repairs 10% of max hull, and makes you fly 30% faster. When it ends, the weapons of enemies you flew through are jammed for 2 s."
   evolvedPrefab: {fileID: 1100000000000000001, guid: 9a9ad72f61f14921bafa30f55a60e595, type: 3}

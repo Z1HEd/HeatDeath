@@ -3,7 +3,8 @@ using UnityEngine;
 
 // Keeps ships in the play area: walls a little beyond the camera's sides and top, and at the bottom HUD's edge,
 // so no ship hides under the buttons and bars. The walls follow the game area and the HUD. Enemies spawn outside and fly in:
-// until they're fully inside, they're ghosts, which pass the walls and can't be hit or targeted.
+// until they're fully inside, their hulls are off. The walls hold ghosts too (the Ghost layer collides only with the
+// Default layer, which the walls are on).
 public class ShipBounds : MonoBehaviour
 {
     private const float WallThickness = 1f;
@@ -19,8 +20,8 @@ public class ShipBounds : MonoBehaviour
 
     // Left, right, bottom, top.
     private readonly BoxCollider2D[] walls = new BoxCollider2D[4];
-    // Ships flying in, with their solid colliders, which must all be inside before the ship stops being a ghost.
-    private readonly Dictionary<Ship, Collider2D[]> entering = new();
+    // Ships flying in, their hulls off.
+    private readonly List<Ship> entering = new();
 
     private void Awake()
     {
@@ -56,45 +57,37 @@ public class ShipBounds : MonoBehaviour
         Mathf.Clamp(point.x, Area.xMin, Area.xMax),
         Mathf.Clamp(point.y, Area.yMin, Area.yMax));
 
-    // The ship is a ghost until it's fully inside: it passes the walls, and nothing hits or targets it before it's on
-    // screen (user, 2026-12-21: enemies were killed before they appeared).
+    // The ship's hull is off until it's fully inside: the walls don't stop it, and nothing hits or targets it before it's
+    // on screen (user, 2026-12-21: enemies were killed before they appeared).
     public void LetIn(Ship ship)
     {
-        var colliders = new List<Collider2D>();
-        foreach (Collider2D collider in ship.GetComponentsInChildren<Collider2D>())
-            if (!collider.isTrigger)
-                colliders.Add(collider);
-
-        ship.EffectManager.SetEffects(this, new Effect[] { new GhostEffect() });
-        // Now, not on the next frame, so it's a ghost from the first physics step.
-        ship.EffectManager.RecalculateNow();
-        entering[ship] = colliders.ToArray();
+        SetHull(ship, false);
+        entering.Add(ship);
     }
 
     private void ReleaseEnteredShips()
     {
-        var inside = new List<Ship>();
-        foreach (var pair in entering)
-            if (pair.Key == null || IsInside(pair.Value))
-                inside.Add(pair.Key);
-
-        foreach (Ship ship in inside)
+        entering.RemoveAll(ship => ship == null);
+        foreach (Ship ship in entering.FindAll(IsInside))
         {
+            SetHull(ship, true);
             entering.Remove(ship);
-            if (ship != null)
-                ship.EffectManager.ClearEffects(this);
         }
     }
 
-    private bool IsInside(Collider2D[] colliders)
+    private static void SetHull(Ship ship, bool on)
     {
-        foreach (Collider2D collider in colliders)
-        {
-            Bounds bounds = collider.bounds;
-            if (!Area.Contains(bounds.min) || !Area.Contains(bounds.max))
-                return false;
-        }
-        return true;
+        foreach (Collider2D collider in ship.GetComponentsInChildren<Collider2D>())
+            if (!collider.isTrigger)
+                collider.enabled = on;
+    }
+
+    // By the hull's radius, since colliders that are off have no bounds.
+    private bool IsInside(Ship ship)
+    {
+        Vector2 position = ship.transform.position;
+        Vector2 hull = Vector2.one * ship.HullRadius;
+        return Area.Contains(position - hull) && Area.Contains(position + hull);
     }
 
     // The camera's view above the HUD, widened by the overhang at the sides and top.

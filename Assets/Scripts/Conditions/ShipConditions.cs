@@ -241,6 +241,18 @@ public class DamagedCondition : EventCondition
     public override int Count(Ship ship) => ship.HitCount(part);
 }
 
+// Only for a trigger another ship put on this one: that ship isn't phased out. It starts to hold as its phase ends
+// (Phase Walker: enemies it flew through).
+[Serializable]
+public class GiverNotPhasedCondition : ShipCondition
+{
+    public override bool Holds(Ship ship) => false;
+
+    // Never once the giver is gone, or its module was replaced (evolution).
+    public override bool Holds(Ship ship, ModuleBase module) =>
+        module != null && module.Ship != null && !module.Ship.IsGhost;
+}
+
 // One of the ship's weapons with these tags is stunned or jammed (WeaponModule.IsStunned). Stops an enemy's aim
 // (TriggerEffect's interruptedBy).
 [Serializable]
