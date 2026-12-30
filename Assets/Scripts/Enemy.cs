@@ -26,14 +26,14 @@ public class Enemy: Ship
         xpMultiplier = multiplier;
     }
 
-    public override void Die()
+    protected override void Die(Attack killer)
     {
         if (IsDead)
             return;
 
         // No run in test scenes (LookTestBench).
         if (GameController.Instance != null)
-            GameController.Instance.AddXP(xpReward * xpMultiplier);
-        base.Die();
+            GameController.Instance.AddScrap(xpReward * xpMultiplier, killer, this);
+        base.Die(killer);
     }
 }

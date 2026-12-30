@@ -19,7 +19,7 @@ public abstract class ModuleBase: MonoBehaviour
     {
         StatType.Damage, StatType.ShieldDamageMultiplier, StatType.HPDamageMultiplier, StatType.Knockback,
         StatType.ProjectileKnockback, StatType.DamageTakenMultiplier, StatType.ShieldDamageTaken,
-        StatType.HullDamageTaken, StatType.Lifesteal, StatType.ShieldLifesteal,
+        StatType.HullDamageTaken, StatType.Lifesteal, StatType.ShieldLifesteal, StatType.XPGain,
     };
     private static readonly int EventKinds = System.Enum.GetValues(typeof(ModuleEvent)).Length;
 
@@ -131,8 +131,9 @@ public abstract class ModuleBase: MonoBehaviour
         lastEventTimes[(int)kind] = Time.time;
     }
 
-    // Ready to use at once: a weapon's next shot, a burst (InstantReloadEffect). Modules without a reload ignore it.
-    public virtual void Reload() {}
+    // Takes this share of its whole reload off what's left: a weapon's next shot, a burst, the ability. 1 readies it at
+    // once (InstantReloadEffect). Modules without a reload ignore it.
+    public virtual void Reload(float share) {}
 
     // The module's buff: an ability's, or a ship module's triggered one (a rage). Other modules have none and ignore
     // these. Starting it needs its cooldown ready (StartBuffEffect).

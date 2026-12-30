@@ -13,6 +13,8 @@
         <ui:Button name="UpgradeOption1" text="Option 1" picking-mode="Position" class="upgrade-option" style="font-size: 28px;"/>
         <ui:Button name="UpgradeOption2" text="Option 2" picking-mode="Position" class="upgrade-option" style="font-size: 28px;"/>
         <ui:Button name="UpgradeOption3" text="Option 3" picking-mode="Position" class="upgrade-option" style="font-size: 28px;"/>
+        <ui:Button name="UpgradeOption4" text="Option 4" picking-mode="Position" class="upgrade-option" style="font-size: 28px;"/>
+        <ui:Button name="RerollButton" text="Reroll" picking-mode="Position" class="upgrade-option" style="font-size: 28px; margin-top: 20px; align-self: center; padding-left: 40px; padding-right: 40px; min-height: 80px;"/>
     </ui:VisualElement>
     <ui:VisualElement name="HudPanel" class="hud-container" style="left: 0; right: 0; width: auto; bottom: 0; justify-content: center; align-content: auto; flex-grow: 0;">
         <ui:VisualElement name="WeaponsAbilities" style="flex-grow: 1; flex-direction: row; margin-bottom: 10px;">

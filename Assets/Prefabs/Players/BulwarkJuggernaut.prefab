@@ -5346,6 +5346,7 @@ MonoBehaviour:
         isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: 37908810bbf1486fbf700a9dca30ed6f, type: 2}
+        percent: 100
     - rid: 7682644111872494002
       type: {class: HitEffectsEffect, ns: , asm: Assembly-CSharp}
       data:

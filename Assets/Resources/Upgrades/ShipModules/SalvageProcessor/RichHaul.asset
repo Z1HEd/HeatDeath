@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Rich Haul
   key: upgrade.salvageprocessor.richhaul
-  description: The kill-streak scrap bonus lasts 15% longer
+  description: The kill-streak bonus lasts 10%/stack longer
   boundModule: {fileID: 11400000, guid: 446c967b237d4c06911932844c696883, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 081f371cf2cf45c097bc213abddedfa7, type: 2}
@@ -37,7 +37,7 @@ MonoBehaviour:
         stat: 24
         statModifier:
           Flat: 0
-          Percent: 15
+          Percent: 10
         perLevel:
           Flat: 0
           Percent: 0

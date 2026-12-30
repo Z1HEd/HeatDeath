@@ -14,32 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Lucky Finds
   key: upgrade.salvageprocessor.luckyfinds
-  description: Rare, Epic, and Legendary upgrades are 25% more likely in drafts
+  description: Rare, Epic, and Legendary upgrades are 25%/stack more likely
   boundModule: {fileID: 11400000, guid: 446c967b237d4c06911932844c696883, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 1
   maxStacks: 3
-  mutuallyExclusiveWith: []
+  evolvedForm: {fileID: 11400000, guid: 53bcdd3a7a054c5da40424de7c2415b7, type: 2}
+  mutuallyExclusiveWith:
+  - {fileID: 11400000, guid: b79a98c77eef4104989a5c8c7e7fabef, type: 2}
+  bannedShips: []
   effects:
   - rid: 1000
   references:
     version: 2
     RefIds:
     - rid: 1000
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: RarityWeightEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 55
-        statModifier:
-          Flat: 25
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        lowest: 1
+        highest: 3
+        percent: 25
+        onlyNew: 0

@@ -102,10 +102,9 @@ public class ShipCoreModule : ModuleBase
     [Tooltip("The share of every push that reaches the ship: 0.4 on a heavy ship, 0 ignores knockback. Upgrades lower " +
              "it by a percent, which multiplies with the ship's own share, like every damage reduction.")]
     [SerializeField] private ScalarStat knockbackTaken = new ScalarStat(StatType.KnockbackTaken, 1f, 0f);
-    [Tooltip("Multiplies all scrap the player gains. Unused on enemies.")]
+    [Tooltip("Multiplies all scrap the player gains; modifiers with a hit condition, only the scrap of kills that meet " +
+             "it (Close Haul). Unused on enemies.")]
     [SerializeField] private ScalarStat xpGain = new ScalarStat(StatType.XPGain, 1f, 0f);
-    [Tooltip("Raises the weights of Rare and rarer upgrades in drafts, in percent. Unused on enemies.")]
-    [SerializeField] private ScalarStat upgradeLuck = new ScalarStat(StatType.UpgradeLuck, 0f, 0f);
 
     [Header("Ramming")]
     [Tooltip("What its rams hit with.")]
@@ -190,8 +189,8 @@ public class ShipCoreModule : ModuleBase
     }
     // The share of each push that still reaches the ship.
     public float KnockbackTaken => knockbackTaken;
-    public float XPGain => xpGain;
-    public float UpgradeLuck => upgradeLuck;
+    // For the scrap of a ship this attack destroyed.
+    public float ScrapGain(Attack killer, IHittable destroyed) => xpGain.For(killer, destroyed);
     public bool IsFull => health.CurrentValue >= health.MaxValue && shields.CurrentValue >= shields.MaxValue;
 
     // Restores these percents of max hull and max shields at once (offline shields included: they're only offline).
@@ -440,7 +439,6 @@ public class ShipCoreModule : ModuleBase
         stats.Add(lifesteal);
         stats.Add(shieldLifesteal);
         stats.Add(xpGain);
-        stats.Add(upgradeLuck);
         ramming.CollectStats(stats);
     }
 

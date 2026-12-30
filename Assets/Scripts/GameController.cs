@@ -155,14 +155,15 @@ public class GameController : MonoBehaviour
         Destroy(old.gameObject);
     }
 
-    // The player's scrap gain multiplies all scrap. Without a player it counts as 1.
-    public void AddXP(float xpAmount)
+    // Scrap for an enemy this attack destroyed, times the player's scrap gain for such a kill (Close Haul: one close
+    // by). Without a player it counts as 1.
+    public void AddScrap(float amount, Attack killer, Enemy destroyed)
     {
         if (player != null && player.CoreModule != null)
-            xpAmount *= player.CoreModule.XPGain;
+            amount *= player.CoreModule.ScrapGain(killer, destroyed);
 
-        currentXP += xpAmount;
-        TotalScrap += xpAmount;
+        currentXP += amount;
+        TotalScrap += amount;
 
         ProcessLevelUpsFromCurrentXP();
         OnXPChanged?.Invoke();

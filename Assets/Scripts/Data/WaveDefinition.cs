@@ -1,6 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// How big an enemy is in its wave. Serialized as integers: never renumber.
+public enum ShipRank
+{
+    Normal = 0,
+    Miniboss = 1,
+    Boss = 2      // Spawns before the wave's other enemies, which then come as it takes damage.
+}
+
 [System.Serializable]
 public class WaveEnemyEntry
 {
@@ -9,9 +17,9 @@ public class WaveEnemyEntry
     [Min(1)]
     public int count = 1;
 
-    [Tooltip("Spawns before the wave's other enemies, which then come as the boss takes damage. " +
-             "A sector's last wave needs one.")]
-    public bool isBoss = false;
+    [Tooltip("A boss spawns before the wave's other enemies, which then come as it takes damage. A sector's last wave " +
+             "needs one. Minibosses only count as such (Big Catch).")]
+    public ShipRank rank;
 }
 
 [CreateAssetMenu(menuName = "HeatDeath/Wave Definition")]
@@ -73,7 +81,7 @@ public class WaveDefinition : ScriptableObject
         {
             int total = 0;
             foreach (var entry in enemyEntries)
-                if (entry.isBoss)
+                if (entry.rank == ShipRank.Boss)
                     total += Mathf.Max(0, entry.count);
             return total;
         }

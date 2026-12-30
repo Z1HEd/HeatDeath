@@ -29,8 +29,8 @@ public class BurstThrusterModule : MovementModule
     // After a burst, until the ship slows to steering speed.
     private bool coasting;
 
-    // Ready to burst at once (InstantReloadEffect; Juggernaut's chain rams).
-    public override void Reload() => cooldownTimer = 0f;
+    // Juggernaut's chain rams. A cooldown that got shorter since the last burst can leave more than a whole one.
+    public override void Reload(float share) => cooldownTimer -= share * Mathf.Max(burstCooldown, cooldownTimer);
 
     private void Update()
     {

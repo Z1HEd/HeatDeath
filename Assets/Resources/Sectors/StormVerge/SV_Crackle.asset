@@ -16,13 +16,13 @@ MonoBehaviour:
   enemyEntries:
   - enemyPrefab: {fileID: 362748142000764873, guid: 5849b8b7a79a4ea6a3f0a37e2dcf5c01, type: 3}
     count: 6
-    isBoss: 0
+    rank: 0
   - enemyPrefab: {fileID: 362748142000764873, guid: 50507fbcae3840dfaae0fd8f8bb9acc6, type: 3}
     count: 3
-    isBoss: 0
+    rank: 0
   - enemyPrefab: {fileID: 362748142000764873, guid: 9179b7b3192e45e6b43433597569d22a, type: 3}
     count: 2
-    isBoss: 0
+    rank: 0
   maxConcurrentEnemies: 3
   spawnCooldown: 2
   waveOrder: 2

@@ -11,8 +11,10 @@ public enum TriggerMode
     EachEvent = 2,  // Once per event of an event condition (each kill, each hull hit), several in one frame included.
     LethalHit = 3,  // Damage that would destroy the ship (a hit, or a tick of lingering damage), if the condition
                     // (optional) holds. Firing cancels it.
-    BlockHit = 4    // Any hit about to land, if the condition (optional) holds, except lingering damage (damage over
+    BlockHit = 4,   // Any hit about to land, if the condition (optional) holds, except lingering damage (damage over
                     // time, hazard zones). Firing cancels the whole hit: no damage, effects, or push.
+    OnKill = 5      // The ship destroys something, if the condition (optional) holds then: a kill streak that only a
+                    // kill can complete. It fires before the kill's scrap is paid, so scrap bonuses count for it.
 }
 
 // A condition and the effects it hands out when the condition calls for it (see TriggerMode), once per cooldown.
@@ -60,6 +62,8 @@ public class TriggerEffect : Effect
         ship = target;
         readyAt = float.NegativeInfinity;
         buffEndsAt = float.PositiveInfinity;
+        ship.OnHitLanding += BlockHit;
+        ship.OnKill += FireOnKill;
         StartWatching();
     }
 
@@ -90,7 +94,12 @@ public class TriggerEffect : Effect
     }
 
     // Its buff goes with it, after phase included (the module that handed it out is gone).
-    public override void RemoveFromShip(Ship target) => target.EffectManager.ClearEffects(this);
+    public override void RemoveFromShip(Ship target)
+    {
+        target.OnHitLanding -= BlockHit;
+        target.OnKill -= FireOnKill;
+        target.EffectManager.ClearEffects(this);
+    }
 
     public override bool Update(float delta)
     {
@@ -106,7 +115,7 @@ public class TriggerEffect : Effect
             ship.EffectManager.EndEffects(this);
         }
 
-        if (condition == null || mode == TriggerMode.LethalHit || mode == TriggerMode.BlockHit)
+        if (condition == null || mode is TriggerMode.LethalHit or TriggerMode.BlockHit or TriggerMode.OnKill)
             return running;
 
         if (mode == TriggerMode.EachEvent)
@@ -131,9 +140,18 @@ public class TriggerEffect : Effect
     public bool SavesFromDeath() =>
         mode == TriggerMode.LethalHit && (condition == null || Holds()) && TryFire();
 
-    // Asked by the ship when a hit is about to land. Firing blocks it: the ship takes nothing from it.
-    public bool BlocksHit() =>
-        mode == TriggerMode.BlockHit && (condition == null || Holds()) && TryFire();
+    // Firing blocks the hit: the ship takes nothing from it.
+    private void BlockHit(IncomingHit hit)
+    {
+        if (mode == TriggerMode.BlockHit && !hit.Blocked && (condition == null || Holds()) && TryFire())
+            hit.Block();
+    }
+
+    private void FireOnKill()
+    {
+        if (mode == TriggerMode.OnKill && (condition == null || Holds()))
+            TryFire();
+    }
 
     // Fires if its cooldown is ready: when its condition calls for it, or when its module's buff is started
     // (ModuleBase.StartBuff).

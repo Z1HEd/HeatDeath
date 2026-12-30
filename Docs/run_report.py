@@ -151,6 +151,9 @@ def report_picks(runs):
     counts = defaultdict(lambda: [0, 0])
     for run in runs:
         for draft in run["drafts"]:
+            # Rerolled: nothing was picked, and the next record is the draft that replaced it.
+            if draft["picked"] == "Reroll":
+                continue
             for option in draft["offered"]:
                 counts[(draft["kind"], option)][0] += 1
             counts[(draft["kind"], draft["picked"])][1] += 1

@@ -327,7 +327,8 @@ public class EnemySpawnController : MonoBehaviour
         remainingCounts[entryIndex]--;
         spawnedThisWave++;
         Enemy enemy = SpawnEnemy(prefab);
-        if (currentWave.EnemyEntries[entryIndex].isBoss)
+        enemy.Rank = currentWave.EnemyEntries[entryIndex].rank;
+        if (enemy.Rank == ShipRank.Boss)
             waveBosses.Add(enemy);
     }
 
@@ -364,7 +365,7 @@ public class EnemySpawnController : MonoBehaviour
         int bossTotal = 0;
         for (int i = 0; i < remainingCounts.Count; i++)
         {
-            if (entries[i].isBoss) bossTotal += remainingCounts[i];
+            if (entries[i].rank == ShipRank.Boss) bossTotal += remainingCounts[i];
         }
  
         if (bossTotal > 0)
@@ -372,7 +373,7 @@ public class EnemySpawnController : MonoBehaviour
             int bossRoll = UnityEngine.Random.Range(0, bossTotal);
             for (int i = 0; i < remainingCounts.Count; i++)
             {
-                if (!entries[i].isBoss) continue;
+                if (entries[i].rank != ShipRank.Boss) continue;
                 if (bossRoll < remainingCounts[i]) return i;
                 bossRoll -= remainingCounts[i];
             }

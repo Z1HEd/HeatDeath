@@ -19,8 +19,12 @@ public class Ship : MonoBehaviour, IHittable
     public event Action OnDeath;
     // Its purple shields kept a debuff off it, with the ship that sent it (null once that one is gone).
     public event Action<Ship> OnDebuffBlocked;
-    // A trigger that blocks hits (Full Block) cancelled this one.
+    // A hit is about to land, and a listener may block it whole (Full Block, a plate).
+    public event Action<IncomingHit> OnHitLanding;
+    // One did: this attack's hit was cancelled.
     public event Action<Attack> OnHitBlocked;
+    // It destroyed something, whose scrap isn't paid yet, so scrap bonuses that start now count for it.
+    public event Action OnKill;
 
     [Tooltip("Pushes can raise the ship's knockback speed away from the hit up to this, in units per second.")]
     [SerializeField] private float knockbackSpeedCap = 8f;
@@ -69,10 +73,10 @@ public class Ship : MonoBehaviour, IHittable
     public float HullAndShieldsShare => coreModule.PoolFraction;
     public int DebuffKinds => EffectManager.DebuffKinds;
     // Events, for conditions and triggers: this ship's kills by any hit it dealt, and the hits it took, by the part
-    // they damaged. The counts let a trigger fire once per event, however many land in one frame. The times of its
-    // kills, and all damage it took with its time, are kept for 30 s (KillsWithin, DamageWithin).
+    // they damaged. The counts let a trigger fire once per event, however many land in one frame. Its kills, with their
+    // ranks, and all damage it took are kept with their times for 30 s (KillsWithin, DamageWithin).
     private const float EventMemory = 30f;
-    private readonly Queue<float> killTimes = new Queue<float>();
+    private readonly Queue<(float time, ShipRank rank)> kills = new();
     private readonly Queue<(float time, DamageTaken damage)> damageTaken = new();
     public int KillCount { get; private set; }
     public float LastKillTime { get; private set; } = float.NegativeInfinity;
@@ -94,6 +98,8 @@ public class Ship : MonoBehaviour, IHittable
     private readonly Dictionary<IHittable, float> clinches = new Dictionary<IHittable, float>();
     // The prefab's name, for statistics. A plain field, so it stays readable after the ship is destroyed.
     public string Kind { get; private set; }
+    // Set by the spawner from the enemy's wave entry. Every other ship is normal.
+    public ShipRank Rank { get; set; }
     // When the ship appeared, in game time, for timers.
     public float SpawnTime { get; private set; }
     // Roughly half the hull's size, from its solid colliders, for keeping ships apart.
@@ -158,10 +164,10 @@ public class Ship : MonoBehaviour, IHittable
     {
         if (dead || coreModule == null)
             return default;
-        // A trigger that blocks hits (Backlash) cancels the whole hit: no damage, effects, or push. Lingering damage
-        // goes through without using it up, and so do a delayed hit landing now and every hit while the ship takes no
-        // damage anyway.
-        if (!attack.Lingering && !attack.Delayed && !coreModule.Invincible && EffectManager.TryBlockHit())
+        // A blocked hit (Backlash) is cancelled whole: no damage, effects, or push. Lingering damage goes through
+        // without using a block up, and so do a delayed hit landing now and every hit while the ship takes no damage
+        // anyway.
+        if (!attack.Lingering && !attack.Delayed && !coreModule.Invincible && IsBlocked(attack))
         {
             OnHitBlocked?.Invoke(attack);
             return default;
@@ -175,9 +181,9 @@ public class Ship : MonoBehaviour, IHittable
         {
             // The attacker may be gone by now (a shot still flying, damage over time).
             if (taken.Killed && attack.Attacker != null)
-                attack.Attacker.RecordKill();
+                attack.Attacker.RecordKill(Rank);
             ApplyHitEffects(attack);
-            Die();
+            Die(attack);
             return taken;
         }
 
@@ -191,6 +197,13 @@ public class Ship : MonoBehaviour, IHittable
         ApplyHitEffects(attack);
         ApplyKnockback(push, attack.Stats.Knockback.For(attack, this));
         return taken;
+    }
+
+    private bool IsBlocked(Attack attack)
+    {
+        var hit = new IncomingHit(attack);
+        OnHitLanding?.Invoke(hit);
+        return hit.Blocked;
     }
 
     // The one record of the damage the ship took. A tick of lingering damage is remembered too, but it isn't a hit
@@ -218,21 +231,26 @@ public class Ship : MonoBehaviour, IHittable
         lastHitTimes[(int)part] = Time.time;
     }
 
-    private void RecordKill()
+    // Conditions that count kills count this one at once, before its scrap is paid.
+    private void RecordKill(ShipRank rank)
     {
         KillCount++;
         LastKillTime = Time.time;
-        killTimes.Enqueue(Time.time);
-        while (killTimes.Peek() < Time.time - EventMemory)
-            killTimes.Dequeue();
+        kills.Enqueue((Time.time, rank));
+        while (kills.Peek().time < Time.time - EventMemory)
+            kills.Dequeue();
+        EffectManager.RecalculateIfNeeded();
+        OnKill?.Invoke();
     }
 
     // All damage it took in the last few seconds (up to 30) and when, the oldest first, and how many hits those were.
     public IEnumerable<(float time, DamageTaken damage)> DamageWithin(float seconds) =>
         damageTaken.Where(taken => Time.time - taken.time <= seconds);
     public int HitsWithin(float seconds) => DamageWithin(seconds).Count(taken => !taken.damage.Lingering);
-    // The same for its kills.
-    public int KillsWithin(float seconds) => killTimes.Count(time => Time.time - time <= seconds);
+    // The same for its kills: all, or those of one rank.
+    public int KillsWithin(float seconds) => kills.Count(kill => Time.time - kill.time <= seconds);
+    public int KillsWithin(float seconds, ShipRank rank) =>
+        kills.Count(kill => kill.rank == rank && Time.time - kill.time <= seconds);
 
     // In contact with something it rammed. A destroyed one may still be listed until contact ends.
     public bool IsClinching
@@ -330,7 +348,8 @@ public class Ship : MonoBehaviour, IHittable
                 OnDebuffBlocked?.Invoke(attack.Attacker);
     }
 
-    public virtual void Die()
+    // Destroyed by this attack.
+    protected virtual void Die(Attack killer)
     {
         if (dead)
             return;

@@ -108,8 +108,7 @@ public abstract class WeaponModule : ModuleBase
     // The share of the cooldown left: 1 just after firing, 0 when ready.
     public float CooldownLeft => fireCooldown.Fraction;
 
-    // Ready to fire at once (InstantReloadEffect).
-    public override void Reload() => fireCooldown.AddCurrent(-fireCooldown.MaxValue);
+    public override void Reload(float share) => fireCooldown.AddCurrent(-share * fireCooldown.MaxValue);
 
     protected virtual void Update()
     {

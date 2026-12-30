@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Every condition checked against an attack and its target as it lands (see HitCondition). Distances are how far the
-// attack flew to what it hits (Attack.DistanceTo): from where it was fired, each ricochet adding its stretch. Damage
-// over time and hazard zones come from nowhere, so no distance or position condition counts for them
-// (PositionCondition). A percent of something is a modifier whose Flat is that percent (Flat 4 with TargetMaxHull is
+// attack flew to what it hits (Attack.DistanceTo): from where it was fired, each ricochet adding its stretch, except
+// AttackerWithinCondition's. Damage over time and hazard zones come from nowhere, so no other distance or position
+// condition counts for them (PositionCondition). A percent of something is a modifier whose Flat is that percent (Flat 4 with TargetMaxHull is
 // 4% of the target's max hull); most are marked true damage (StatModifierEffect's switch), so modifiers can't
 // multiply them into one-shots (user, 2026-12-16: "a percent part with enough multipliers would oneshot everything").
 
@@ -47,6 +47,17 @@ public class FiredBeyondCondition : PositionCondition
 
     protected override float AmountFrom(Attack attack, IHittable target) =>
         attack.DistanceTo(target) >= range ? 1f : 0f;
+}
+
+// The attacking ship is within this distance of what it hits as the hit lands, wherever it was when it fired, damage
+// over time included (user, 2026-12-30). On scrap gain, kills close to the player (Close Haul).
+[Serializable]
+public class AttackerWithinCondition : HitCondition
+{
+    [SerializeField, Min(0f)] private float range = 4f;
+
+    public override float Amount(Attack attack, IHittable target) => attack.Attacker != null
+        && Vector2.Distance(attack.Attacker.transform.position, target.transform.position) <= range ? 1f : 0f;
 }
 
 // Counts once per unit the attack flew to what it hits: per-unit damage (Long Barrel). A negative modifier falls off

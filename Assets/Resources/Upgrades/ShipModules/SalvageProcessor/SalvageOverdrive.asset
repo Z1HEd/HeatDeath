@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Salvage Overdrive
   key: upgrade.salvageprocessor.overdrive
-  description: Scrap +3%
+  description: Scrap +5%
   boundModule: {fileID: 11400000, guid: 446c967b237d4c06911932844c696883, type: 2}
   role: 2
   evolutionPath: {fileID: 0}
@@ -36,7 +36,7 @@ MonoBehaviour:
         isDebuff: 1
         stat: 27
         statModifier:
-          Flat: 0.03
+          Flat: 0.05
           Percent: 0
         perLevel:
           Flat: 0

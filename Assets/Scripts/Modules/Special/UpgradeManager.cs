@@ -50,6 +50,13 @@ public class UpgradeManager : MonoBehaviour
     // A core evolved along a path whose evolved prefab is a ship: the ship is rebuilt from it (GameController).
     public event Action<EvolutionPathDefinition> OnShipEvolved;
 
+    // An upgrade draft for this ship is being put together (UpgradeDraftService): before its options are drawn, and
+    // after. Whatever shapes drafts does so then, with what UpgradeDraft offers.
+    public event Action<UpgradeDraft> OnDraftStarted;
+    public event Action<UpgradeDraft> OnDraftDrawn;
+    public void AnnounceDraftStarted(UpgradeDraft draft) => OnDraftStarted?.Invoke(draft);
+    public void AnnounceDraftDrawn(UpgradeDraft draft) => OnDraftDrawn?.Invoke(draft);
+
     private Ship ship;
     private Dictionary<UpgradeDefinition, int> stackCounts = new Dictionary<UpgradeDefinition, int>();
     // Keyed by the installed module's definition; for the core, the ship's own core.

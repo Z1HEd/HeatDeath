@@ -103,6 +103,17 @@ public class KilledRecentlyCondition : EventCondition
     public override int Count(Ship ship) => ship.KillCount;
 }
 
+// The ship destroyed an enemy of this rank within the last few seconds (Big Catch: a boss, a miniboss).
+[Serializable]
+public class KilledRankCondition : ShipCondition
+{
+    [SerializeField] private ShipRank rank = ShipRank.Boss;
+    [Tooltip("Up to 30: ships remember no longer.")]
+    [SerializeField, Range(0f, 30f)] private float seconds = 4f;
+
+    public override bool Holds(Ship ship) => ship.KillsWithin(seconds, rank) > 0;
+}
+
 // Enough of something within a few seconds. On a trigger, both numbers go through its module's modifiers: Trigger
 // Count for how many (Short Fuse), and Lifetime for how long each one counts (Long Streak).
 [Serializable]

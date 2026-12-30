@@ -18,7 +18,10 @@ ROLES = ["Base", "Evolution", "Infinite", "Evolved"]
 STACKING = {1: "stacks raise duration", 2: "stacks raise strength and duration", 3: "not scaled by stacks"}
 # TriggerEffect.mode (TriggerMode): when it fires.
 TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on each event",
-                 "on lethal damage (left at 1 hull)", "on a hit about to land (blocks it: no damage, effects, or push)"]
+                 "on lethal damage (left at 1 hull)", "on a hit about to land (blocks it: no damage, effects, or push)",
+                 "on a kill, before its scrap is paid"]
+# ShipRank, for KilledRankCondition.
+SHIP_RANKS = ["normal enemy", "miniboss", "boss"]
 # ModuleEventCondition.kind (ModuleEvent): what the module counts.
 MODULE_EVENTS = ["event", "shot", "kill", "hit"]
 # What an event condition counts, for a trigger on each event (TriggerMode.EachEvent).
@@ -187,6 +190,10 @@ def describe_condition(condition, names):
         return "while the ability recharges"
     if kind == "KilledRecentlyCondition":
         return f"for {number(data['seconds'])} s after a kill"
+    if kind == "KilledRankCondition":
+        return f"for {number(data.get('seconds', '4')):g} s after a {SHIP_RANKS[int(data.get('rank', 2))]} kill"
+    if kind == "AttackerWithinCondition":
+        return f"on hits that land within {number(data.get('range', '4')):g} units of the attacker"
     if kind in ("KillStreakCondition", "UnderFireCondition"):
         what = "kills" if kind == "KillStreakCondition" else "hits taken"
         return f"at {data.get('count', '5')} {what} within {number(data.get('seconds', '4')):g} s"
@@ -421,7 +428,26 @@ def describe_effect(rid, refs, names):
     if kind == "CutDelayedDamageEffect":
         return f"takes {number(data.get('percent', '25')):g}% off all damage still waiting to land"
     if kind == "InstantReloadEffect":
-        return join("readies", tags, "at once")
+        percent = number(data.get("percent", "100"))
+        return join("readies", tags, "at once") if percent >= 100 else join(f"takes {percent:g}% off the reload of", tags)
+    if kind == "RarityWeightEffect":
+        lowest, highest = int(data.get("lowest", 1)), int(data.get("highest", 3))
+        rarities = RARITIES[lowest] if lowest == highest else f"{RARITIES[lowest]} to {RARITIES[highest]}"
+        new = "new " if int(data.get("onlyNew", 0)) else ""
+        percent = number(data.get("percent", "25"))
+        return f"{new}{rarities} upgrades " + ("never appear" if percent <= -100 else f"{percent:+g}% likely") + " in drafts"
+    if kind == "DraftEffect":
+        extra, rerolls = (number(data.get(key, "0")) for key in ("extraOptions", "rerollsPerSector"))
+        parts = [f"upgrade drafts offer {extra:g} more" if extra else "",
+                 f"{rerolls:g} draft rerolls per sector" if rerolls else ""]
+        return ", ".join(part for part in parts if part)
+    if kind == "RaiseOptionEffect":
+        return f"{number(data.get('chance', '20')):g}% chance per draft that a random option becomes the next rarity"
+    if kind == "SaveDraftsEffect":
+        return f"upgrade drafts wait for {data.get('waitFor', '5')}, then {data.get('thenGive', '6')} come at once"
+    if kind == "PlatingEffect":
+        return (f"every {data.get('killsPerPlate', '8')} kills build a plate that blocks a hit, up to "
+                f"{data.get('maxPlates', '1')} (stacks raise this)")
     if kind == "ModuleEventEffect":
         return "counts an event for the module that handed it out"
     if kind == "DischargeEffect":

@@ -6333,6 +6333,7 @@ MonoBehaviour:
         isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: 65c0da86c909fd34d9e0f9b5856da51d, type: 2}
+        percent: 100
     - rid: 1012
       type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
       data:

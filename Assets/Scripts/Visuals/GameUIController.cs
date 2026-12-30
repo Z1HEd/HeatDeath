@@ -43,6 +43,7 @@ public class GameUIController : MonoBehaviour
     private VisualElement upgradePanel;
     private Label upgradeHeader;
     private Button[] optionButtons;
+    private Button rerollButton;
     public UICooldownDurationOverlay[] weaponButtonOverlays;
     public UICooldownDurationOverlay abilityButtonOverlay;
     // The weapon each weapon button shows.
@@ -53,6 +54,11 @@ public class GameUIController : MonoBehaviour
     private int pendingUpgradeDrafts;
     private int pendingWeaponDrafts;
     private int pendingShipModuleDrafts;
+    // Upgrade drafts waiting until there are enough (Payday), on top of the pending ones.
+    private int savedUpgradeDrafts;
+    // The rerolls used in the sector they were last used in.
+    private int rerollsUsed;
+    private int rerollSector;
     private bool runOver;
 
     // The share of the game area the HUD leaves free for ships, like a camera viewport: (0, 0) is the bottom left.
@@ -130,8 +136,11 @@ public class GameUIController : MonoBehaviour
         {
             root.Q<Button>("UpgradeOption1"),
             root.Q<Button>("UpgradeOption2"),
-            root.Q<Button>("UpgradeOption3")
+            root.Q<Button>("UpgradeOption3"),
+            root.Q<Button>("UpgradeOption4")
         };
+        rerollButton = root.Q<Button>("RerollButton");
+        rerollButton.clicked += Reroll;
         weaponButtonOverlays = new[]
         {
             new UICooldownDurationOverlay(root.Q<Button>("Weapon1")),
@@ -287,6 +296,8 @@ public class GameUIController : MonoBehaviour
         {
             SetUpgradeOverlayVisible(false);
             Time.timeScale = 1f;
+            // The count of saved drafts may have changed.
+            UpdateLevelText(0);
         }
     }
 
@@ -360,13 +371,13 @@ public class GameUIController : MonoBehaviour
         upgradePanel?.RemoveFromClassList("weapon-draft-active");
         upgradePanel?.RemoveFromClassList("ship-draft-active");
 
-        currentOptions = upgradeDraftService.GetDraftOptions(player, 3);
+        UpgradeDraft draft = upgradeDraftService.Draw(player.UpgradeManager);
+        currentOptions = draft.Options;
 
         if (currentOptions.Count == 0)
         {
             pendingUpgradeDrafts = 0;
-            SetUpgradeOverlayVisible(false);
-            Time.timeScale = 1f;
+            ShowNextDraftOrResume();
             return;
         }
 
@@ -391,6 +402,31 @@ public class GameUIController : MonoBehaviour
                 optionButtons[i].text = $"[{upgrade.Rarity}] {upgrade.DisplayName}\n{DescribeSlot(upgrade)}\n{upgrade.Description}" +
                                         ModuleBonusLine(upgrade.Investment, InvestmentDefinition.PicksOf(upgrade));
             });
+
+        int rerolls = RerollsLeft(draft);
+        rerollButton.text = $"Reroll ({rerolls} left)";
+        rerollButton.style.display = rerolls > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    // What the draft allows per sector, minus those used in this one.
+    private int RerollsLeft(UpgradeDraft draft)
+    {
+        int sector = EnemySpawnController.Instance.SectorsStarted;
+        if (sector != rerollSector)
+        {
+            rerollSector = sector;
+            rerollsUsed = 0;
+        }
+        return draft.RerollsPerSector - rerollsUsed;
+    }
+
+    // Draws the upgrade draft that's shown anew. Records name what was offered as a draft with "Reroll" picked.
+    private void Reroll()
+    {
+        GameController.Instance.Recorder.RecordDraft("Upgrade",
+            currentOptions.ConvertAll(option => option.RecordName), "Reroll");
+        rerollsUsed++;
+        ShowUpgradeDraft();
     }
 
     // What the pick grows besides its effect, in grey and worded as the module's, so it doesn't read as part of the
@@ -424,6 +460,8 @@ public class GameUIController : MonoBehaviour
         SetUpgradeOverlayVisible(true);
         if (upgradeHeader != null)
             upgradeHeader.text = header;
+        // Only for upgrade drafts, which show it themselves.
+        rerollButton.style.display = DisplayStyle.None;
 
         for (int i = 0; i < optionButtons.Length; i++)
         {
@@ -511,8 +549,28 @@ public class GameUIController : MonoBehaviour
             else if (GameController.Instance.IsShipModuleDraftLevel(level))
                 pendingShipModuleDrafts++;
             else
-                pendingUpgradeDrafts++;
+                QueueUpgradeDraft();
         }
+    }
+
+    // Null unless something makes upgrade drafts wait (Payday).
+    private SaveDraftsEffect DraftSaver =>
+        player != null ? player.EffectManager.Running<SaveDraftsEffect>().FirstOrDefault() : null;
+
+    private void QueueUpgradeDraft()
+    {
+        SaveDraftsEffect saver = DraftSaver;
+        if (saver == null)
+        {
+            pendingUpgradeDrafts++;
+            return;
+        }
+
+        savedUpgradeDrafts++;
+        if (savedUpgradeDrafts < saver.WaitFor)
+            return;
+        savedUpgradeDrafts = 0;
+        pendingUpgradeDrafts += saver.ThenGive;
     }
 
     // -------------------------------------------------------------------------
@@ -563,7 +621,9 @@ public class GameUIController : MonoBehaviour
 
     private void UpdateLevelText(int levelsIncrease)
     {
-        levelText.text = $"Level {GameController.Instance.CurrentLevel}";
+        SaveDraftsEffect saver = DraftSaver;
+        string saved = saver != null ? $" · drafts {savedUpgradeDrafts}/{saver.WaitFor}" : "";
+        levelText.text = $"Level {GameController.Instance.CurrentLevel}{saved}";
     }
     private void UpdateWaveText(WaveDefinition wave,int waveNumber)
     {

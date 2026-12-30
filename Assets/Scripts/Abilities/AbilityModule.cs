@@ -27,6 +27,8 @@ public abstract class AbilityModule : ModuleBase
     // Sets the share of the cooldown left, for a ship rebuilt from another (core evolution). Abilities without a
     // cooldown of their own ignore it.
     public virtual void SetCooldownLeft(float share) {}
+    // Nothing to take off while it runs.
+    public override void Reload(float share) => SetCooldownLeft(CooldownLeft - share);
 
     protected void RaiseCooldownChanged() => OnCooldownChanged?.Invoke(CooldownLeft);
     protected void RaiseDurationChanged() => OnDurationChanged?.Invoke(DurationLeft);

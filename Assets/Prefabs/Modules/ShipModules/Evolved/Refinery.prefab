@@ -61,7 +61,7 @@ MonoBehaviour:
         isDebuff: 1
         stat: 27
         statModifier:
-          Flat: 0.5
+          Flat: 0.45
           Percent: 0
         perLevel:
           Flat: 0
@@ -79,8 +79,8 @@ MonoBehaviour:
         isDebuff: 1
         condition:
           rid: 1003
-        mode: 1
-        cooldown: 5
+        mode: 5
+        cooldown: 10
         effects:
         - rid: 1005
     - rid: 1005
@@ -93,7 +93,7 @@ MonoBehaviour:
         isDebuff: 1
         stat: 27
         statModifier:
-          Flat: 1
+          Flat: 0.6
           Percent: 0
         perLevel:
           Flat: 0

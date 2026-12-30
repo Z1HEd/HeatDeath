@@ -51,17 +51,19 @@ public class EffectManager : MonoBehaviour
                 shouldRecalculate = true;
         }
 
+        RecalculateIfNeeded();
+    }
+
+    // Every frame, and at once when a kill may have changed a condition (Ship.RecordKill).
+    public void RecalculateIfNeeded()
+    {
         // Every effect is asked, so each one notes its condition's new state.
         foreach (var effect in appliedEffects)
             if (effect.ConditionChanged(ship))
                 shouldRecalculate = true;
 
         if (shouldRecalculate)
-        {
-            // Cleared first: effects added while reapplying (a module granting effects) need another pass.
-            shouldRecalculate = false;
-            ReapplyEffects();
-        }
+            RecalculateNow();
     }
 
     private void ReapplyEffects()
@@ -81,6 +83,7 @@ public class EffectManager : MonoBehaviour
     // rest of a volley that lands in the same physics step.
     public void RecalculateNow()
     {
+        // Cleared first: effects added while reapplying (a module granting effects) need another pass.
         shouldRecalculate = false;
         ReapplyEffects();
     }
@@ -179,6 +182,8 @@ public class EffectManager : MonoBehaviour
             list.Add(effect);
             effectSources[effect] = source;
             AddEffect(effect);
+            if (old != null)
+                effect.TakeOverFrom(old);
         }
 
         foreach (var leftover in previous)
@@ -247,15 +252,6 @@ public class EffectManager : MonoBehaviour
     {
         for (int i = 0; i < appliedEffects.Count; i++)
             if (appliedEffects[i] is TriggerEffect trigger && trigger.SavesFromDeath())
-                return true;
-        return false;
-    }
-
-    // A hit is about to land: the first trigger that blocks hits and fires cancels it (Backlash). Indexed, as above.
-    public bool TryBlockHit()
-    {
-        for (int i = 0; i < appliedEffects.Count; i++)
-            if (appliedEffects[i] is TriggerEffect trigger && trigger.BlocksHit())
                 return true;
         return false;
     }

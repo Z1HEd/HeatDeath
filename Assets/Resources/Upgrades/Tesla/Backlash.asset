@@ -55,5 +55,6 @@ MonoBehaviour:
         isDebuff: 1
         targetTags:
         - {fileID: 11400000, guid: b03028a4aa56fc64a8afacd5404ea678, type: 2}
+        percent: 100
     - rid: -2
       type: {class: , ns: , asm: }

@@ -114,6 +114,10 @@ public abstract class Effect
             extraStacks = Mathf.Min(old.extraStacks + 1, maxStacks - 1);
     }
 
+    // Just added in place of an older copy its owner had (EffectManager.SetEffects: an upgrade with more stacks). It
+    // keeps what that one had built up (Scrap Plating's plates).
+    public virtual void TakeOverFrom(Effect old) {}
+
     // What kind of effect it is on a ship (Stun, Fire), which holds at most one of each. Only a StatusEffect has one.
     public virtual EffectKind Kind => null;
     // A slow, a stun; not a mark, nor anything without a kind.

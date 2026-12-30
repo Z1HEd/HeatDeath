@@ -60,27 +60,31 @@ public class UpgradeDraftService
     private static readonly (float stack, float evolution)[] SkewedSlots = { (0.8f, 0.2f), (0.2f, 0.2f) };
     private static readonly (float stack, float evolution) FreeSlot = (0.5f, 0.6f);
 
-    public List<UpgradeDraftOption> GetDraftOptions(Player player, int optionCount)
+    // Draws a draft for the ship that holds these upgrades. What shapes it (more options, likelier rarities, an option
+    // swapped for another) does so itself, when the draft is announced.
+    public UpgradeDraft Draw(UpgradeManager upgrades)
     {
-        var result = new List<UpgradeDraftOption>();
-        if (player == null || optionCount <= 0)
-            return result;
+        var draft = new UpgradeDraft(upgrades);
+        upgrades.AnnounceDraftStarted(draft);
 
-        UpgradeManager upgrades = player.UpgradeManager;
-        float luck = player.CoreModule.UpgradeLuck;
-        List<UpgradeDefinition> candidates = definitions.FindAll(upgrades.CanTake);
+        float Weight(UpgradeRarity rarity, bool isNew) => RarityWeights[rarity] * draft.WeightFactor(rarity, isNew);
+
+        // Rarities without any weight are never offered (No Junk), except infinite upgrades (user).
+        List<UpgradeDefinition> candidates = draft.NotOffered;
+        candidates.AddRange(definitions.FindAll(u =>
+            upgrades.CanTake(u) && (u.IsInfinite || Weight(u.Rarity, !upgrades.HasUpgrade(u)) > 0f)));
         var evolutions = new List<UpgradeDraftOption>();
         foreach (var module in upgrades.GetGroupsReadyToEvolve())
             foreach (var path in module.EvolutionPaths)
                 evolutions.Add(new UpgradeDraftOption(module, path));
 
-        foreach (var slot in ShuffledSlots(optionCount))
+        foreach (var slot in ShuffledSlots(draft.OptionCount))
         {
             // With no upgrades left, an evolution fills the option.
             if (evolutions.Count > 0 && (random.NextDouble() < slot.evolution || candidates.Count == 0))
             {
                 UpgradeDraftOption evolution = PickEvolution(evolutions);
-                result.Add(evolution);
+                draft.Add(evolution);
                 evolutions.Remove(evolution);
                 continue;
             }
@@ -89,16 +93,19 @@ public class UpgradeDraftService
             List<UpgradeDefinition> pool = candidates.FindAll(u => upgrades.HasUpgrade(u) == stack);
             // None of the drawn kind: all candidates left are of the other kind.
             if (pool.Count == 0)
+            {
                 pool = candidates;
+                stack = !stack;
+            }
             if (pool.Count == 0)
                 break;
 
-            UpgradeDefinition picked = PickFromRandomGroup(pool, upgrades, luck);
-            result.Add(new UpgradeDraftOption(picked));
-            candidates.Remove(picked);
+            UpgradeDefinition picked = PickFromRandomGroup(pool, upgrades, rarity => Weight(rarity, !stack));
+            draft.Add(new UpgradeDraftOption(picked));
         }
 
-        return result;
+        upgrades.AnnounceDraftDrawn(draft);
+        return draft;
     }
 
     private List<(float stack, float evolution)> ShuffledSlots(int count)
@@ -125,7 +132,8 @@ public class UpgradeDraftService
     }
 
     // A module first, uniformly among those in the pool, then a rarity among its upgrades.
-    private UpgradeDefinition PickFromRandomGroup(List<UpgradeDefinition> pool, UpgradeManager upgrades, float luck)
+    private UpgradeDefinition PickFromRandomGroup(List<UpgradeDefinition> pool, UpgradeManager upgrades,
+        Func<UpgradeRarity, float> weightOf)
     {
         var groups = new List<ModuleDefinition>();
         foreach (var upgrade in pool)
@@ -136,7 +144,7 @@ public class UpgradeDraftService
         }
 
         ModuleDefinition chosen = groups[random.Next(groups.Count)];
-        return PickWithRarityFallback(pool.FindAll(u => upgrades.GroupOf(u) == chosen), RollRarity(luck));
+        return PickWithRarityFallback(pool.FindAll(u => upgrades.GroupOf(u) == chosen), RollRarity(weightOf));
     }
 
     private UpgradeDefinition PickWithRarityFallback(List<UpgradeDefinition> candidates, UpgradeRarity rolledRarity)
@@ -167,17 +175,13 @@ public class UpgradeDraftService
         return result;
     }
 
-    // Draft luck (the player's UpgradeLuck, in percent) multiplies the weights of Rare and rarer upgrades.
-    private UpgradeRarity RollRarity(float luck)
+    private UpgradeRarity RollRarity(Func<UpgradeRarity, float> weightOf)
     {
-        float Weight(UpgradeRarity rarity) =>
-            RarityWeights[rarity] * (rarity == UpgradeRarity.Common ? 1f : 1f + luck / 100f);
-
         UpgradeRarity[] rarities = { UpgradeRarity.Common, UpgradeRarity.Rare, UpgradeRarity.Epic, UpgradeRarity.Legendary };
-        double roll = random.NextDouble() * rarities.Sum(Weight);
+        double roll = random.NextDouble() * rarities.Sum(weightOf);
         foreach (var rarity in rarities)
         {
-            roll -= Weight(rarity);
+            roll -= weightOf(rarity);
             if (roll < 0)
                 return rarity;
         }
