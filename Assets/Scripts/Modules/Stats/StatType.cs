@@ -27,9 +27,11 @@ public enum StatType
     HPDamageMultiplier = 19,
     BlastDiameter = 20,
     SeekingRange = 21,
+    // How fast a module works: a weapon's fire rate, the speed nanites repair at.
     TimeScale = 22,
     HPRegen = 23,
     Duration = 24,
+    // How strong a module's effects are: an ability's buff, Nanite Cloud's speed-up for each enemy.
     EffectMultiplier = 25,
     Invincibility = 26,
     XPGain = 27,

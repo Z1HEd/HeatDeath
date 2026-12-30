@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: EmergencyRepair
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Emergency Repair
-  description: Repairs 1% of max hull per second, three times as fast below 40% hull.
+  description: Repairs 1.5 hull per second, up to 4.5 the more damaged it is. When your hull falls below 30%, repairs 30% of max hull over 3 s. 20 s cooldown.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 18e81360bd314099aadb816d1e2af7b9, type: 3}

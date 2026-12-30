@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: RoughRepairs
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Rough Repairs
+  key: upgrade.repairnanites.roughrepairs
+  description: Nanites repair 100% faster below 50%
+  boundModule: {fileID: 11400000, guid: def20762336343a5bd29c98f73a41dc7, type: 2}
+  role: 0
+  evolutionPath: {fileID: 0}
+  rarity: 3
+  maxStacks: 1
+  evolvedForm: {fileID: 11400000, guid: 3ceb4a60fd7144fd8f807645f9a7c579, type: 2}
+  mutuallyExclusiveWith: []
+  bannedShips: []
+  effects:
+  - rid: 1000
+  - rid: 1001
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        stat: 23
+        statModifier:
+          Flat: 0
+          Percent: 100
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: f8b5c6a5d46a48469d559827b593b78d, type: 2}
+        condition:
+          rid: 1002
+        trueDamage: 0
+    - rid: 1001
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        stat: 3
+        statModifier:
+          Flat: 0
+          Percent: 100
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: f8b5c6a5d46a48469d559827b593b78d, type: 2}
+        condition:
+          rid: 1003
+        trueDamage: 0
+    - rid: 1002
+      type: {class: HullBelowCondition, ns: , asm: Assembly-CSharp}
+      data:
+        share: 0.5
+    - rid: 1003
+      type: {class: ShieldsBelowCondition, ns: , asm: Assembly-CSharp}
+      data:
+        share: 0.5

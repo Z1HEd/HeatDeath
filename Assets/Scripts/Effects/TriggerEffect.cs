@@ -18,7 +18,7 @@ public enum TriggerMode
 // A condition and the effects it hands out when the condition calls for it (see TriggerMode), once per cooldown.
 // A ship module or an upgrade lists it in its effects, or an ability in its buff (held while the ability runs). Either
 // way the module that hands it out (the ship module, the module the upgrade is bound to, the ability) sets its numbers:
-// its Cooldown modifiers the cooldown, its Duration modifiers the durations, its Trigger Count and Lifetime modifiers
+// its Cooldown modifiers the cooldown (unless it's fixed), its Duration modifiers the durations, its Trigger Count and Lifetime modifiers
 // the streak it waits for (StreakCondition), and its other modifiers what instant effects release (a blast's damage, a
 // repair's share). Upgrades add to a ship module's own triggers with BuffEffectsEffect, as to an ability's buff.
 // Its lasting effects are its buff, which ends as a whole when its longest timed effect does: effects without a
@@ -30,6 +30,9 @@ public class TriggerEffect : Effect
     [SerializeField] private TriggerMode mode;
     [Tooltip("Seconds before it can fire again. It starts ready.")]
     [SerializeField, Min(0f)] private float cooldown = 10f;
+    [Tooltip("Keeps its cooldown under its module's Cooldown modifiers: Nanite Growth's steps, which Fast Response " +
+             "would speed up.")]
+    [SerializeField] private bool fixedCooldown;
     [Tooltip("Handed out each time it fires. Lasting effects are its buff, which lasts as long as the longest timed " +
              "one; firing again restarts them instead of stacking. Instant effects act every time (a repair, a blast, " +
              "the ability). For an after phase, add a DelayedEffect without a duration.")]
@@ -115,7 +118,7 @@ public class TriggerEffect : Effect
         // Chain Grappler's chain after a ram that killed: nothing to chain, so it stays ready.
         if (!effects.All(effect => effect == null || effect.HasTarget(ship)))
             return false;
-        readyAt = Time.time + (module != null ? module.Resolve(StatType.Cooldown, cooldown) : cooldown);
+        readyAt = Time.time + (module != null && !fixedCooldown ? module.Resolve(StatType.Cooldown, cooldown) : cooldown);
 
         List<Effect> buff = Emit(effects);
         bool lasting = buff.Exists(effect => !effect.IsInstant);

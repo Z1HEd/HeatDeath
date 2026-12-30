@@ -7,7 +7,8 @@ using UnityEngine.InputSystem;
 // VisualEffect with the look being tested; a tap or click switches them off and on, to see the look fade out and in.
 // With a player ship, it also spawns that ship carrying the listed weapons and ship modules and following the pointer as
 // in a run, so shots can be seen hitting, and the same tap switches its upgrades off and on, to compare, or sets off
-// what happens at the end of its ability (Tap Ends Ability), a blast at the ship (Tap Effects), or a hit on it (Tap Hits).
+// what happens at the end of its ability (Tap Ends Ability), a blast at the ship (Tap Effects), or a hit on it (Tap
+// Damage).
 // The ships hold still (their pilots and weapons are off), a pushed one flies back to its place, and one destroyed comes
 // back after a moment.
 // Every new look or shader gets a scene with one in Assets/Scenes/LookTests (CLAUDE.md).
@@ -31,6 +32,8 @@ public class LookTestBench : MonoBehaviour
     [SerializeField] private List<GameObject> weapons = new();
     [Tooltip("Ship modules the player ship has. They work as in a run, so kills start the rage.")]
     [SerializeField] private List<ShipModuleDefinition> shipModules = new();
+    [Tooltip("The paths those ship modules have evolved along.")]
+    [SerializeField] private List<EvolutionPathDefinition> evolutionPaths = new();
     [Tooltip("Upgrades the player ship has while they're on, at their max stacks.")]
     [SerializeField] private List<UpgradeDefinition> upgrades = new();
     [Tooltip("A tap starts the player ship's ability and ends it at once, for looks at its end (Payback's blast), " +
@@ -41,14 +44,16 @@ public class LookTestBench : MonoBehaviour
     [Tooltip("What the player ship is handed at each tap, as from its core: a blast to look at (Blowback). A tap then " +
              "switches nothing.")]
     [SerializeReference, SubclassSelector] private List<Effect> tapEffects = new();
-    [Tooltip("With Tap Effects: each tap also hits the player ship, from a random side (a blocked hit's look, with a " +
-             "trigger that blocks hits among the effects).")]
-    [SerializeField] private bool tapHits;
+    [Tooltip("Each tap hits the player ship from a random side for this much, but never destroys it: for looks that " +
+             "follow its hull and shields, or a blocked hit's, with a trigger that blocks hits among Tap Effects. A " +
+             "tap then switches nothing. 0 for no hit.")]
+    [SerializeField, Min(0f)] private float tapDamage;
 
     // How fast a pushed ship flies back, in units per second.
     private const float ReturnSpeed = 2f;
 
     private EffectManager playerShip;
+    private ModuleManager playerModules;
     private EffectManager[] spawned;
     // When each ship was found destroyed, or -1 while it's there.
     private float[] goneSince;
@@ -64,12 +69,20 @@ public class LookTestBench : MonoBehaviour
         if (player == null)
             return;
         playerShip = Instantiate(player, playerPosition, Quaternion.identity).GetComponent<EffectManager>();
-        SetUpgrades();
         Transform mounts = playerShip.transform.Find("TurretMounts");
         for (int i = 0; i < weapons.Count && mounts != null && i < mounts.childCount; i++)
             Instantiate(weapons[i], mounts.GetChild(i));
+        // Its modules now rather than in their Start: the upgrades below come through them.
+        playerModules = playerShip.GetComponent<ModuleManager>();
+        playerModules.RegisterModules();
         foreach (ShipModuleDefinition shipModule in shipModules)
-            playerShip.GetComponent<ModuleManager>().AddShipModule(shipModule);
+        {
+            ModuleDefinition definition = playerModules.AddShipModule(shipModule).ModuleDefinition;
+            foreach (EvolutionPathDefinition path in evolutionPaths)
+                if (definition.EvolutionPaths.Contains(path))
+                    playerModules.ReplaceModule(definition, path.EvolvedPrefab);
+        }
+        SetUpgrades();
     }
 
     private void Update()
@@ -79,8 +92,8 @@ public class LookTestBench : MonoBehaviour
         {
             if (tapEndsAbility)
                 EndAbility();
-            else if (tapEffects.Count > 0)
-                HandOutTapEffects();
+            else if (tapEffects.Count > 0 || tapDamage > 0f)
+                TapPlayer();
             else
                 SwitchEffects();
         }
@@ -118,6 +131,7 @@ public class LookTestBench : MonoBehaviour
         GUI.Label(new Rect(10f, 10f, Screen.width - 20f, 80f),
             tapEndsAbility ? "Tap: use the ability and end it at once"
                 : tapEffects.Count > 0 ? "Tap: set it off"
+                : tapDamage > 0f ? $"Tap: {tapDamage} damage to your ship"
                 : effectsOn ? $"ON: {what}. Tap to switch off." : $"OFF: {what}. Tap to switch on.",
             new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true });
     }
@@ -148,18 +162,18 @@ public class LookTestBench : MonoBehaviour
         ability.Deactivate();
     }
 
-    private void HandOutTapEffects()
+    private void TapPlayer()
     {
         if (playerShip == null)
             return;
         var ship = playerShip.GetComponent<Ship>();
         playerShip.SetEffects(tapEffects, ship.CoreModule.EmitEffects(tapEffects));
-        if (!tapHits)
-            return;
         // What the effects change holds from the recalculation on.
         playerShip.RecalculateNow();
-        ship.TakeHit(Attack.TrueDamage(1f, null, null,
-            (Vector2)ship.transform.position + Random.insideUnitCircle.normalized));
+        float damage = Mathf.Min(tapDamage, ship.CoreModule.CurrentHealth + ship.CoreModule.ActiveShields - 1f);
+        if (damage > 0f)
+            ship.TakeHit(Attack.TrueDamage(damage, null, null,
+                (Vector2)ship.transform.position + Random.insideUnitCircle.normalized));
     }
 
     private Vector2 PlaceOf(int index)
@@ -201,10 +215,18 @@ public class LookTestBench : MonoBehaviour
     private void SetUpgrades()
     {
         foreach (UpgradeDefinition upgrade in upgrades)
-            if (effectsOn)
-                playerShip.SetEffects(upgrade,
-                    upgrade.Effects.Select(effect => effect.Copy(upgrade.MaxStacks)).ToList());
-            else
+        {
+            if (!effectsOn)
+            {
                 playerShip.ClearEffects(upgrade);
+                continue;
+            }
+            // Handed out through its module, as UpgradeManager does: a trigger has its numbers from there.
+            ModuleBase giver = playerModules.FindInstance(upgrade.BoundModule);
+            List<Effect> copies = upgrade.Effects.Select(effect => effect.Copy(upgrade.MaxStacks)).ToList();
+            if (giver != null)
+                copies.ForEach(copy => copy.OnEmittedBy(giver));
+            playerShip.SetEffects(upgrade, copies);
+        }
     }
 }

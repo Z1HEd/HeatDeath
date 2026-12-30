@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: ShieldNanites
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Shield Nanites
-  description: Repairs 1% of max hull per second. Shields regenerate 1% of max shields per second, even under fire.
+  description: 'Nanites repair only your shields, no longer your hull: 2 per second, up to 6 the emptier they are, even under fire.'
   evolvedPrefab: {fileID: 1100000000000000001, guid: a1893d755ab24b1aa2ec0ffc65021c0f, type: 3}

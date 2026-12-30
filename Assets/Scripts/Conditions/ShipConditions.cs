@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Shields absorb hits: some are left, and they aren't offline (Disrupted). Each time broken shields come back is an
@@ -43,17 +44,52 @@ public class HullBelowCondition : ShipCondition
     public override bool Holds(Ship ship) => ship.CoreModule.HealthFraction < share;
 }
 
+// Never on a ship without shields (Bulwark).
+[Serializable]
+public class ShieldsBelowCondition : ShipCondition
+{
+    [Tooltip("Share of max shields: 0.5 holds below 50%.")]
+    [SerializeField, Range(0f, 1f)] private float share = 0.5f;
+
+    public override bool Holds(Ship ship) => ship.MaxShields > 0f && ship.CoreModule.ShieldFraction < share;
+}
+
+// The ship's steady repair (SteadyRepairEffect) is at work (Nanite Growth).
+[Serializable]
+public class RepairingCondition : ShipCondition
+{
+    [Tooltip("Holds while it isn't at work instead: nothing left to repair, or stopped.")]
+    [SerializeField] private bool inverted;
+
+    public override bool Holds(Ship ship) =>
+        ship.EffectManager.Running<SteadyRepairEffect>().Any(repair => repair.IsWorking) != inverted;
+}
+
 // The player's ability is running (Overdrive, invincibility, Ghost). Enemies have none. Each use is an event, for
 // triggers on abilities that act at once too (Thunder's EMP, over within a frame).
 [Serializable]
 public class AbilityActiveCondition : EventCondition
 {
-    public override bool Holds(Ship ship) => AbilityOf(ship) is AbilityModule ability && ability.IsActive;
+    public override bool Holds(Ship ship) => ship is Player player && player.Ability != null && player.Ability.IsActive;
     public override int Count(Ship ship) =>
-        AbilityOf(ship) is AbilityModule ability ? ability.EventCount(ModuleEvent.Own) : 0;
+        ship is Player player && player.Ability != null ? player.Ability.EventCount(ModuleEvent.Own) : 0;
+}
 
-    private static AbilityModule AbilityOf(Ship ship) =>
-        ship is Player player && player.Ability != null ? player.Ability : null;
+// The player's ability was used and recharges, once it has ended (Cooldown Repairs). Never on Yamato, whose ability
+// has no cooldown.
+[Serializable]
+public class AbilityRechargingCondition : ShipCondition
+{
+    public override bool Holds(Ship ship) =>
+        ship is Player player && player.Ability != null && player.Ability.CooldownLeft > 0f;
+}
+
+// The player gained a level: only an event, for triggers on every level (Refit).
+[Serializable]
+public class LevelGainedCondition : EventCondition
+{
+    public override bool Holds(Ship ship) => false;
+    public override int Count(Ship ship) => GameController.Instance != null ? GameController.Instance.CurrentLevel : 0;
 }
 
 // The ship killed something within the last few seconds: any hit it dealt, damage over time included. Each kill is

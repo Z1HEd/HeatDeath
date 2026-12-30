@@ -1,18 +1,23 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A lingering area left by an explosive shot (Nuke's toxic cloud, the Cinder's slag). Each tick it hits every enemy
-// inside with the attack the weapon made from its stats when it fired, credited to that weapon: lingering damage, like
-// damage over time (DamageOverTimeEffect), under the weapon's plain modifiers and not its hit bonuses. It hurts enemies
-// only and fades out over its life.
+// A lingering area left by an explosive shot (Nuke's toxic cloud, the Cinder's slag), or kept around a ship
+// (HazardZoneEffect: Nanite Cloud). Each tick it hits every enemy inside with the attack its module made from its stats,
+// credited to that module: lingering damage, like damage over time (DamageOverTimeEffect), under the module's plain
+// modifiers and not its hit bonuses. It hurts enemies only and fades out over its life.
 // The prefab's sprite is a circle 1 unit across; the zone scales it to its radius.
 public class HazardZone : MonoBehaviour
 {
+    private static readonly int LitAtId = Shader.PropertyToID("_LitAt");
+
     [Tooltip("Seconds it lasts. The weapon's Duration modifiers change it (Fallout).")]
     [SerializeField] private float duration = 4f;
     [Tooltip("Damage is per second, with its own damage types. Knockback and backstab angle do nothing: a tick never " +
              "pushes and comes from nowhere.")]
     [SerializeField] private HitterStats hitterStats = new HitterStats(0f, 0f);
+    [Tooltip("Put on every enemy inside, again with each tick (every 0.2 s), so give them durations a bit longer than " +
+             "that: Nanite Cloud's nanites. The on-hit effects upgrades grant don't come with it: a tick isn't a hit.")]
+    [SerializeReference, SubclassSelector] private List<Effect> hitEffects = new();
     [Tooltip("The zone's radius as a share of the blast that left it.")]
     [SerializeField] private float radiusOfBlast = 1f;
     [Tooltip("Seconds the cloud takes to spread from half size and thicken after the blast. Looks only: it hurts at " +
@@ -29,9 +34,11 @@ public class HazardZone : MonoBehaviour
     private Color baseColor;
     private readonly HashSet<IHittable> hitThisTick = new();
 
-    // What its ticks hit with, made by the weapon as it fires (ProjectileExplosive), as the shot's own attack is.
-    public Attack CreateAttack(WeaponModule weapon) =>
-        Attack.ForTicks(hitterStats.ResolvedUnder(weapon.Modifiers.WithoutHitBonuses()), weapon);
+    // What its ticks hit with, made by a weapon as it fires (ProjectileExplosive), as the shot's own attack is, or by the
+    // module that keeps the zone.
+    public Attack CreateAttack(ModuleBase module) =>
+        Attack.ForTicks(hitterStats.ResolvedUnder(module.Modifiers.WithoutHitBonuses()), module,
+            module.EmitHitEffects(hitEffects, 0f));
 
     // How long it lasts when this weapon leaves it, fixed as the weapon fires, like its attack.
     public float DurationFrom(WeaponModule weapon) => weapon.Resolve(StatType.Duration, duration);
@@ -39,15 +46,30 @@ public class HazardZone : MonoBehaviour
     // attack: from CreateAttack; the zone keeps its own copy. duration: from DurationFrom.
     public void Initialize(Attack attack, float duration, float blastRadius, int detectLayer)
     {
-        this.attack = attack.Copy();
+        SetNumbers(attack, blastRadius);
         this.duration = duration;
-        radius = blastRadius * radiusOfBlast;
         // The shot's detect layer is two above the layer of the ships it hits, as for explosions.
         targetMask = 1 << (detectLayer - 2);
         transform.localScale = Vector3.one * radius * 2f;
 
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         baseColor = spriteRenderer.color;
+    }
+
+    // Again for a zone a module keeps, when that module's numbers change.
+    public void SetNumbers(Attack attack, float blastRadius)
+    {
+        this.attack = attack.Copy();
+        radius = blastRadius * radiusOfBlast;
+    }
+
+    // Looks only: tells the zone's shader when to light up (_LitAt, on the clock of its _Time), if it can.
+    public void LightUp()
+    {
+        var block = new MaterialPropertyBlock();
+        spriteRenderer.GetPropertyBlock(block);
+        block.SetFloat(LitAtId, Time.time);
+        spriteRenderer.SetPropertyBlock(block);
     }
 
     private void Update()

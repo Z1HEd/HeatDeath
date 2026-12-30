@@ -1,19 +1,24 @@
-// Nanites look (StatusVisual, over the hull): dark grey grain crawling over the ship in drifting patches, inside its
-// sprite. The grain is the Nanite Bombs' wave's (Custom/NaniteSwarm): metallic clumps, twitching speckle, each grain
-// shimmering on its own rhythm, and a few glints. Alpha-blended; the sprite alpha (StatusVisual's fade) fades it.
+// Nanites look (StatusVisual, over the hull): grain crawling over the ship in drifting patches, inside its sprite, one
+// nanite per pixel of it (Nanites.cginc). Grey on enemies, where they eat the hull. On the player's ship they repair it:
+// they follow what's missing (Follows), more of them the more is missing and none on a whole hull, and can be lit up
+// (Emergency Repair). Alpha-blended; the sprite alpha (StatusVisual's fade) fades it.
 Shader "Custom/StatusNanites"
 {
     Properties
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
-        _DarkColor ("Dark Grey", Color) = (0.11, 0.11, 0.12, 1)
-        _LightColor ("Light Grey", Color) = (0.36, 0.37, 0.39, 1)
+        _DarkColor ("Dark", Color) = (0.11, 0.11, 0.12, 1)
+        _LightColor ("Light", Color) = (0.36, 0.37, 0.39, 1)
+        _GlintColor ("Glint", Color) = (0.75, 0.77, 0.8, 1)
+        _Contrast ("Contrast", Range(0, 1)) = 1
         _Opacity ("Opacity", Range(0, 1)) = 0.85
-        _PixelsPerUnit ("Pixels Per Unit (0 = smooth)", Float) = 50
+        _PixelsPerUnit ("Pixels Per Unit", Float) = 50
         _Coverage ("Share Of The Hull Covered", Range(0, 1)) = 0.5
+        [Enum(Nothing, 0, Hull, 1, Shields, 2)] _Follows ("Follows What's Missing Of", Float) = 0
+        _MoreWhenEmpty ("Added To The Covered Share When All Of It Is Missing", Range(0, 1)) = 0
+        _LightUp ("How Lit They Are", Range(0, 1)) = 0
         _PatchScale ("Patches Per World Unit", Float) = 3
         _CrawlSpeed ("Crawl Speed", Float) = 0.6
-        _GlintColor ("Glint", Color) = (0.75, 0.77, 0.8, 1)
         _GrainScale ("Grain Clumps Per World Unit", Float) = 8
         _GrainDrift ("Grain Drift Speed", Float) = 1.5
         _ShimmerSpeed ("Grain Shimmer Speed", Float) = 8
@@ -21,6 +26,9 @@ Shader "Custom/StatusNanites"
         _TwitchRate ("Grain Twitches Per Second", Float) = 6
         _GlintShare ("Share Of Grains That Glint", Range(0, 0.2)) = 0.04
         _GlintSpeed ("Glint Flicker Speed", Float) = 12
+        [PerRendererData] _Seed ("Seed", Float) = 0
+        [PerRendererData] _HullShare ("Share Of The Hull Left", Float) = 1
+        [PerRendererData] _ShieldShare ("Share Of The Shields Left", Float) = 1
     }
 
     SubShader
@@ -38,27 +46,21 @@ Shader "Custom/StatusNanites"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
-            #include "Noise2D.cginc"
+            #include "Nanites.cginc"
 
             struct appdata_t { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 vertex : SV_POSITION; fixed4 color : COLOR; float2 uv : TEXCOORD0; float2 p : TEXCOORD1; };
 
             sampler2D _MainTex;
-            fixed4 _DarkColor;
-            fixed4 _LightColor;
             float _Opacity;
             float _PixelsPerUnit;
             float _Coverage;
+            float _Follows;
+            float _MoreWhenEmpty;
             float _PatchScale;
             float _CrawlSpeed;
-            fixed4 _GlintColor;
-            float _GrainScale;
-            float _GrainDrift;
-            float _ShimmerSpeed;
-            float _ShimmerAmount;
-            float _TwitchRate;
-            float _GlintShare;
-            float _GlintSpeed;
+            float _HullShare;
+            float _ShieldShare;
 
             v2f vert(appdata_t IN)
             {
@@ -66,39 +68,27 @@ Shader "Custom/StatusNanites"
                 OUT.vertex = UnityObjectToClipPos(IN.vertex);
                 OUT.color = IN.color;
                 OUT.uv = IN.uv;
-                // World units from the ship's centre, so the grain moves with it.
-                OUT.p = mul(unity_ObjectToWorld, IN.vertex).xy - unity_ObjectToWorld._m03_m13;
+                // The sprite's own units, so the nanites sit on its pixels, turn with it, and grow with a scaled ship.
+                OUT.p = IN.vertex.xy;
                 return OUT;
             }
 
             fixed4 frag(v2f IN) : SV_Target
             {
+                float2 id = naniteId(floor(IN.p * _PixelsPerUnit));
+                float t = naniteClock();
+
+                // How much is missing of what they follow; all of it when they follow nothing.
+                float missing = _Follows < 0.5 ? 1 : 1 - (_Follows < 1.5 ? _HullShare : _ShieldShare);
+
+                // Patches of them crawling over the hull. The last ones go as the last few percent come back.
+                float patches = fbm2(IN.p * _PatchScale + _Seed + float2(t, -t * 0.7) * _CrawlSpeed);
+                float covered = _Coverage + _MoreWhenEmpty * missing;
+                float keep = saturate((patches - (1 - covered)) * 4 + 0.5) * saturate(missing * 20);
+                float present = step(hash21(id + 5.5), keep);
+
+                float3 rgb = naniteColor(IN.p, id, naniteLit(id, 1));
                 float mask = tex2D(_MainTex, IN.uv).a;
-                float2 p = IN.p;
-                float2 pixel = floor(p * (_PixelsPerUnit > 0 ? _PixelsPerUnit : 50));
-                float t = _Time.y;
-
-                // Patches of grain crawling over the hull.
-                float patches = fbm2(p * _PatchScale + float2(t, -t * 0.7) * _CrawlSpeed);
-                float keep = saturate((patches - (1 - _Coverage)) * 4 + 0.5);
-
-                // The wave's grain: metallic clumps drifting, plus a speckle per pixel that twitches to a new value.
-                float clumps = fbm2(p * _GrainScale + float2(t, -t) * _GrainDrift);
-                float own = hash21(pixel);
-                float speckle = hash21(pixel + floor(t * _TwitchRate + own * 7.3) * 1.37);
-                float grain = saturate(clumps * 0.7 + speckle * 0.4);
-
-                // Each grain catches the light on its own rhythm.
-                float shimmer = 0.5 + 0.5 * sin(t * _ShimmerSpeed * (0.5 + own) + own * 40);
-                grain = saturate(grain * lerp(1, shimmer * 1.6, _ShimmerAmount));
-                float3 rgb = lerp(_DarkColor.rgb, _LightColor.rgb, grain);
-
-                // A few grains glint, each on its own flicker.
-                float glint = step(1 - _GlintShare, speckle)
-                            * step(0.5, frac(t * _GlintSpeed * (0.5 + hash21(pixel + 3.7)) + speckle * 10));
-                rgb = lerp(rgb, _GlintColor.rgb, glint);
-
-                float present = step(hash21(pixel + 5.5), keep);
                 return fixed4(rgb, present * mask * _Opacity * IN.color.a);
             }
             ENDCG

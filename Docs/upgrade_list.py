@@ -26,7 +26,8 @@ CONDITION_EVENTS = {"ShieldsDownCondition": "each time the ship's shields break"
                     "ShieldsUpCondition": "each time the ship's broken shields come back",
                     "AbilityActiveCondition": "on each use of the ability",
                     "KilledRecentlyCondition": "on each kill",
-                    "RammedCondition": "on each ram"}
+                    "RammedCondition": "on each ram",
+                    "LevelGainedCondition": "on each level the player gains"}
 # DamagedCondition.part (DamagedPart): what the hit took.
 DAMAGED_PARTS = ["shields or hull", "shields", "hull"]
 GUID = re.compile(r"guid: ([0-9a-f]{32})")
@@ -176,6 +177,14 @@ def describe_condition(condition, names):
         return f"on hits fired from {number(data['range'])}+ away"
     if kind == "HullBelowCondition":
         return f"while hull below {number(data['share']) * 100:g}%"
+    if kind == "ShieldsBelowCondition":
+        return f"while shields below {number(data['share']) * 100:g}%"
+    if kind == "ShieldsFullCondition":
+        return "while shields are full"
+    if kind == "RepairingCondition":
+        return f"while the module's steady repair {'stands still' if int(data.get('inverted', 0)) else 'is at work'}"
+    if kind == "AbilityRechargingCondition":
+        return "while the ability recharges"
     if kind == "KilledRecentlyCondition":
         return f"for {number(data['seconds'])} s after a kill"
     if kind in ("KillStreakCondition", "UnderFireCondition"):
@@ -318,12 +327,32 @@ def describe_effect(rid, refs, names):
             when = f"on each hit to the ship's {DAMAGED_PARTS[int(condition.get('data', {}).get('part', 0))]}"
         elif condition and mode == 2 and condition["type"] in CONDITION_EVENTS:
             when = CONDITION_EVENTS[condition["type"]]
+        elif condition and mode == 1 and condition["type"] == "AliveForCondition":
+            # A plain timer: from the start, or that long after the ship appears.
+            seconds = number(condition.get("data", {}).get("seconds", "5"))
+            when = f"from {seconds:g} s after the ship appears" if seconds else "all the time"
         elif condition:
             when = f"{when}, {describe_condition(condition, names)}"
         cooldown = number(data.get('cooldown', '10'))
-        every = f", every {cooldown:g} s" if cooldown > 0 else ""
+        # Fixed: Cooldown modifiers of its module don't reach it (TriggerEffect.fixedCooldown).
+        fixed = " (fixed)" if int(data.get("fixedCooldown", 0)) else ""
+        every = f", every {cooldown:g} s{fixed}" if cooldown > 0 else ""
+        interruption = refs.get(data.get("interruptedBy", {}).get("rid"))
         return join(f"trigger {when}{every}:", nested("effects"),
-                    f"(held {timed})" if timed else "")
+                    f"(held {timed})" if timed else "",
+                    f"(ended {describe_condition(interruption, names)})" if interruption else "")
+    if kind == "RammedShipEffect":
+        return f"hands the ship it rammed: {nested('effects')}"
+    if kind == "RecoverDamageEffect":
+        parts = [f"{number(data.get(f'{part}Percent', '0')):g}% of the damage {verb}"
+                 for part, verb in (("hull", "the hull takes"), ("shield", "the shields take"))
+                 if number(data.get(f"{part}Percent", "0"))]
+        return f"gives back {' and '.join(parts)}, over {number(data.get('seconds', '5')):g} s after each hit"
+    if kind == "StoredRepairEffect":
+        return (f"while the module's steady repair has nothing left to do, stores a repair of "
+                f"{number(data.get('perSecond', '1')):g}% of max hull per second, up to "
+                f"{number(data.get('maxStored', '10')):g}% (stacks raise this); used all at once below "
+                f"{number(data.get('usedBelow', '0.5')) * 100:g}% hull")
     if kind == "TargetPriorityEffect":
         # TargetPriority classes: the first decides, the next breaks its ties; Retarget switches to a better target.
         def priority(r):

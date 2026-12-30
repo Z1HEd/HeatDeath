@@ -97,9 +97,10 @@ public sealed class Attack
 
     // What lingering damage (damage over time, a hazard zone) ticks with: its stats as resolved for it, credited to
     // the module that handed it out, and to the weapon if it's one, so its kills count. Each tick deals a tick's share
-    // of the damage per second (DamageOverTimeEffect.TickInterval), which its carrier sets.
-    public static Attack ForTicks(HitterStats stats, ModuleBase module) =>
-        new Attack(stats, null, module.ModuleDefinition, module.Ship, module as WeaponModule,
+    // of the damage per second (DamageOverTimeEffect.TickInterval), which its carrier sets. A zone may also put effects
+    // on what it ticks on.
+    public static Attack ForTicks(HitterStats stats, ModuleBase module, HitEffects effects = null) =>
+        new Attack(stats, effects, module.ModuleDefinition, module.Ship, module as WeaponModule,
             module.transform.position, 1f) { DamageScale = DamageOverTimeEffect.TickInterval, Lingering = true };
 
     // A copy as it stands now, for something that carries it further.

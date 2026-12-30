@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Nanite Overdrive
   key: upgrade.repairnanites.overdrive
-  description: Repairs another 0.06% of max hull per second
+  description: Nanites repair 5% faster
   boundModule: {fileID: 11400000, guid: def20762336343a5bd29c98f73a41dc7, type: 2}
   role: 2
   evolutionPath: {fileID: 0}
   rarity: 0
   maxStacks: 1
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
+  bannedShips: []
   effects:
   - rid: 1000
   references:
@@ -33,13 +35,18 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 53
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        stat: 22
         statModifier:
-          Flat: 0.06
-          Percent: 0
+          Flat: 0
+          Percent: 5
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        - {fileID: 11400000, guid: f8b5c6a5d46a48469d559827b593b78d, type: 2}
+        trueDamage: 0

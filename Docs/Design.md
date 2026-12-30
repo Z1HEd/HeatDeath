@@ -97,7 +97,7 @@ Drafted, mostly passive, some with buffs that trigger on their own. The player n
 
 - **Armor Plating:** the hull module, with rams as one side of it. More hull and ramming damage, and upgrades that make a big hull worth more: it hardens under fire, takes the edge off huge hits, turns shields into hull, or drives the guns. Evolved, it rams harder (Ram Plating), deals the damage it takes back (Spiked Armor), or repairs itself when hit (Reactive Armor).
 - **Shield Capacitor:** more shields that recharge faster.
-- **Repair Nanites:** repairs the hull steadily, even under fire.
+- **Repair Nanites:** nanites repair the hull all the time, even under fire, and faster the more hurt it is. Evolved, they repair the shields instead (Shield Nanites), bring the ship back from the brink (Emergency Repair), or swarm over the enemies around it (Nanite Cloud).
 - **Salvage Processor:** more scrap, at the cost of a defensive slot.
 - **Phase Shroud:** more hull; when the hull is hit, the ship phases out briefly, untargetable and intangible.
 - **Berserker Core:** the kill-streak module, for builds that clear waves fast. A few quick kills start a rage: the ship and its guns glow red, its outline beating like a heart, faster as the rage runs out, and its weapons hit harder. Evolved, it lives off longer rages (Rampage) or off purple shields while it rages (Shielded Rage).

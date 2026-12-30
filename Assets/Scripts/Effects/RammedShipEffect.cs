@@ -40,6 +40,9 @@ public class RammedShipEffect : Effect
 
     private static bool CanReach(Ship target) => target != null && !target.IsDead && !target.BlocksControl;
 
+    public override bool IsAtLeastAsStrongAs(Effect other) =>
+        other is not RammedShipEffect o || AreAtLeastAsStrong(effects, o.effects);
+
     // Stacks and multipliers reach what it hands out, each by its own Stacking.
     protected override Effect Stacked(float times)
     {

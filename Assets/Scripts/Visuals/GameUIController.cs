@@ -30,6 +30,8 @@ public class GameUIController : MonoBehaviour
     private VisualElement healthFill;
     // The end of healthFill that delayed damage will take (Numbing Rage).
     private VisualElement healthWaiting;
+    // The stretch after healthFill that repairs already on their way will fill (Quick Patch, Spare Parts).
+    private VisualElement healthToCome;
     private VisualElement shieldFill;
     private Label healthText;
     private Label shieldText;
@@ -112,6 +114,7 @@ public class GameUIController : MonoBehaviour
         var root = uiDocument.rootVisualElement;
         healthFill = root.Q<VisualElement>("HealthFill");
         healthWaiting = root.Q<VisualElement>("HealthWaiting");
+        healthToCome = root.Q<VisualElement>("HealthToCome");
         shieldFill = root.Q<VisualElement>("ShieldFill");
         healthText = root.Q<Label>("HealthText");
         shieldText = root.Q<Label>("ShieldText");
@@ -218,6 +221,7 @@ public class GameUIController : MonoBehaviour
         // The shield bar flashes while the shields are offline (Disrupted).
         shieldFill.style.opacity = player.CoreModule.ShieldsOffline ? ShipCoreModule.OfflineShieldFlash : 1f;
         UpdateWaitingDamage();
+        UpdateHealthToCome();
     }
 
     // The hits still waiting to land on the hull (Numbing Rage), as a share of the hull that's left.
@@ -228,6 +232,20 @@ public class GameUIController : MonoBehaviour
             waiting += hit.Damage;
         float hull = player.CoreModule.CurrentHealth;
         healthWaiting.style.width = Length.Percent(hull > 0f ? Mathf.Clamp01(waiting / hull) * 100f : 0f);
+    }
+
+    // The hull that hits still give back (Quick Patch) and the repair that's stored (Spare Parts), in percent of the
+    // max like the bar.
+    private void UpdateHealthToCome()
+    {
+        float toCome = 0f;
+        foreach (RecoverDamageEffect patch in player.EffectManager.Running<RecoverDamageEffect>())
+            toCome += patch.HullToCome;
+        foreach (StoredRepairEffect store in player.EffectManager.Running<StoredRepairEffect>())
+            toCome += store.Stored;
+        float hull = player.CoreModule.HealthFraction * 100f;
+        healthToCome.style.left = Length.Percent(hull);
+        healthToCome.style.width = Length.Percent(Mathf.Min(toCome, 100f - hull));
     }
 
     private void PauseUnpause()
