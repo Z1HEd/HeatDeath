@@ -14,10 +14,13 @@ public readonly struct DamageTaken
     public readonly bool ShieldsBroken;
     // This hit took the hull to 0.
     public readonly bool Killed;
+    // A tick of damage over time or a hazard zone, not a hit.
+    public readonly bool Lingering;
     // The attacker's prefab name, for statistics; readable even once it's destroyed.
     public string AttackerKind => (object)Attacker != null ? Attacker.Kind : null;
 
-    public DamageTaken(ModuleDefinition source, Ship attacker, float shields, float hull, bool shieldsBroken, bool killed)
+    public DamageTaken(ModuleDefinition source, Ship attacker, float shields, float hull, bool shieldsBroken, bool killed,
+        bool lingering)
     {
         Source = source;
         Attacker = attacker;
@@ -25,6 +28,7 @@ public readonly struct DamageTaken
         Hull = hull;
         ShieldsBroken = shieldsBroken;
         Killed = killed;
+        Lingering = lingering;
     }
 }
 
@@ -90,17 +94,14 @@ public class ShipCoreModule : ModuleBase
     [SerializeField] private ScalarStat shieldDamageTaken = new ScalarStat(StatType.ShieldDamageTaken, 1f, 0f);
     [Tooltip("Multiplies the damage the hull takes, the same way.")]
     [SerializeField] private ScalarStat hullDamageTaken = new ScalarStat(StatType.HullDamageTaken, 1f, 0f);
-    [Tooltip("Percent of the hull damage each hit takes that's dealt back to its attacker.")]
-    [SerializeField] private ScalarStat hullDamageReflection = new ScalarStat(StatType.HullDamageReflection, 0f, 0f);
-    [Tooltip("Percent of the shield damage each hit takes that's dealt back to its attacker.")]
-    [SerializeField] private ScalarStat shieldDamageReflection = new ScalarStat(StatType.ShieldDamageReflection, 0f, 0f);
     [Tooltip("Percent of the damage this ship's hits deal (shields and hull) that it repairs as hull. Upgrades pick " +
              "which hits with a hit condition: a ShipCore source tag for rams and clinches.")]
     [SerializeField] private ScalarStat lifesteal = new ScalarStat(StatType.Lifesteal, 0f, 0f);
     [Tooltip("The same as Lifesteal, recharging shields instead (Shield Siphon).")]
     [SerializeField] private ScalarStat shieldLifesteal = new ScalarStat(StatType.ShieldLifesteal, 0f, 0f);
-    [Tooltip("Percent less knockback from every push (Flat 50 = half). 100 or more ignores knockback.")]
-    [SerializeField] private ScalarStat knockbackResistance = new ScalarStat(StatType.KnockbackResistance, 0f, 0f);
+    [Tooltip("The share of every push that reaches the ship: 0.4 on a heavy ship, 0 ignores knockback. Upgrades lower " +
+             "it by a percent, which multiplies with the ship's own share, like every damage reduction.")]
+    [SerializeField] private ScalarStat knockbackTaken = new ScalarStat(StatType.KnockbackTaken, 1f, 0f);
     [Tooltip("Multiplies all scrap the player gains. Unused on enemies.")]
     [SerializeField] private ScalarStat xpGain = new ScalarStat(StatType.XPGain, 1f, 0f);
     [Tooltip("Raises the weights of Rare and rarer upgrades in drafts, in percent. Unused on enemies.")]
@@ -185,7 +186,7 @@ public class ShipCoreModule : ModuleBase
         }
     }
     // The share of each push that still reaches the ship.
-    public float KnockbackTaken => Mathf.Clamp01(1f - knockbackResistance / 100f);
+    public float KnockbackTaken => knockbackTaken;
     public float XPGain => xpGain;
     public float UpgradeLuck => upgradeLuck;
     public bool IsFull => health.CurrentValue >= health.MaxValue && shields.CurrentValue >= shields.MaxValue;
@@ -297,19 +298,15 @@ public class ShipCoreModule : ModuleBase
 
         var taken = new DamageTaken(attack.Source, attack.Attacker, shieldsBefore - shields.CurrentValue,
             hullTaken, hadShields && shieldsGone,
-            healthBefore > 0f && health.CurrentValue <= 0f);
+            healthBefore > 0f && health.CurrentValue <= 0f, attack.Lingering);
         if (taken.Shields > 0f || taken.Hull > 0f)
         {
             if (!attack.Lingering)
                 lastDamageTime = Time.time;
             OnDamageTaken?.Invoke(taken);
             OnAnyDamageTaken?.Invoke(ship, taken);
-            // Only hits are reflected, not ticks of lingering damage (user, 2026-12-28).
-            if (!attack.Lingering)
-                Reflect(taken);
-            // Reflected damage doesn't feed the reflecting ship's lifesteal.
             Ship attacker = attack.Attacker;
-            if (!reflecting && attacker != null && attacker != ship && !attacker.IsDead && attacker.CoreModule != null)
+            if (attacker != null && attacker != ship && !attacker.IsDead && attacker.CoreModule != null)
                 attacker.CoreModule.Leech(attack, ship, taken);
         }
         OnHPShieldsChanged?.Invoke();
@@ -336,24 +333,6 @@ public class ShipCoreModule : ModuleBase
         health.AddCurrent(toHull);
         shields.AddCurrent(toShields);
         OnHPShieldsChanged?.Invoke();
-    }
-
-    // Set while a reflected hit lands, so two reflecting ships don't send damage back and forth.
-    private static bool reflecting;
-
-    // Deals the reflected shares of a hit back to its attacker as true damage (user): no modifier changes it, not the
-    // attacker's damage taken or resistances. No knockback.
-    private void Reflect(in DamageTaken taken)
-    {
-        float amount = taken.Hull * hullDamageReflection / 100f + taken.Shields * shieldDamageReflection / 100f;
-        Ship attacker = taken.Attacker;
-        if (reflecting || amount <= 0f || attacker == null || attacker == ship || attacker.IsDead)
-            return;
-
-        Vector2 from = transform.position;
-        reflecting = true;
-        try { attacker.TakeHit(Attack.TrueDamage(amount, ModuleDefinition, ship, from)); }
-        finally { reflecting = false; }
     }
 
     private void HideShield()
@@ -439,9 +418,7 @@ public class ShipCoreModule : ModuleBase
         stats.Add(damageTakenMultiplier);
         stats.Add(shieldDamageTaken);
         stats.Add(hullDamageTaken);
-        stats.Add(hullDamageReflection);
-        stats.Add(shieldDamageReflection);
-        stats.Add(knockbackResistance);
+        stats.Add(knockbackTaken);
         stats.Add(lifesteal);
         stats.Add(shieldLifesteal);
         stats.Add(xpGain);

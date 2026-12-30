@@ -10,16 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: BlastPlating
+  m_Name: HungryPlating
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Blast Plating
-  key: upgrade.armorplating.blastplating
-  description: 12% less damage from explosive weapons
+  displayName: Hungry Plating
+  key: upgrade.armorplating.hungryplating
+  description: Rams and clinches repair 5%/stack of the damage they deal
   boundModule: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
-  role: 0
+  role: 3
   evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  rarity: 0
+  maxStacks: 6
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,11 +34,11 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 32
+        stacking: 0
+        stat: 63
         statModifier:
-          Flat: 0
-          Percent: -12
+          Flat: 5
+          Percent: 0
         perLevel:
           Flat: 0
           Percent: 0
@@ -49,4 +50,4 @@ MonoBehaviour:
       type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
       data:
         tags:
-        - {fileID: 11400000, guid: 65c2c2d09c4c8984097657f3721a900c, type: 2}
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}

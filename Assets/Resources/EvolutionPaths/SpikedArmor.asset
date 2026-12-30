@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: SpikedArmor
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Spiked Armor
-  description: +220 max hull. Enemies that hit the hull take 40% of that damage back.
+  description: +220 max hull. 25% of the damage your hull takes is dealt back to the attacker. Doesn't work
+    while invincible.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 3adce1a0de6a4d46ba763099f3b4ef6e, type: 3}

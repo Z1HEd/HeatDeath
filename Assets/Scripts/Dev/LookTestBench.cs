@@ -7,9 +7,9 @@ using UnityEngine.InputSystem;
 // VisualEffect with the look being tested; a tap or click switches them off and on, to see the look fade out and in.
 // With a player ship, it also spawns that ship carrying the listed weapons and ship modules and following the pointer as
 // in a run, so shots can be seen hitting, and the same tap switches its upgrades off and on, to compare, or sets off
-// what happens at the end of its ability (Tap Ends Ability). The ships hold still (their pilots and weapons are off),
-// and one destroyed comes back after a moment. Every new look or shader gets a scene with one in
-// Assets/Scenes/LookTests (CLAUDE.md).
+// what happens at the end of its ability (Tap Ends Ability) or a blast at the ship (Tap Effects). The ships hold still
+// (their pilots and weapons are off), a pushed one flies back to its place, and one destroyed comes back after a moment.
+// Every new look or shader gets a scene with one in Assets/Scenes/LookTests (CLAUDE.md).
 public class LookTestBench : MonoBehaviour
 {
     [Tooltip("Ship prefabs to show, in rows of Columns, left to right and top to bottom.")]
@@ -37,6 +37,12 @@ public class LookTestBench : MonoBehaviour
     [SerializeField] private bool tapEndsAbility;
     [Tooltip("Damage the player ship takes in between, for an ability that blocks it and gives it back (Payback).")]
     [SerializeField, Min(0f)] private float damageDuringAbility;
+    [Tooltip("What the player ship is handed at each tap, as from its core: a blast to look at (Blowback). A tap then " +
+             "switches nothing.")]
+    [SerializeReference, SubclassSelector] private List<Effect> tapEffects = new();
+
+    // How fast a pushed ship flies back, in units per second.
+    private const float ReturnSpeed = 2f;
 
     private EffectManager playerShip;
     private EffectManager[] spawned;
@@ -69,6 +75,8 @@ public class LookTestBench : MonoBehaviour
         {
             if (tapEndsAbility)
                 EndAbility();
+            else if (tapEffects.Count > 0)
+                HandOutTapEffects();
             else
                 SwitchEffects();
         }
@@ -84,6 +92,19 @@ public class LookTestBench : MonoBehaviour
         }
     }
 
+    // A ship that was pushed goes back once the push has faded, so the next blast finds it in the same place.
+    private void FixedUpdate()
+    {
+        for (int i = 0; i < spawned.Length; i++)
+        {
+            if (spawned[i] == null || spawned[i].GetComponent<Ship>().KnockbackVelocity.magnitude > 0.2f)
+                continue;
+            var body = spawned[i].GetComponent<Rigidbody2D>();
+            if (body.position != PlaceOf(i))
+                body.position = Vector2.MoveTowards(body.position, PlaceOf(i), ReturnSpeed * Time.fixedDeltaTime);
+        }
+    }
+
     // What's on now and what a tap does: a click just to focus the game switches things off too, which looks like a bug
     // when nothing says so (user, 2026-12-30: "rage test scene shows only the base rage effect").
     private void OnGUI()
@@ -92,6 +113,7 @@ public class LookTestBench : MonoBehaviour
         string what = names != "" ? names : "The look";
         GUI.Label(new Rect(10f, 10f, Screen.width - 20f, 80f),
             tapEndsAbility ? "Tap: use the ability and end it at once"
+                : tapEffects.Count > 0 ? "Tap: set it off"
                 : effectsOn ? $"ON: {what}. Tap to switch off." : $"OFF: {what}. Tap to switch on.",
             new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true });
     }
@@ -122,12 +144,23 @@ public class LookTestBench : MonoBehaviour
         ability.Deactivate();
     }
 
-    private void Spawn(int index)
+    private void HandOutTapEffects()
+    {
+        if (playerShip != null)
+            playerShip.SetEffects(tapEffects, playerShip.GetComponent<Ship>().CoreModule.EmitEffects(tapEffects));
+    }
+
+    private Vector2 PlaceOf(int index)
     {
         int rows = Mathf.CeilToInt(ships.Count / (float)columns);
         int row = index / columns, column = index % columns;
         var offset = new Vector2((column - (columns - 1) / 2f) * spacing.x, ((rows - 1) / 2f - row) * spacing.y);
-        GameObject ship = Instantiate(ships[index], (Vector2)transform.position + offset, Quaternion.identity);
+        return (Vector2)transform.position + offset;
+    }
+
+    private void Spawn(int index)
+    {
+        GameObject ship = Instantiate(ships[index], PlaceOf(index), Quaternion.identity);
 
         // Held still: a pilot would chase the player ship, and weapons would fire at it. A module joins its ship in its
         // Start, which a switched-off weapon never runs, so the ship takes its modules now: looks on the weapons find

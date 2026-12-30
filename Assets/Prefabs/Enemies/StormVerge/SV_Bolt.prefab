@@ -5444,9 +5444,9 @@ MonoBehaviour:
     currentValue: 0
     baseValue: 0
     minValue: 0
-  knockbackResistance:
+  knockbackTaken:
     currentValue: 0
-    baseValue: 20
+    baseValue: 0.8
     minValue: 0
   xpGain:
     currentValue: 0

@@ -212,6 +212,10 @@ def describe_condition(condition, names):
         return "per 100 active shields of the target (a percent of them)"
     if kind == "AttackerMaxHullCondition":
         return "per 100 max hull of the attacker (a percent of it)"
+    if kind == "AttackerHullMissingCondition":
+        return "times the share of hull the attacker is missing"
+    if kind == "OversizedHitCondition":
+        return f"on the part of a hit above {number(data.get('share', '0.25')) * 100:g}% of the ship's max hull"
     if kind == "AttackerShieldsCondition":
         return "per 100 active shields of the attacker as it fires (a percent of them)"
     if kind == "AttackerRammingCondition":
@@ -333,6 +337,19 @@ def describe_effect(rid, refs, names):
                     f"{shields:g}% of max shields" if shields else "")
     if kind == "RecoilEffect":
         return f"kicks the ship back at {number(data.get('speed', '6')):g} units per second"
+    if kind == "ReflectDamageEffect":
+        # Each hit's damage to the hull, to the shields, and the ship's own max hull per hit on the hull.
+        parts = [f"{number(data.get(key, '0')):g}% of {what}"
+                 for key, what in (("hullPercent", "the damage the hull takes"),
+                                   ("shieldPercent", "the damage the shields take"),
+                                   ("maxHullPercent", "the ship's max hull for each hit on the hull"))
+                 if number(data.get(key, "0"))]
+        return join("deals back", " and ".join(parts), "as true damage", timed)
+    if kind == "ShieldsToHullEffect":
+        return (f"max hull grows by {number(data.get('percent', '150')):g}% of max shields; shields stay empty, and what "
+                f"recharges them repairs the hull")
+    if kind == "RamThroughEffect":
+        return "enemies its rams destroy don't slow the ship"
     if kind == "ActivateAbilityEffect":
         return "starts the ability, even while it recharges"
     if kind == "StartBuffEffect":

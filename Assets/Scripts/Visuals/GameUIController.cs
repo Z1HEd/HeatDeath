@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public class GameUIController : MonoBehaviour
 {
@@ -520,7 +521,9 @@ public class GameUIController : MonoBehaviour
     private void UpdateShieldBar()
     {
         float currentShields = player.CoreModule.CurrentShields;
-        float maxShields = player.CoreModule.CurrentMaxShields;
+        // Shields turned into hull show as none, like a ship's without any.
+        bool scrapped = player.EffectManager.Running<ShieldsToHullEffect>().Any();
+        float maxShields = scrapped ? 0f : player.CoreModule.CurrentMaxShields;
 
         float fillPercent = maxShields > 0 ? currentShields / maxShields : 0;
         shieldFill.style.width = Length.Percent(Mathf.Clamp01(fillPercent) * 100f);

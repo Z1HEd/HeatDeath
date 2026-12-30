@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22437e67ea2c4ba8aa83d263cd0b8fb9, type: 3}
-  m_Name: Unstoppable
+  m_Name: ShieldedRage
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
-  displayName: Unstoppable
+  displayName: Shielded Rage
   description: "+75 max shields. During the rage, weapons deal 40% more damage and shields turn purple, blocking debuffs."
   evolvedPrefab: {fileID: 1100000000000000001, guid: a73c45d20c6d4640bd4a7efcfe250999, type: 3}

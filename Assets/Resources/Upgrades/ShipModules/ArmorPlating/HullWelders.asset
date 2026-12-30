@@ -10,16 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: CombatPlating
+  m_Name: HullWelders
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Combat Plating
-  key: upgrade.core.combatplating
-  description: While shields are down, the hull takes 10% less damage
-  boundModule: {fileID: 11400000, guid: f4b1836a0ae68c6498413a6f2ec0caef, type: 2}
+  displayName: Hull Welders
+  key: upgrade.armorplating.hullwelders
+  description: After 3 s without damage, repairs 1%/stack of max hull per second
+  boundModule: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  rarity: 0
+  maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: 897fb1b51af047caa5f969701684cce8, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,18 +34,13 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 57
+        stacking: 0
+        stat: 68
         statModifier:
-          Flat: 0
-          Percent: -10
+          Flat: 0.5
+          Percent: 0
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
-        condition:
-          rid: 1001
-    - rid: 1001
-      type: {class: ShieldsDownCondition, ns: , asm: Assembly-CSharp}
-      data:

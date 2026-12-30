@@ -40,19 +40,13 @@ MonoBehaviour:
         effects:
         - rid: 1001
     - rid: 1001
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ReflectDamageEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
         stacking: 0
-        stat: 59
-        statModifier:
-          Flat: 20
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        hullPercent: 0
+        shieldPercent: 20
+        maxHullPercent: 0

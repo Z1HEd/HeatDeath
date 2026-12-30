@@ -5589,9 +5589,9 @@ MonoBehaviour:
   invincibility:
     currentValue: 0
     baseValue: 0
-  knockbackResistance:
+  knockbackTaken:
     currentValue: 0
-    baseValue: 10
+    baseValue: 0.9
     minValue: 0
   ramming:
     damage:

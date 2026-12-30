@@ -69,19 +69,13 @@ MonoBehaviour:
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
     - rid: 1002
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ReflectDamageEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 58
-        statModifier:
-          Flat: 40
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        stacking: 0
+        hullPercent: 25
+        shieldPercent: 0
+        maxHullPercent: 0

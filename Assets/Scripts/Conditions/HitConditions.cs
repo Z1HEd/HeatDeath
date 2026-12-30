@@ -206,6 +206,23 @@ public class EnemiesNearTargetCondition : HitCondition
         RangeDetector.HittablesAround(target.transform.position, radius, enemies).Count);
 }
 
+// Counts for the part of a hit that's above a share of the target's max hull: nothing for a hit up to that share, a half
+// for one twice as big. On Hull Damage Taken, -25% takes a quarter off that part and leaves the rest (Layered Armor).
+// The hit counts as it was dealt to a hull, before the target's shields and reductions; its true damage doesn't.
+[Serializable]
+public class OversizedHitCondition : HitCondition
+{
+    [SerializeField, Range(0f, 1f)] private float share = 0.25f;
+
+    public override float Amount(Attack attack, IHittable target)
+    {
+        float dealt = attack.Stats.Damage.For(attack, target, out _) * attack.Stats.HullDamage.For(attack, target)
+                      * attack.DamageScale;
+        float limit = target.MaxHull * share;
+        return dealt > limit ? 1f - limit / dealt : 0f;
+    }
+}
+
 // A percent of the target's max hull.
 [Serializable]
 public class TargetMaxHullCondition : HitCondition
@@ -240,6 +257,14 @@ public class OriginMaxHullCondition : ShotCondition
 public class AttackerMaxHullCondition : ShotCondition
 {
     public override float Amount(Attack attack) => attack.Attacker != null ? attack.Attacker.MaxHull / 100f : 0f;
+}
+
+// Counts for the share of hull the attacking ship is missing: fully close to 0 hull, not at all at full hull (Jagged
+// Edges). Nothing once the attacker is gone.
+[Serializable]
+public class AttackerHullMissingCondition : ShotCondition
+{
+    public override float Amount(Attack attack) => attack.Attacker != null ? 1f - attack.Attacker.HullShare : 0f;
 }
 
 // A percent of the active shields the attacking ship has as it fires (Shield Fuel). Nothing once the attacker is gone.

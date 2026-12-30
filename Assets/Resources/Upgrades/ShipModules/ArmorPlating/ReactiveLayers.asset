@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Reactive Layers
   key: upgrade.armorplating.reactivelayers
-  description: During the repair, repairs another 1% of max hull per second
+  description: During the repair, repairs another 1%/stack of max hull per second
   boundModule: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 8627efa8864a402e922bbc9e61d2d352, type: 2}

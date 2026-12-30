@@ -5155,8 +5155,8 @@ MonoBehaviour:
         isDebuff: 1
         stat: 62
         statModifier:
-          Flat: 60
-          Percent: 0
+          Flat: 0
+          Percent: -60
         perLevel:
           Flat: 0
           Percent: 0
@@ -5309,8 +5309,8 @@ MonoBehaviour:
         isDebuff: 1
         stat: 62
         statModifier:
-          Flat: 100
-          Percent: 0
+          Flat: 0
+          Percent: -100
         perLevel:
           Flat: 0
           Percent: 0

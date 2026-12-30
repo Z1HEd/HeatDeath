@@ -41,8 +41,8 @@ public class DelayedDamageEffect : Effect
         duration = new ResourceStat(StatType.Duration, seconds, 0f);
     }
 
-    // What it would take from the hull right now, for the hull bar. Without reductions that depend on the hit (Blast
-    // Plating), which count when it lands.
+    // What it would take from the hull right now, for the hull bar. Without reductions that depend on the hit (Layered
+    // Armor), which count when it lands.
     public float Damage
     {
         get

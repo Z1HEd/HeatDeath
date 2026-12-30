@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Leech Plating
   key: upgrade.armorplating.leechplating
-  description: Rams and clinches repair 6% of the damage they deal
+  description: Rams and clinches repair 5%/stack of the damage they deal
   boundModule: {fileID: 11400000, guid: e243e6385d6b46dc86aed3cb54125a5f, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
-  rarity: 1
-  maxStacks: 3
+  rarity: 0
+  maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: 7891955220e84964ac11c2139a7fa40d, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,10 +34,10 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         stat: 63
         statModifier:
-          Flat: 6
+          Flat: 5
           Percent: 0
         perLevel:
           Flat: 0
