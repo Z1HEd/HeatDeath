@@ -100,7 +100,7 @@ Drafted, mostly passive, some with buffs that trigger on their own. The player n
 - **Repair Nanites:** repairs the hull steadily, even under fire.
 - **Salvage Processor:** more scrap, at the cost of a defensive slot.
 - **Phase Shroud:** more hull; when the hull is hit, the ship phases out briefly, untargetable and intangible.
-- **Berserker Core:** more shields; a kill streak makes the weapons fire faster for a while.
+- **Berserker Core:** the kill-streak module, for builds that clear waves fast. A few quick kills start a rage: the ship and its guns glow red, its outline beating like a heart, faster as the rage runs out, and its weapons hit harder. Evolved, it lives off longer rages (Rampage) or off purple shields while it rages (Unstoppable).
 - **Chain Grappler:** the ram build's module. Harder rams, and a ram flings a chain at the enemy every few seconds: loops of chain wind around it one after another and snap tight across the hull, locking it in place for a moment, so the ship can get away or line up the next ram.
 
 **Ideas for active modules** (from the first draft, not player modules: candidates for enemy abilities or triggered ship-module buffs):

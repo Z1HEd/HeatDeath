@@ -1,5 +1,5 @@
-// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 34, 36, 37, 40-42, 45, 48-50, 69,
-// 70, 72, 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
+// Serialized as numbers, so never renumber them. Free numbers, of stats F2 removed: 36, 37, 40-42, 45, 48-50, 69, 70,
+// 72, 73. Reuse one only once no asset holds it (search the assets for "stat: <number>").
 public enum StatType
 {
     None = 0,
@@ -21,6 +21,7 @@ public enum StatType
     ProjectileSpread = 14,
     CanAim = 15,
     ProjectilePiercing = 16,
+    // How long something the module makes or counts lasts: a laser's beam, an orb, a kill in its streak (Long Streak).
     Lifetime = 17,
     ShieldDamageMultiplier = 18,
     HPDamageMultiplier = 19,
@@ -38,6 +39,8 @@ public enum StatType
     HardenedShields = 31,
     DamageTakenMultiplier = 32,
     ChainTargets = 33,
+    // How many events a module's trigger waits for (StreakCondition: a rage's kills).
+    TriggerCount = 34,
     // Percent of the damage this ship's hits deal that recharges its shields (Shield Siphon); Lifesteal repairs hull.
     ShieldLifesteal = 35,
     // A weapon's shots and blasts also hit enemy shots, destroying them (Flak).

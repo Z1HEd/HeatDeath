@@ -16,7 +16,7 @@ public class TimedEffectAbility : AbilityModule
     [SubclassSelector]
     protected List<Effect> baseEffects = new();
     private bool isActive = false;
-    // Seconds added while it's active (Extend). They run before the rest of its duration, so its bar holds still.
+    // Seconds added while it's active (ExtendBuff). They run before the rest of its duration, so its bar holds still.
     private float extraTime;
     public override bool IsActivatable => !isActive && cooldown.CurrentValue == 0f;
     public override bool IsActive => isActive;
@@ -61,7 +61,7 @@ public class TimedEffectAbility : AbilityModule
         Activate();
     }
 
-    public override void Extend(float seconds)
+    public override void ExtendBuff(float seconds)
     {
         if (isActive)
             extraTime += seconds;

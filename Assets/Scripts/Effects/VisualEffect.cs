@@ -9,5 +9,5 @@ public class VisualEffect : Effect
 {
     [SerializeField] private StatusVisual prefab;
 
-    public override void ApplyToAppearance(ShipAppearance appearance) => appearance.Show(prefab);
+    public override void ApplyToAppearance(ShipAppearance appearance) => appearance.Show(prefab, this);
 }

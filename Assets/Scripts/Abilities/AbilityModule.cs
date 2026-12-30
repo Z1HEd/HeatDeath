@@ -23,8 +23,7 @@ public abstract class AbilityModule : ModuleBase
     public virtual void Deactivate() {}
     // Starts it even while it recharges (a cheat death). Abilities without a cooldown of their own just activate.
     public virtual void ForceActivate() => Activate();
-    // Makes it last this many seconds longer while it's active. Abilities without a duration ignore it.
-    public virtual void Extend(float seconds) {}
+    public override void StartBuff() => Activate();
     // Sets the share of the cooldown left, for a ship rebuilt from another (core evolution). Abilities without a
     // cooldown of their own ignore it.
     public virtual void SetCooldownLeft(float share) {}

@@ -46,7 +46,9 @@
             <ui:Label name="ShieldText" text="100/100" class="bar-text" style="font-size: 20px; -unity-paragraph-spacing: 0; height: auto; top: 0; left: 0; -unity-text-align: middle-center; width: auto; min-width: auto; max-width: none; right: 0; bottom: 0; padding-bottom: 0; padding-top: 0;"/>
         </ui:VisualElement>
         <ui:VisualElement name="HPBar" class="bar-background" style="height: 40px;">
-            <ui:VisualElement name="HealthFill" class="bar-fill health-bar" style="height: 100%; -unity-text-outline-width: 0; width: 50%; align-items: stretch; align-self: flex-start;"/>
+            <ui:VisualElement name="HealthFill" class="bar-fill health-bar" style="height: 100%; -unity-text-outline-width: 0; width: 50%; align-items: stretch; align-self: flex-start;">
+                <ui:VisualElement name="HealthWaiting" class="waiting-damage"/>
+            </ui:VisualElement>
             <ui:Label name="HealthText" text="100/100" class="bar-text" style="height: auto; width: auto; font-size: 20px; top: 0; -unity-text-align: middle-center; left: 0; flex-grow: 0; -unity-text-outline-width: 0; right: 0; bottom: 0; padding-top: 0; padding-bottom: 0;"/>
         </ui:VisualElement>
     </ui:VisualElement>

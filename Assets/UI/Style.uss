@@ -56,6 +56,16 @@
     background-color: rgb(204, 41, 41);
 }
 
+/* The end of the hull bar that delayed damage will take. */
+.waiting-damage {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background-color: rgb(96, 12, 18);
+}
+
 .shield-bar {
     background-color: rgb(41, 128, 204);
 }

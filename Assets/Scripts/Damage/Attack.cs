@@ -43,6 +43,8 @@ public sealed class Attack
     // isn't a hit (Ship.TakeHit), comes from nowhere (PositionCondition), and a hit block (Backlash) lets it through
     // without being used up.
     public bool Lingering;
+    // A hit whose damage waited and lands now (Later): hit blocks let it through, and it never waits again.
+    public bool Delayed { get; private set; }
     // Whether it also hits the other side's shots, destroying them (ProjectileDestructible; Flak), set when it's made.
     public bool HitsShots;
 
@@ -106,6 +108,15 @@ public sealed class Attack
         {
             FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale,
             Lingering = Lingering, HitsShots = HitsShots
+        };
+
+    // The damage of this hit, for landing later (DelayDamageEffect): past shields, and without its on-hit effects, which
+    // land with the hit itself.
+    public Attack Later() => new Attack(Stats.PastShields(), null, Source, Attacker, Weapon, FlownFrom, FiredSpeed,
+        FiredRange, Origin)
+        {
+            FlownBefore = FlownBefore, From = From, EnemiesHit = EnemiesHit, DamageScale = DamageScale,
+            Lingering = Lingering, Delayed = true
         };
 
     // The same attack fired again from elsewhere, with nothing hit or flown yet: Shock Field's blast from the ship.

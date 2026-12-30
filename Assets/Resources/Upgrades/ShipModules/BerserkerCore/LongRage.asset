@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Long Rage
   key: upgrade.berserkercore.longrage
-  description: The rage lasts 12% longer
+  description: The rage lasts 15%/stack longer
   boundModule: {fileID: 11400000, guid: c4c1407ce1744159a3459f96892d2867, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 0
   maxStacks: 4
+  evolvedForm: {fileID: 11400000, guid: c954719340b0449595b07480489f2dc4, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,11 +34,11 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         stat: 24
         statModifier:
           Flat: 0
-          Percent: 12
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0

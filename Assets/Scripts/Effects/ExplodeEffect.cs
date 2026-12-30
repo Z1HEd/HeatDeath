@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Instant: a blast around the ship, hitting the enemies it reaches (Thunder's EMP, Shield Burst). The module that hands
@@ -27,8 +28,8 @@ public class ExplodeEffect : Effect
              "upgrades add to the lock. Each effect's Stacking picks what it scales, so the lock stays whole. 0 leaves " +
              "them all out (Arc Burst chains nobody).")]
     [SerializeField, Range(0f, 1f)] private float grantedShare = 1f;
-    [Tooltip("Optional. Flung from the ship to each target the blast hits, unless its purple shields blocked the " +
-             "hit's effects (Chain Field's chains).")]
+    [Tooltip("Optional. Flung from the ship to each target the blast hits (Payback's streams). With on-hit effects it " +
+             "shows them, so it skips a target whose purple shields blocked them (Chain Field's chains).")]
     [SerializeField] private LinkLine hitLook;
 
     [NonSerialized] private ModuleBase module;
@@ -66,30 +67,26 @@ public class ExplodeEffect : Effect
             module.ModuleDefinition, module.Ship, null, at, 1f, ship);
     }
 
-    // By its own bonuses, so EffectManager.SetEffects replaces an upgrade's copy when its stacks change.
-    public override bool IsAtLeastAsStrongAs(Effect other)
-    {
-        if (other is not ExplodeEffect o || o.builtInEffects.Count != builtInEffects.Count)
-            return true;
-        for (int i = 0; i < builtInEffects.Count; i++)
-            if (builtInEffects[i] != null && !builtInEffects[i].IsAtLeastAsStrongAs(o.builtInEffects[i]))
-                return false;
-        return true;
-    }
+    // By its own bonuses, then its on-hit effects, so EffectManager.SetEffects replaces an upgrade's copy when its
+    // stacks change.
+    public override bool IsAtLeastAsStrongAs(Effect other) =>
+        other is not ExplodeEffect o || (AreAtLeastAsStrong(builtInEffects, o.builtInEffects)
+                                         && AreAtLeastAsStrong(hitEffects, o.hitEffects));
 
-    // Stacks scale its own bonuses; the numbers in its Hitter Stats stay (Thunder's EMP).
+    // Stacks scale its own bonuses, and reach its on-hit effects, each by its own Stacking (War Cry's jam lasts longer).
+    // The numbers in its Hitter Stats stay (Thunder's EMP).
     protected override Effect Stacked(float times)
     {
         var copy = (ExplodeEffect)base.Stacked(times);
-        copy.builtInEffects = new List<StatModifierEffect>(builtInEffects.Count);
-        foreach (StatModifierEffect bonus in builtInEffects)
-            copy.builtInEffects.Add((StatModifierEffect)bonus?.Copy(StrengthTimes(times)));
+        copy.builtInEffects = builtInEffects.Where(e => e != null)
+            .Select(e => (StatModifierEffect)e.Copy(StrengthTimes(times))).ToList();
+        copy.hitEffects = hitEffects.Where(e => e != null).Select(e => e.Copy(times)).ToList();
         return copy;
     }
 
     private void FlingTo(Ship from, IHittable target)
     {
-        if (from == null || target.BlocksControl)
+        if (from == null || (hitEffects.Count > 0 && target.BlocksControl))
             return;
         UnityEngine.Object.Instantiate(hitLook).Launch(from.transform, target.transform);
     }

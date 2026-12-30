@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Rampage
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Rampage
-  description: +150 max shields. The rage lasts 6 s and also raises damage by 25% and speed by 25%, on top of 50% faster fire.
+  description: "+50 max shields. During the rage, weapons deal 40% more damage, and each kill makes it last 0.5 s longer."
   evolvedPrefab: {fileID: 1100000000000000001, guid: 8da9bc8f31a249ffaf83929d21fb79cd, type: 3}

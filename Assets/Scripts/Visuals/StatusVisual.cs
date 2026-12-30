@@ -4,14 +4,17 @@ using UnityEngine;
 // A look shown on a ship while a VisualEffect with this prefab is on it: a stun's sparks, a slow's streaks.
 // ShipAppearance keeps one instance per prefab as a child of the ship and calls End once no effect shows it. It draws
 // its material on sprites placed where the look belongs, fades in, and after End fades out and removes itself. Its
-// shader gets the fade as the sprite's alpha and the ship's velocity as _Velocity. Other components on the prefab
-// (ThrusterCut, HullTint, ThrusterColor) act while it's there.
+// shader gets the fade as the sprite's alpha, the ship's velocity as _Velocity, and the seconds until the look ends as
+// _TimeLeft. Other components on the prefab (ThrusterCut, HullTint, ThrusterColor) act while it's there.
 public class StatusVisual : MonoBehaviour
 {
     public enum Placement { Hull = 0, Weapons = 1, HullAndWeapons = 2 }
 
     private static readonly int VelocityId = Shader.PropertyToID("_Velocity");
     private static readonly int SeedId = Shader.PropertyToID("_Seed");
+    private static readonly int TimeLeftId = Shader.PropertyToID("_TimeLeft");
+    // What a look without an end gets as its time left.
+    private const float Endless = 1000f;
 
     [Tooltip("Empty for a look drawn only by other components on the prefab (ShockSparks).")]
     [SerializeField] private Material material;
@@ -33,9 +36,13 @@ public class StatusVisual : MonoBehaviour
     private float seed;
     private float shown;
     private bool ending;
+    // Seconds until it ends; below 0 while it fades out, so an animation that follows it never stops (the rage's beat).
+    private float timeLeft = Endless;
 
     // How far it has faded in, from 0 (hidden) to 1.
     public float Shown => shown;
+    // The effect that shows it, the longest one if several do. Set by ShipAppearance.
+    public Effect ShownBy { private get; set; }
 
     public void End() => ending = true;
 
@@ -69,6 +76,7 @@ public class StatusVisual : MonoBehaviour
         }
         if (placement != Placement.Hull && material != null)
             CoverNewWeapons();
+        timeLeft = ending || ShownBy == null ? timeLeft - Time.deltaTime : Mathf.Min(ShownBy.TimeLeft, Endless);
 
         Vector2 velocity = body != null ? body.linearVelocity : Vector2.zero;
         foreach (var part in parts)
@@ -78,6 +86,7 @@ public class StatusVisual : MonoBehaviour
             part.color = new Color(1f, 1f, 1f, shown);
             part.GetPropertyBlock(block);
             block.SetVector(VelocityId, velocity);
+            block.SetFloat(TimeLeftId, timeLeft);
             part.SetPropertyBlock(block);
         }
     }

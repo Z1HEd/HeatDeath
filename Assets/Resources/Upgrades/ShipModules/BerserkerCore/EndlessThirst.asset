@@ -10,16 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: BrutalRage
+  m_Name: EndlessThirst
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Brutal Rage
-  key: upgrade.berserkercore.brutalrage
-  description: During the rage, weapon damage +8%
+  displayName: Endless Thirst
+  key: upgrade.berserkercore.endlessthirst
+  description: During the rage, weapons repair hull for 1%/stack of their damage
   boundModule: {fileID: 11400000, guid: c4c1407ce1744159a3459f96892d2867, type: 2}
-  role: 0
+  role: 3
   evolutionPath: {fileID: 0}
-  rarity: 0
-  maxStacks: 4
+  rarity: 1
+  maxStacks: 5
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,26 +34,33 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         targetTags:
         - {fileID: 11400000, guid: c3e1e5a4b5a942489f0fafa866790e7b, type: 2}
-        part: 0
         effects:
         - rid: 1001
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 5
-          baseValue: 5
+          currentValue: Infinity
+          baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 6
+        stacking: 0
+        stat: 63
         statModifier:
-          Flat: 0
-          Percent: 8
+          Flat: 1
+          Percent: 0
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        condition:
+          rid: 1002
+    - rid: 1002
+      type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
+      data:
+        tags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+        allBut: 0

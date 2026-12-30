@@ -52,6 +52,7 @@ Shader "Custom/BlackHole"
             #pragma target 3.0
             #include "UnityCG.cginc"
             #include "Noise2D.cginc"
+            #include "PictureBehind.cginc"
 
             struct appdata_t { float4 vertex : POSITION; };
             struct v2f
@@ -61,7 +62,6 @@ Shader "Custom/BlackHole"
                 float4 screen  : TEXCOORD1; // on the picture behind: xy the hole's centre, zw one look unit
             };
 
-            sampler2D _CameraSortingLayerTexture;
             float _PixelsPerUnit;
             float _Size;
             float _Streaks;
@@ -83,12 +83,6 @@ Shader "Custom/BlackHole"
                 float3(0.86, 0.25, 0.02), float3(0.96, 0.45, 0.04), float3(0.99, 0.60, 0.16)
             };
 
-            float2 OnScreen(float2 world)
-            {
-                float4 screen = ComputeScreenPos(mul(UNITY_MATRIX_VP, float4(world, 0, 1)));
-                return screen.xy / screen.w;
-            }
-
             v2f vert(appdata_t IN)
             {
                 float unitSize = length(unity_ObjectToWorld._m00_m10_m20) / 6; // the sprite is 6 look units across
@@ -108,8 +102,7 @@ Shader "Custom/BlackHole"
 
             float3 Behind(v2f IN, float2 p)
             {
-                float2 uv = IN.screen.xy + p * IN.screen.zw;
-                return ToSRGB(tex2Dlod(_CameraSortingLayerTexture, float4(uv, 0, 0)).rgb);
+                return ToSRGB(PictureBehind(IN.screen.xy + p * IN.screen.zw));
             }
 
             // Sine-free hash (as LightningCommon's), 0 to 1.

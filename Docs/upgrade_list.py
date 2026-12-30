@@ -172,6 +172,9 @@ def describe_condition(condition, names):
         return f"while hull below {number(data['share']) * 100:g}%"
     if kind == "KilledRecentlyCondition":
         return f"for {number(data['seconds'])} s after a kill"
+    if kind in ("KillStreakCondition", "UnderFireCondition"):
+        what = "kills" if kind == "KillStreakCondition" else "hits taken"
+        return f"at {data.get('count', '5')} {what} within {number(data.get('seconds', '4')):g} s"
     if kind == "BurstedWithinCondition":
         return f"for {number(data['seconds'])} s after a burst"
     if kind == "RammedCondition":
@@ -217,6 +220,10 @@ def describe_condition(condition, names):
         return "per 100 damage the attacker blocked since it last became invincible (a percent of it)"
     if kind == "OriginMaxShieldsCondition":
         return "per 100 max shields of the ship a blast went off at (a percent of them; none on shots)"
+    if kind == "OriginMaxHullCondition":
+        return "per 100 max hull of the ship a blast went off at (a percent of it; none on shots)"
+    if kind == "TargetDestroyedCondition":
+        return "if the hit destroyed its target"
     if kind == "TargetAboveCondition":
         return f"against targets above {number(data.get('share', '0.5')) * 100:g}% of their hull and shields"
     if kind == "TargetDebuffedCondition":
@@ -328,8 +335,14 @@ def describe_effect(rid, refs, names):
         return f"kicks the ship back at {number(data.get('speed', '6')):g} units per second"
     if kind == "ActivateAbilityEffect":
         return "starts the ability, even while it recharges"
-    if kind == "ExtendAbilityEffect":
-        return f"makes the running ability last {number(data.get('seconds', '0.5')):g} s longer"
+    if kind == "StartBuffEffect":
+        return "starts the module's buff if its cooldown is ready"
+    if kind == "ExtendBuffEffect":
+        return f"makes the module's running buff (or ability) last {number(data.get('seconds', '0.5')):g} s longer"
+    if kind == "DelayDamageEffect":
+        return f"damage to the ship waits {number(data.get('seconds', '5')):g} s, then takes hull only"
+    if kind == "CutDelayedDamageEffect":
+        return f"takes {number(data.get('percent', '25')):g}% off all damage still waiting to land"
     if kind == "InstantReloadEffect":
         return join("readies", tags, "at once")
     if kind == "ModuleEventEffect":

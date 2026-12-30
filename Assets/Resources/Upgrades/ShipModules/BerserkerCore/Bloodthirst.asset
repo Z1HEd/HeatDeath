@@ -10,16 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: RageArmor
+  m_Name: Bloodthirst
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Rage Armor
-  key: upgrade.berserkercore.ragearmor
-  description: During the rage, take 8% less damage and 30% less knockback
+  displayName: Bloodthirst
+  key: upgrade.berserkercore.bloodthirst
+  description: During the rage, weapons repair hull for 1%/stack of their damage
   boundModule: {fileID: 11400000, guid: c4c1407ce1744159a3459f96892d2867, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 1
   maxStacks: 3
+  evolvedForm: {fileID: 11400000, guid: 9cb0a06dbcfe4fdd86b0ca918def1d7b, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,44 +34,33 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         targetTags:
         - {fileID: 11400000, guid: c3e1e5a4b5a942489f0fafa866790e7b, type: 2}
-        part: 0
         effects:
         - rid: 1001
-        - rid: 1002
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 5
-          baseValue: 5
+          currentValue: Infinity
+          baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 32
+        stacking: 0
+        stat: 63
         statModifier:
-          Flat: 0
-          Percent: -8
+          Flat: 1
+          Percent: 0
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        condition:
+          rid: 1002
     - rid: 1002
-      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      type: {class: SourceTagsCondition, ns: , asm: Assembly-CSharp}
       data:
-        duration:
-          currentValue: 5
-          baseValue: 5
-          minValue: 0
-        isDebuff: 1
-        stat: 62
-        statModifier:
-          Flat: 30
-          Percent: 0
-        perLevel:
-          Flat: 0
-          Percent: 0
-        targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        tags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+        allBut: 0

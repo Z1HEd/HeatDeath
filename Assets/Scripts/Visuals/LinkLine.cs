@@ -3,8 +3,10 @@ using UnityEngine;
 // A line linking two ships, or a point and a ship: flung, its head flies to the ship, its tail follows, and it's gone
 // as the tail arrives. A held one keeps its tail where it started and pulls taut once its head arrives, spanning the
 // two until it's dropped, then fades; each Tug bows it out briefly. What it looks like is its material's: a length of
-// chain (ChainLine.shader) for Chain Grappler's rams, jumps, tethers, and Chain Field. The material gets the line's
-// _Length, _Width, and _Direction, how much of its flight wave is left (_Travel), and its bow (_Bow).
+// chain (ChainLine.shader) for Chain Grappler's rams, jumps, tethers, and Chain Field, or a stream of light threads
+// (StreamLine.shader) for Payback's hits. The material gets the line's _Length, _Width, and _Direction, how much of its
+// flight wave is left (_Travel), its bow (_Bow), how much of the flight has passed since its head arrived (_Landed), how
+// far it's drawn past its head (_Past), and a _Seed of its own.
 public class LinkLine : MonoBehaviour
 {
     private static readonly int LengthId = Shader.PropertyToID("_Length");
@@ -12,10 +14,15 @@ public class LinkLine : MonoBehaviour
     private static readonly int DirectionId = Shader.PropertyToID("_Direction");
     private static readonly int TravelId = Shader.PropertyToID("_Travel");
     private static readonly int BowId = Shader.PropertyToID("_Bow");
+    private static readonly int LandedId = Shader.PropertyToID("_Landed");
+    private static readonly int PastId = Shader.PropertyToID("_Past");
+    private static readonly int SeedId = Shader.PropertyToID("_Seed");
 
     [SerializeField] private Material material;
     [Tooltip("World units: the look's width plus room for its wave.")]
     [SerializeField, Min(0.01f)] private float width = 0.24f;
+    [Tooltip("World units the line is drawn past its head, for a look that shows something where it lands (a flash).")]
+    [SerializeField, Min(0f)] private float past;
     [Tooltip("Seconds until the tail arrives.")]
     [SerializeField, Min(0.01f)] private float flightTime = 0.3f;
     [Tooltip("Share of the flight the head takes to arrive. The tail leaves as late, so it arrives at the end.")]
@@ -88,6 +95,8 @@ public class LinkLine : MonoBehaviour
         line.sortingOrder = sortingOrder;
         line.enabled = false;
         block = new MaterialPropertyBlock();
+        block.SetFloat(PastId, past);
+        block.SetFloat(SeedId, Random.value);
     }
 
     private void Update()
@@ -114,17 +123,19 @@ public class LinkLine : MonoBehaviour
 
         Vector3 tail = held ? from : Vector3.Lerp(from, to, Ease((flight - (1f - headShare)) / headShare));
         Vector3 head = Vector3.Lerp(from, to, Ease(flight / headShare));
+        Vector3 along = head - tail;
+        Vector3 direction = along.sqrMagnitude > 1e-6f ? along.normalized : Vector3.up;
         line.enabled = true;
         line.SetPosition(0, tail);
-        line.SetPosition(1, head);
+        line.SetPosition(1, head + direction * past);
         Color tint = new Color(1f, 1f, 1f, alpha);
         line.startColor = tint;
         line.endColor = tint;
 
-        Vector3 along = head - tail;
-        block.SetFloat(LengthId, along.magnitude);
+        block.SetFloat(LengthId, along.magnitude + past);
         block.SetFloat(WidthId, width);
-        block.SetVector(DirectionId, along.sqrMagnitude > 1e-6f ? along.normalized : Vector3.up);
+        block.SetVector(DirectionId, direction);
+        block.SetFloat(LandedId, Mathf.InverseLerp(headShare, 1f, flight));
         block.SetFloat(TravelId, held ? 1f - Mathf.Clamp01((age - HeadTime) / settleTime) : 1f);
         block.SetFloat(BowId, Bow());
         line.SetPropertyBlock(block);

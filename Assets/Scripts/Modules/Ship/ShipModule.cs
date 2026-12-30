@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A drafted module with one role, such as defense, mobility, or economy. It isn't a weapon, though it may deal
@@ -10,6 +11,8 @@ public class ShipModule : ModuleBase
     [Tooltip("What the module does: effects the ship has while it's installed, triggers included.")]
     [SerializeReference, SubclassSelector] private List<Effect> effects = new();
     private bool installed;
+    // The copies the ship has, whose triggers run the module's buff.
+    private List<Effect> handedOut = new();
 
     protected override void Start()
     {
@@ -24,10 +27,24 @@ public class ShipModule : ModuleBase
         if (installed)
             return;
         installed = true;
-        Ship.EffectManager.SetEffects(this, EmitEffects(effects));
+        handedOut = EmitEffects(effects);
+        Ship.EffectManager.SetEffects(this, handedOut);
     }
 
     public override bool Owns(Effect effect) => effects.Contains(effect.Template);
+
+    // Fires its triggers that are ready, whether or not their conditions hold (Provoked: a hit starts the rage).
+    public override void StartBuff()
+    {
+        foreach (TriggerEffect trigger in handedOut.OfType<TriggerEffect>())
+            trigger.TryFire();
+    }
+
+    public override void ExtendBuff(float seconds)
+    {
+        foreach (TriggerEffect trigger in handedOut.OfType<TriggerEffect>())
+            trigger.ExtendBuff(seconds);
+    }
 
     protected override void OnDestroy()
     {

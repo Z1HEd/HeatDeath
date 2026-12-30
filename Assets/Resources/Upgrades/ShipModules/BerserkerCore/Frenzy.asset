@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Frenzy
   key: upgrade.berserkercore.frenzy
-  description: During the rage, weapons fire 25% faster; max shields -15%
+  description: During the rage, weapons fire 10%/stack faster. Max shields -10%/stack
   boundModule: {fileID: 11400000, guid: c4c1407ce1744159a3459f96892d2867, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 2
   maxStacks: 2
+  evolvedForm: {fileID: 11400000, guid: a97f31b255ff44cfa69854f2a81e82d0, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -34,24 +35,23 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         targetTags:
         - {fileID: 11400000, guid: c3e1e5a4b5a942489f0fafa866790e7b, type: 2}
-        part: 0
         effects:
         - rid: 1001
     - rid: 1001
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
-          currentValue: 5
-          baseValue: 5
+          currentValue: Infinity
+          baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         stat: 22
         statModifier:
           Flat: 0
-          Percent: 25
+          Percent: 10
         perLevel:
           Flat: 0
           Percent: 0
@@ -64,11 +64,11 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         stat: 2
         statModifier:
           Flat: 0
-          Percent: -15
+          Percent: -10
         perLevel:
           Flat: 0
           Percent: 0

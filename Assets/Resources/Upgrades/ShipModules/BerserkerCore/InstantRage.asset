@@ -10,16 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
-  m_Name: IronSkin
+  m_Name: InstantRage
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
-  displayName: Iron Skin
-  key: upgrade.berserkercore.ironskin
-  description: Max shields +6%
+  displayName: Instant Rage
+  key: upgrade.berserkercore.instantrage
+  description: Rage cooldown -10%/stack
   boundModule: {fileID: 11400000, guid: c4c1407ce1744159a3459f96892d2867, type: 2}
-  role: 1
-  evolutionPath: {fileID: 11400000, guid: e74df7185dc542c68d442134f1c8592b, type: 2}
-  rarity: 0
-  maxStacks: 4
+  role: 3
+  evolutionPath: {fileID: 0}
+  rarity: 1
+  maxStacks: 5
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,13 +34,13 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
-        stat: 2
+        stacking: 0
+        stat: 8
         statModifier:
           Flat: 0
-          Percent: 6
+          Percent: -10
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
-        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        - {fileID: 11400000, guid: c3e1e5a4b5a942489f0fafa866790e7b, type: 2}

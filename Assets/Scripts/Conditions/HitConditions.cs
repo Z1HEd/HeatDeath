@@ -93,6 +93,14 @@ public class TargetHullMissingCondition : HitCondition
     public override float Amount(Attack attack, IHittable target) => 1f - target.HullShare;
 }
 
+// The hit destroyed its target: on an on-hit set, for a blast, since other effects don't land on a destroyed ship
+// (Overkill). Never on damage, which is worked out before the hit lands.
+[Serializable]
+public class TargetDestroyedCondition : HitCondition
+{
+    public override float Amount(Attack attack, IHittable target) => target.HullShare <= 0f ? 1f : 0f;
+}
+
 // Hits on a target with more than this share of its hull and active shields left, both together (Opening Shot).
 [Serializable]
 public class TargetAboveCondition : HitCondition
@@ -218,6 +226,13 @@ public class TargetShieldsCondition : HitCondition
 public class OriginMaxShieldsCondition : ShotCondition
 {
     public override float Amount(Attack attack) => attack.Origin != null ? attack.Origin.MaxShields / 100f : 0f;
+}
+
+// The same for its max hull (Overkill: a destroyed enemy's blast).
+[Serializable]
+public class OriginMaxHullCondition : ShotCondition
+{
+    public override float Amount(Attack attack) => attack.Origin != null ? attack.Origin.MaxHull / 100f : 0f;
 }
 
 // A percent of the attacking ship's own max hull (Crushing Weight's rams). Nothing once the attacker is gone.

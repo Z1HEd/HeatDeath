@@ -17,8 +17,9 @@ public enum TriggerMode
 
 // A condition and the effects it hands out when the condition calls for it (see TriggerMode), once per cooldown.
 // A ship module or an upgrade lists it in its effects, or an ability in its buff (held while the ability runs). Either
-// way the module that hands it out (the ship module, the module the upgrade is bound to, the ability) sets its numbers: its Cooldown modifiers the cooldown, its
-// Duration modifiers the durations, and its other modifiers what instant effects release (a blast's damage, a
+// way the module that hands it out (the ship module, the module the upgrade is bound to, the ability) sets its numbers:
+// its Cooldown modifiers the cooldown, its Duration modifiers the durations, its Trigger Count and Lifetime modifiers
+// the streak it waits for (StreakCondition), and its other modifiers what instant effects release (a blast's damage, a
 // repair's share). Upgrades add to a ship module's own triggers with BuffEffectsEffect, as to an ability's buff.
 // Its lasting effects are its buff, which ends as a whole when its longest timed effect does: effects without a
 // duration last the whole buff, and a DelayedEffect without one hands out its effects then (an after phase).
@@ -53,7 +54,7 @@ public class TriggerEffect : Effect
         ship = target;
         readyAt = float.NegativeInfinity;
         buffEndsAt = float.PositiveInfinity;
-        held = condition != null && condition.Holds(ship);
+        held = condition != null && Holds();
         eventsSeen = condition is EventCondition events ? events.Count(ship) : 0;
         if (mode == TriggerMode.EachEvent && condition is not EventCondition)
             Debug.LogWarning($"{ship.name}: a trigger firing on each event needs an event condition", ship);
@@ -65,8 +66,7 @@ public class TriggerEffect : Effect
     public override bool Update(float delta)
     {
         bool running = base.Update(delta);
-        bool buffRunning = !float.IsPositiveInfinity(buffEndsAt);
-        if (buffRunning && interruptedBy != null && interruptedBy.Holds(ship))
+        if (BuffRunning && interruptedBy != null && interruptedBy.Holds(ship))
         {
             buffEndsAt = float.PositiveInfinity;
             ship.EffectManager.ClearEffects(this);
@@ -90,7 +90,7 @@ public class TriggerEffect : Effect
             return running;
         }
 
-        bool holds = condition.Holds(ship);
+        bool holds = Holds();
         bool starts = holds && !held;
         held = holds;
         if (mode == TriggerMode.WhileHolds ? holds : starts)
@@ -100,13 +100,15 @@ public class TriggerEffect : Effect
 
     // Asked by the core when a hit would destroy the ship. Firing saves it: the core leaves it at 1 hull.
     public bool SavesFromDeath() =>
-        mode == TriggerMode.LethalHit && (condition == null || condition.Holds(ship)) && TryFire();
+        mode == TriggerMode.LethalHit && (condition == null || Holds()) && TryFire();
 
     // Asked by the ship when a hit is about to land. Firing blocks it: the ship takes nothing from it.
     public bool BlocksHit() =>
-        mode == TriggerMode.BlockHit && (condition == null || condition.Holds(ship)) && TryFire();
+        mode == TriggerMode.BlockHit && (condition == null || Holds()) && TryFire();
 
-    private bool TryFire()
+    // Fires if its cooldown is ready: when its condition calls for it, or when its module's buff is started
+    // (ModuleBase.StartBuff).
+    public bool TryFire()
     {
         if (Time.time < readyAt)
             return false;
@@ -128,6 +130,19 @@ public class TriggerEffect : Effect
         ship.EffectManager.RecalculateNow();
         return true;
     }
+
+    // Its running buff lasts this many seconds longer.
+    public void ExtendBuff(float seconds)
+    {
+        if (!BuffRunning)
+            return;
+        ship.EffectManager.ExtendEffects(this, seconds);
+        buffEndsAt += seconds;
+    }
+
+    private bool BuffRunning => !float.IsPositiveInfinity(buffEndsAt);
+
+    private bool Holds() => condition.Holds(ship, module);
 
     // Through the module. What upgrades add to a module's buffs goes only to the module's own triggers: another
     // upgrade's trigger would set it off as well (each chained enemy's repair set off Chain Field again), and an

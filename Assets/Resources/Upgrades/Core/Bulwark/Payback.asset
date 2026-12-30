@@ -86,7 +86,7 @@ MonoBehaviour:
         detectLayer: 9
         hitEffects: []
         grantedShare: 0
-        hitLook: {fileID: 0}
+        hitLook: {fileID: 6150000000000000003, guid: 196841120f144587aa573a401a436771, type: 3}
     - rid: 1003
       type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
       data:

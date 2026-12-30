@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: HollowExplosionMaterial
-  m_Shader: {fileID: 4800000, guid: b32be42035fc437dbed97762dbd8510c, type: 3}
+  m_Shader: {fileID: 4800000, guid: 580ccf1673f04fe181e13d52c6b9de28, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,14 +25,13 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Brightness: 1
-    - _ColourStrength: 1
-    - _Colours: 5
-    - _Contrast: 1
-    - _DarkRedness: 3.5
     - _Flash: 0
     - _PixelsPerUnit: 33.333
-    - _RedToOrange: 0.25
-    m_Colors: []
+    - _Strength: 0.3
+    - _Width: 0.38
+    m_Colors:
+    - _FaintColor: {r: 0.32, g: 0.17, b: 0.02, a: 1}
+    - _HotColor: {r: 1, g: 0.97, b: 0.8, a: 1}
+    - _MainColor: {r: 0.96, g: 0.7, b: 0.2, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

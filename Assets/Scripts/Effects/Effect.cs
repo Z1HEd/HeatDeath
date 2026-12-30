@@ -89,8 +89,12 @@ public abstract class Effect
         return copy;
     }
 
-    // Restarts the duration without reapplying the effect.
-    public void Restart() => elapsed = 0f;
+    // Restarts the duration without reapplying the effect. Never cuts it short: one extended beyond its whole duration
+    // keeps what it has left.
+    public void Restart() => elapsed = Mathf.Min(elapsed, 0f);
+
+    // Lasts this many seconds longer.
+    public void Extend(float seconds) => elapsed -= seconds;
 
     // An on-hit repeat landed while this one runs, exactly as strong (EffectManager.AddHitEffect). It starts its time
     // again, keeping the longer of the two (one that lasts longer than this copy's whole duration moves its start ahead

@@ -94,10 +94,13 @@ public class HitterStats
         return copy.Resolved();
     }
 
+    // The same, with all of the damage going to the hull (Attack.Later).
+    public HitterStats PastShields() => new HitterStats(damage, NoShieldDamage, hullDamage, knockback, backstabAngle);
+
     // This damage, typeless, with no push (reflection, Discharge).
     public static HitterStats Typeless(ScalarStat damage) =>
         new HitterStats(damage, TypelessDamage, TypelessDamage, NoKnockback, AnywhereAbove);
 
-    private static readonly ScalarStat TypelessDamage = ScalarStat.Fixed(1f), NoKnockback = ScalarStat.Fixed(0f),
-        AnywhereAbove = ScalarStat.Fixed(90f);
+    private static readonly ScalarStat TypelessDamage = ScalarStat.Fixed(1f), NoShieldDamage = ScalarStat.Fixed(0f),
+        NoKnockback = ScalarStat.Fixed(0f), AnywhereAbove = ScalarStat.Fixed(90f);
 }

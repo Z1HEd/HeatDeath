@@ -43,14 +43,30 @@ public class KilledRecentlyCondition : EventCondition
     public override int Count(Ship ship) => ship.KillCount;
 }
 
-// The ship killed enough within a few seconds.
+// Enough of something within a few seconds. On a trigger, both numbers go through its module's modifiers: Trigger
+// Count for how many (Short Fuse), and Lifetime for how long each one counts (Long Streak).
 [Serializable]
-public class KillStreakCondition : ShipCondition
+public abstract class StreakCondition : ShipCondition
 {
-    [SerializeField, Min(1)] private int kills = 5;
+    [SerializeField, Min(1)] private int count = 5;
+    [Tooltip("Within this many seconds, up to 30: ships remember no longer.")]
     [SerializeField, Range(0f, 30f)] private float seconds = 4f;
 
-    public override bool Holds(Ship ship) => ship.KillsWithin(seconds) >= kills;
+    protected abstract int CountWithin(Ship ship, float seconds);
+
+    public override bool Holds(Ship ship) => CountWithin(ship, seconds) >= count;
+
+    public override bool Holds(Ship ship, ModuleBase module) =>
+        module == null ? Holds(ship)
+            : CountWithin(ship, module.Resolve(StatType.Lifetime, seconds))
+              >= module.Resolve(StatType.TriggerCount, count, 1f);
+}
+
+// The ship killed enough within a few seconds.
+[Serializable]
+public class KillStreakCondition : StreakCondition
+{
+    protected override int CountWithin(Ship ship, float seconds) => ship.KillsWithin(seconds);
 }
 
 // The ship has existed for a while. With TriggerMode.WhileHolds and a cooldown, a timer: the trigger first fires this
@@ -65,12 +81,9 @@ public class AliveForCondition : ShipCondition
 
 // The ship took enough hits (any part) within a few seconds: under continuous fire.
 [Serializable]
-public class UnderFireCondition : ShipCondition
+public class UnderFireCondition : StreakCondition
 {
-    [SerializeField, Min(1)] private int hits = 5;
-    [SerializeField, Range(0f, 30f)] private float seconds = 3f;
-
-    public override bool Holds(Ship ship) => ship.HitsWithin(seconds) >= hits;
+    protected override int CountWithin(Ship ship, float seconds) => ship.HitsWithin(seconds);
 }
 
 // The ship's burst thruster burst within the last few seconds (Bulwark's Burst Guard). Never on other thrusters.

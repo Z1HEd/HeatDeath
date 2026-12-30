@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Quick Rage
   key: upgrade.berserkercore.quickrage
-  description: Berserker Core cooldown -12%
+  description: Rage cooldown -10%/stack
   boundModule: {fileID: 11400000, guid: c4c1407ce1744159a3459f96892d2867, type: 2}
   role: 0
   evolutionPath: {fileID: 0}
   rarity: 1
   maxStacks: 3
+  evolvedForm: {fileID: 11400000, guid: 10aa6656ceb341f7808fead4371f9cd2, type: 2}
   mutuallyExclusiveWith: []
   effects:
   - rid: 1000
@@ -33,11 +34,11 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
         stat: 8
         statModifier:
           Flat: 0
-          Percent: -12
+          Percent: -10
         perLevel:
           Flat: 0
           Percent: 0

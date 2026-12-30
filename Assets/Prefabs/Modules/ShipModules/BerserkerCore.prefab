@@ -58,22 +58,20 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
         stat: 2
         statModifier:
-          Flat: 100
+          Flat: 30
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
     - rid: 5877860905910411406
       type: {class: KillStreakCondition, ns: , asm: Assembly-CSharp}
       data:
-        kills: 3
+        count: 3
         seconds: 4
     - rid: 1735726758350161357
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
       data:
-        isDebuff: 1
         condition:
           rid: 5877860905910411406
         mode: 1
@@ -88,11 +86,10 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 5
           minValue: 0
-        isDebuff: 1
-        stat: 22
+        stat: 6
         statModifier:
           Flat: 0
-          Percent: 33
+          Percent: 30
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
     - rid: 7284827189926320430
@@ -102,5 +99,4 @@ MonoBehaviour:
           currentValue: 0
           baseValue: 5
           minValue: 0
-        isDebuff: 1
-        prefab: {fileID: 6110000000000000003, guid: 7b12364721314512a2fbb5d04e185b57, type: 3}
+        prefab: {fileID: 6110000000000000003, guid: 15981a4598ee4ad88d62eb9c20b08d0e, type: 3}

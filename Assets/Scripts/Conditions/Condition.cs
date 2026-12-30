@@ -45,6 +45,9 @@ public abstract class PositionCondition : HitCondition
 public abstract class ShipCondition : Condition
 {
     public abstract bool Holds(Ship ship);
+
+    // The same for a trigger, whose module's upgrades may change the condition's numbers (StreakCondition).
+    public virtual bool Holds(Ship ship, ModuleBase module) => Holds(ship);
 }
 
 // A ship condition that tracks events the ship counts (kills, hull hits), so a trigger can fire once per event.

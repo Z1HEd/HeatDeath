@@ -58,7 +58,7 @@ MonoBehaviour:
       data:
         seconds: 0.25
     - rid: 1003
-      type: {class: ExtendAbilityEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ExtendBuffEffect, ns: , asm: Assembly-CSharp}
       data:
         duration:
           currentValue: Infinity

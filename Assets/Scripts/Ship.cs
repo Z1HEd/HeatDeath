@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 [RequireComponent(typeof(ModuleManager))]
 [RequireComponent(typeof(EffectManager))]
@@ -154,11 +155,14 @@ public class Ship : MonoBehaviour, IHittable
         if (dead || coreModule == null)
             return default;
         // A trigger that blocks hits (Backlash) cancels the whole hit: no damage, effects, or push. Lingering damage
-        // goes through without using it up, and so does every hit while the ship takes no damage anyway.
-        if (!attack.Lingering && !coreModule.Invincible && EffectManager.TryBlockHit())
+        // goes through without using it up, and so do a delayed hit landing now and every hit while the ship takes no
+        // damage anyway.
+        if (!attack.Lingering && !attack.Delayed && !coreModule.Invincible && EffectManager.TryBlockHit())
             return default;
 
-        DamageTaken taken = coreModule.ApplyDamage(attack);
+        // Numbing Rage sets the damage aside to land later (DelayDamageEffect). The rest of the hit still lands now.
+        bool waits = EffectManager.Running<DelayDamageEffect>().Any(effect => effect.TryDelay(attack));
+        DamageTaken taken = waits ? default : coreModule.ApplyDamage(attack);
         // A tick of lingering damage isn't a hit (user, 2026-12-27): it doesn't count toward hit conditions (under
         // fire, damaged). It still deals its damage and kills.
         if (!attack.Lingering)

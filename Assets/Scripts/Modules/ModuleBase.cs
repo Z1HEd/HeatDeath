@@ -134,6 +134,12 @@ public abstract class ModuleBase: MonoBehaviour
     // Ready to use at once: a weapon's next shot, a burst (InstantReloadEffect). Modules without a reload ignore it.
     public virtual void Reload() {}
 
+    // The module's buff: an ability's, or a ship module's triggered one (a rage). Other modules have none and ignore
+    // these. Starting it needs its cooldown ready (StartBuffEffect).
+    public virtual void StartBuff() {}
+    // Makes it last this many seconds longer while it runs (ExtendBuffEffect).
+    public virtual void ExtendBuff(float seconds) {}
+
     // Copies effects for this module to hand out. Its Duration modifier scales the copies' durations, except fixed ones.
     public List<Effect> EmitEffects(IReadOnlyList<Effect> templates, float times = 1f)
     {

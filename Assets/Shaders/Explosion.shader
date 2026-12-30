@@ -1,7 +1,7 @@
-// The plain explosion of missiles and mines: a white-hot flash, and a ring of threads bursting out of it, cooling from
-// orange to dark red as it grows. Drawn on the blast's 1-unit circle sprite, which Explosion.cs grows to the blast's
-// reach, so the ring's front is the edge of the hitbox. The user picked the look, its numbers, and its colours (2026-12-29).
-// _Seed makes every blast's threads and sparks its own.
+// A ring of threads bursting out of a white-hot flash, cooling to dark red as it grows: Overkill's blast. Missiles,
+// mines, and Payback had it too until 2026-12-30 (PlainExplosion.shader now). Drawn on the blast's 1-unit circle sprite,
+// which Explosion.cs grows to the blast's reach, so the ring's front is the edge of the hitbox. The user picked the look
+// (2026-12-29). _Seed makes every blast's threads and sparks its own.
 Shader "Custom/Explosion"
 {
     Properties

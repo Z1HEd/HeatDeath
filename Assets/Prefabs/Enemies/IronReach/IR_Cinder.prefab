@@ -15453,7 +15453,7 @@ MonoBehaviour:
     - rid: 1001
       type: {class: UnderFireCondition, ns: , asm: Assembly-CSharp}
       data:
-        hits: 5
+        count: 5
         seconds: 3
     - rid: 1002
       type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}

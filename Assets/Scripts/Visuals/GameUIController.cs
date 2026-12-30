@@ -27,6 +27,8 @@ public class GameUIController : MonoBehaviour
     private List<UpgradeDraftOption> currentOptions = new List<UpgradeDraftOption>();
 
     private VisualElement healthFill;
+    // The end of healthFill that delayed damage will take (Numbing Rage).
+    private VisualElement healthWaiting;
     private VisualElement shieldFill;
     private Label healthText;
     private Label shieldText;
@@ -108,6 +110,7 @@ public class GameUIController : MonoBehaviour
 
         var root = uiDocument.rootVisualElement;
         healthFill = root.Q<VisualElement>("HealthFill");
+        healthWaiting = root.Q<VisualElement>("HealthWaiting");
         shieldFill = root.Q<VisualElement>("ShieldFill");
         healthText = root.Q<Label>("HealthText");
         shieldText = root.Q<Label>("ShieldText");
@@ -209,9 +212,21 @@ public class GameUIController : MonoBehaviour
         if (runOver && pointer != null && pointer.press.wasPressedThisFrame)
             GameController.Instance.RestartRun();
 
+        if (player == null)
+            return;
         // The shield bar flashes while the shields are offline (Disrupted).
-        if (player != null)
-            shieldFill.style.opacity = player.CoreModule.ShieldsOffline ? ShipCoreModule.OfflineShieldFlash : 1f;
+        shieldFill.style.opacity = player.CoreModule.ShieldsOffline ? ShipCoreModule.OfflineShieldFlash : 1f;
+        UpdateWaitingDamage();
+    }
+
+    // The hits still waiting to land on the hull (Numbing Rage), as a share of the hull that's left.
+    private void UpdateWaitingDamage()
+    {
+        float waiting = 0f;
+        foreach (DelayedDamageEffect hit in player.EffectManager.Running<DelayedDamageEffect>())
+            waiting += hit.Damage;
+        float hull = player.CoreModule.CurrentHealth;
+        healthWaiting.style.width = Length.Percent(hull > 0f ? Mathf.Clamp01(waiting / hull) * 100f : 0f);
     }
 
     private void PauseUnpause()

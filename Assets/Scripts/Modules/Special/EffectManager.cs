@@ -204,11 +204,22 @@ public class EffectManager : MonoBehaviour
         }
     }
 
+    // The owner's timed effects last this many seconds longer (a rage, for each kill).
+    public void ExtendEffects(object source, float seconds)
+    {
+        if (sourcedEffects.TryGetValue(source, out List<Effect> effects))
+            foreach (var effect in effects)
+                effect.Extend(seconds);
+    }
+
     // Whether it came from an attacker (AddHitEffect) rather than an owner. Known from when it's applied.
     public bool IsHitEffect(Effect effect) => hitEffects.Contains(effect);
 
     // Whether any effect the owner set is still running.
     public bool HasEffects(object source) => sourcedEffects.ContainsKey(source);
+
+    // Every running effect of one class, whoever put it there: the hits still waiting to land (DelayedDamageEffect).
+    public IEnumerable<T> Running<T>() where T : Effect => activeEffects.OfType<T>();
 
     // How long until the owner's last timed effect runs out, stacks that fade one by one included: a trigger's buff
     // length. 0 for none.
