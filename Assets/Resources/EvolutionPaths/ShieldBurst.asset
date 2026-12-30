@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: ShieldBurst
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Shield Burst
-  description: +160 max shields, shields recharge 40% faster. When shields go down, a burst knocks nearby enemies back, stuns them for 1 s, and deals 2% of their max hull. 8 s cooldown.
+  description: +160 max shields, shields recharge 40% faster. When shields break, a blast pushes nearby enemies, stuns them for 1 s, and deals 2% of their max hull. 8 s cooldown.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 85a090dd8dc44d83a66d17bd303c7254, type: 3}

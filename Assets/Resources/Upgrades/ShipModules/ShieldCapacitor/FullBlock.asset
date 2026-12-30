@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: FullBlock
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Full Block
+  key: upgrade.shieldcapacitor.fullblock
+  description: When your shields are full, the next hit does nothing, and you take 15%/stack less damage for 2 s. 10 s cooldown
+  boundModule: {fileID: 11400000, guid: d370143c156748f3a83651e4507ec588, type: 2}
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 3c4467420a5c4c46b1a662709e36e49e, type: 2}
+  rarity: 1
+  maxStacks: 3
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  bannedShips: []
+  effects:
+  - rid: 1000
+  - rid: 1003
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        condition:
+          rid: 1001
+        mode: 4
+        cooldown: 10
+        effects:
+        - rid: 1002
+    - rid: 1001
+      type: {class: ShieldsFullCondition, ns: , asm: Assembly-CSharp}
+      data:
+    - rid: 1002
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 2
+          baseValue: 2
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        stat: 32
+        statModifier:
+          Flat: 0
+          Percent: -15
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4399c2d425fb6724586a890c6479eac0, type: 2}
+        trueDamage: 0
+    - rid: 1003
+      type: {class: BlockedHitLookEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        look: {fileID: 1200000000000000004, guid: 4830c96ad20c462ab6f932a8995d467f, type: 3}

@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
   displayName: Bigger Burst
   key: upgrade.shieldcapacitor.biggerburst
-  description: Shield Burst size +10%
+  description: The blast is 15%/stack bigger
   boundModule: {fileID: 11400000, guid: d370143c156748f3a83651e4507ec588, type: 2}
   role: 1
   evolutionPath: {fileID: 11400000, guid: 5268160ccd284b22b25613b748d5a8dd, type: 2}
   rarity: 0
   maxStacks: 4
+  evolvedForm: {fileID: 0}
   mutuallyExclusiveWith: []
+  bannedShips: []
   effects:
   - rid: 1000
   references:
@@ -33,13 +35,18 @@ MonoBehaviour:
           currentValue: Infinity
           baseValue: Infinity
           minValue: 0
-        isDebuff: 1
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
         stat: 20
         statModifier:
           Flat: 0
-          Percent: 10
+          Percent: 15
         perLevel:
           Flat: 0
           Percent: 0
         targetTags:
         - {fileID: 11400000, guid: 149d36b7533442ae8e3658eb16699c77, type: 2}
+        trueDamage: 0

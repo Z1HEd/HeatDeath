@@ -206,19 +206,23 @@ public class EnemiesNearTargetCondition : HitCondition
         RangeDetector.HittablesAround(target.transform.position, radius, enemies).Count);
 }
 
-// Counts for the part of a hit that's above a share of the target's max hull: nothing for a hit up to that share, a half
-// for one twice as big. On Hull Damage Taken, -25% takes a quarter off that part and leaves the rest (Layered Armor).
-// The hit counts as it was dealt to a hull, before the target's shields and reductions; its true damage doesn't.
+// Counts for the part of a hit that's above a share of the target's max hull, or of its max shields: nothing for a hit
+// up to that share, a half for one twice as big. On Hull Damage Taken, -25% takes a quarter off that part and leaves the
+// rest (Layered Armor); on Shield Damage Taken, with Of Shields on, the same for shields (Layered Shields). The hit
+// counts as it was dealt to that part, before the target's reductions; its true damage doesn't.
 [Serializable]
 public class OversizedHitCondition : HitCondition
 {
     [SerializeField, Range(0f, 1f)] private float share = 0.25f;
+    [Tooltip("The share is of max shields, and the hit counts as dealt to shields. Off: of max hull, and to the hull.")]
+    [SerializeField] private bool ofShields;
 
     public override float Amount(Attack attack, IHittable target)
     {
-        float dealt = attack.Stats.Damage.For(attack, target, out _) * attack.Stats.HullDamage.For(attack, target)
+        ScalarStat damageType = ofShields ? attack.Stats.ShieldDamage : attack.Stats.HullDamage;
+        float dealt = attack.Stats.Damage.For(attack, target, out _) * damageType.For(attack, target)
                       * attack.DamageScale;
-        float limit = target.MaxHull * share;
+        float limit = (ofShields ? target.MaxShields : target.MaxHull) * share;
         return dealt > limit ? 1f - limit / dealt : 0f;
     }
 }

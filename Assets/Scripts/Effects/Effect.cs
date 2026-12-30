@@ -116,13 +116,16 @@ public abstract class Effect
 
     // What kind of effect it is on a ship (Stun, Fire), which holds at most one of each. Only a StatusEffect has one.
     public virtual EffectKind Kind => null;
+    // A slow, a stun; not a mark, nor anything without a kind.
+    public bool IsDebuff => Kind != null && Kind.IsDebuff;
 
     // Whether another on-hit effect is this one on a ship: one of its kind, or without a kind, a copy of the same asset
     // effect.
     public bool IsSameEffectAs(Effect other) => Kind != null ? other.Kind == Kind : other.Template == Template;
 
-    // For an effect a trigger hands out that acts on another ship (RammedShipEffect): false while there's none to act
-    // on, so the trigger doesn't fire or spend its cooldown.
+    // For an effect a trigger hands out that needs something to act on (RammedShipEffect a rammed ship,
+    // BreakShieldsEffect shields that are up): false while there's nothing, so the trigger doesn't fire or spend its
+    // cooldown.
     public virtual bool HasTarget(Ship ship) => true;
 
     // Whether, as an on-hit effect, it also lands on a ship the hit destroys or whose purple shields block the others:

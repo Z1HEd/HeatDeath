@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: ChargedGuns
   m_EditorClassIdentifier: Assembly-CSharp::EvolutionPathDefinition
   displayName: Charged Guns
-  description: +160 max shields, shields recharge 40% faster. Weapons deal 15% more damage while shields are up.
+  description: +160 max shields, shields recharge 40% faster. While shields are up, weapon damage +15%.
   evolvedPrefab: {fileID: 1100000000000000001, guid: 3381486560ca4ba89a37c633f6db54f2, type: 3}

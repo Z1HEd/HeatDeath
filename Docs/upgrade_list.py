@@ -21,6 +21,12 @@ TRIGGER_MODES = ["when its condition starts", "while its condition holds", "on e
                  "on lethal damage (left at 1 hull)", "on a hit about to land (blocks it: no damage, effects, or push)"]
 # ModuleEventCondition.kind (ModuleEvent): what the module counts.
 MODULE_EVENTS = ["event", "shot", "kill", "hit"]
+# What an event condition counts, for a trigger on each event (TriggerMode.EachEvent).
+CONDITION_EVENTS = {"ShieldsDownCondition": "each time the ship's shields break",
+                    "ShieldsUpCondition": "each time the ship's broken shields come back",
+                    "AbilityActiveCondition": "on each use of the ability",
+                    "KilledRecentlyCondition": "on each kill",
+                    "RammedCondition": "on each ram"}
 # DamagedCondition.part (DamagedPart): what the hit took.
 DAMAGED_PARTS = ["shields or hull", "shields", "hull"]
 GUID = re.compile(r"guid: ([0-9a-f]{32})")
@@ -215,7 +221,8 @@ def describe_condition(condition, names):
     if kind == "AttackerHullMissingCondition":
         return "times the share of hull the attacker is missing"
     if kind == "OversizedHitCondition":
-        return f"on the part of a hit above {number(data.get('share', '0.25')) * 100:g}% of the ship's max hull"
+        pool = "shields" if int(data.get("ofShields", 0)) else "hull"
+        return f"on the part of a hit above {number(data.get('share', '0.25')) * 100:g}% of the ship's max {pool}"
     if kind == "AttackerShieldsCondition":
         return "per 100 active shields of the attacker as it fires (a percent of them)"
     if kind == "AttackerRammingCondition":
@@ -309,6 +316,8 @@ def describe_effect(rid, refs, names):
             when = f"on each {names.asset(condition['data'].get('module'))} {event}"
         elif condition and mode == 2 and condition["type"] == "DamagedCondition":
             when = f"on each hit to the ship's {DAMAGED_PARTS[int(condition.get('data', {}).get('part', 0))]}"
+        elif condition and mode == 2 and condition["type"] in CONDITION_EVENTS:
+            when = CONDITION_EVENTS[condition["type"]]
         elif condition:
             when = f"{when}, {describe_condition(condition, names)}"
         cooldown = number(data.get('cooldown', '10'))
@@ -350,6 +359,12 @@ def describe_effect(rid, refs, names):
                 f"recharges them repairs the hull")
     if kind == "RamThroughEffect":
         return "enemies its rams destroy don't slow the ship"
+    if kind == "BreakShieldsEffect":
+        return "breaks the ship's own shields, if any are up"
+    if kind == "BlockedDebuffEffect":
+        return f"each debuff the ship's purple shields block hands its attacker: {nested('effects')}"
+    if kind == "BlockedHitLookEffect":
+        return join("look where it blocks a hit:", names.asset(data.get("look")))
     if kind == "ActivateAbilityEffect":
         return "starts the ability, even while it recharges"
     if kind == "StartBuffEffect":
@@ -435,6 +450,7 @@ def load_upgrades(names):
         asset = read_asset(path)
         effects = describe_effects(asset, names)
         excludes = [names.asset(r) for r in asset.get("mutuallyExclusiveWith", [])]
+        banned = [names.asset(r).removesuffix("Core") for r in asset.get("bannedShips", [])]
         bonus = investment_text(asset.get("investment"), names)
         upgrades.append({
             "name": asset.get("displayName") or path.stem,
@@ -448,6 +464,7 @@ def load_upgrades(names):
             "rarity": int(asset.get("rarity", 0)),
             "stacks": int(asset.get("maxStacks", 1)),
             "effects": effects + ([f"excludes {', '.join(excludes)}"] if excludes else [])
+                       + ([f"never offered on {', '.join(banned)}"] if banned else [])
                        + ([f"Module bonus per Common pick: {bonus} (instead of the module's)"] if bonus else []),
         })
     # Name each evolved form after the base upgrade that evolves into it.

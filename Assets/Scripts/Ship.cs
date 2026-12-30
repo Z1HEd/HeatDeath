@@ -17,6 +17,10 @@ public class Ship : MonoBehaviour, IHittable
     private static readonly int FlashAmountID =
         Shader.PropertyToID("_FlashAmount");
     public event Action OnDeath;
+    // Its purple shields kept a debuff off it, with the ship that sent it (null once that one is gone).
+    public event Action<Ship> OnDebuffBlocked;
+    // A trigger that blocks hits (Full Block) cancelled this one.
+    public event Action<Attack> OnHitBlocked;
 
     [Tooltip("Pushes can raise the ship's knockback speed away from the hit up to this, in units per second.")]
     [SerializeField] private float knockbackSpeedCap = 8f;
@@ -158,7 +162,10 @@ public class Ship : MonoBehaviour, IHittable
         // goes through without using it up, and so do a delayed hit landing now and every hit while the ship takes no
         // damage anyway.
         if (!attack.Lingering && !attack.Delayed && !coreModule.Invincible && EffectManager.TryBlockHit())
+        {
+            OnHitBlocked?.Invoke(attack);
             return default;
+        }
 
         // Numbing Rage sets the damage aside to land later (DelayDamageEffect). The rest of the hit still lands now.
         bool waits = EffectManager.Running<DelayDamageEffect>().Any(effect => effect.TryDelay(attack));
@@ -322,10 +329,12 @@ public class Ship : MonoBehaviour, IHittable
         if (attack.Effects == null)
             return;
 
-        bool takesAll = !BlocksControl && coreModule.CurrentHealth > 0f;
+        bool blocks = BlocksControl, takesAll = !blocks && coreModule.CurrentHealth > 0f;
         foreach (var effect in attack.Effects.Roll(attack, this))
             if (takesAll || effect.AlwaysLands)
                 EffectManager.AddHitEffect(effect.Copy());
+            else if (blocks && effect.IsDebuff)
+                OnDebuffBlocked?.Invoke(attack.Attacker);
     }
 
     public virtual void Die()

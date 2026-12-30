@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76beddaea2d54064c8b194d74f03c422, type: 3}
+  m_Name: Meltdown
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeDefinition
+  displayName: Meltdown
+  key: upgrade.shieldcapacitor.meltdown
+  description: While your shields are up, weapon damage +40%. When they break, your weapons are jammed for 5 s. 8 s cooldown
+  boundModule: {fileID: 11400000, guid: d370143c156748f3a83651e4507ec588, type: 2}
+  role: 1
+  evolutionPath: {fileID: 11400000, guid: 9b6de2214e8d4a32954b5e366558e90e, type: 2}
+  rarity: 3
+  maxStacks: 1
+  evolvedForm: {fileID: 0}
+  mutuallyExclusiveWith: []
+  bannedShips: []
+  effects:
+  - rid: 1000
+  - rid: 1002
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: StatModifierEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        stat: 6
+        statModifier:
+          Flat: 0
+          Percent: 40
+        perLevel:
+          Flat: 0
+          Percent: 0
+        targetTags:
+        - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
+        condition:
+          rid: 1001
+        trueDamage: 0
+    - rid: 1001
+      type: {class: ShieldsUpCondition, ns: , asm: Assembly-CSharp}
+      data:
+    - rid: 1002
+      type: {class: TriggerEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        condition:
+          rid: 1003
+        mode: 2
+        cooldown: 8
+        effects:
+        - rid: 1004
+    - rid: 1003
+      type: {class: ShieldsDownCondition, ns: , asm: Assembly-CSharp}
+      data:
+    - rid: 1004
+      type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: 5
+          baseValue: 5
+          minValue: 0
+        stacking: 3
+        fixedDuration: 1
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        kind: {fileID: 11400000, guid: 5a0c37eb79c448a9b080fc300b606916, type: 2}
+        strength: 1

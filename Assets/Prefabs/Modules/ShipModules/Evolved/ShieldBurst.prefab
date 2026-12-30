@@ -45,8 +45,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ShipModule
   moduleDefinition: {fileID: 11400000, guid: d370143c156748f3a83651e4507ec588, type: 2}
-  builtInEffects:
-  - rid: 1100
+  builtInEffects: []
   effects:
   - rid: 1001
   - rid: 1002
@@ -121,7 +120,7 @@ MonoBehaviour:
         isDebuff: 1
         condition:
           rid: 1004
-        mode: 0
+        mode: 2
         cooldown: 8
         effects:
         - rid: 1005
@@ -132,7 +131,7 @@ MonoBehaviour:
       type: {class: ExplodeEffect, ns: , asm: Assembly-CSharp}
       data:
         isDebuff: 1
-        blastPrefab: {fileID: 5675550285233396970, guid: bb1ad54bce2548d488f95a2e660fbb4e, type: 3}
+        blastPrefab: {fileID: 1870905264417918947, guid: 8123a93118f34d3fad9ad3de718e2529, type: 3}
         diameter: 6
         hitterStats:
           damage:
@@ -155,9 +154,14 @@ MonoBehaviour:
             currentValue: 0
             baseValue: 90
             minValue: 0
+        builtInEffects:
+        - rid: 1100
+        weaponShare: 0
         detectLayer: 9
         hitEffects:
         - rid: 1006
+        grantedShare: 1
+        hitLook: {fileID: 0}
     - rid: 1006
       type: {class: StatusEffect, ns: , asm: Assembly-CSharp}
       data:

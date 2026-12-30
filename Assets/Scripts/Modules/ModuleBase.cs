@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public enum ModuleEvent
 {
     Own = 0,  // Whatever the module counts for itself: a weapon, each enemy shot it destroys (Heavy Flak), or each
-              // ship it hits (Leech Field, a ModuleEventEffect).
+              // ship it hits (Leech Field, a ModuleEventEffect); an ability, each use.
     Shot = 1, // A weapon fired (a whole volley once).
     Kill = 2, // A weapon's hit destroyed a ship.
     Hit = 3   // A weapon's hit took shields or hull, killing hits included; ticks of lingering damage aren't hits.

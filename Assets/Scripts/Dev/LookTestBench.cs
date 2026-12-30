@@ -7,8 +7,9 @@ using UnityEngine.InputSystem;
 // VisualEffect with the look being tested; a tap or click switches them off and on, to see the look fade out and in.
 // With a player ship, it also spawns that ship carrying the listed weapons and ship modules and following the pointer as
 // in a run, so shots can be seen hitting, and the same tap switches its upgrades off and on, to compare, or sets off
-// what happens at the end of its ability (Tap Ends Ability) or a blast at the ship (Tap Effects). The ships hold still
-// (their pilots and weapons are off), a pushed one flies back to its place, and one destroyed comes back after a moment.
+// what happens at the end of its ability (Tap Ends Ability), a blast at the ship (Tap Effects), or a hit on it (Tap Hits).
+// The ships hold still (their pilots and weapons are off), a pushed one flies back to its place, and one destroyed comes
+// back after a moment.
 // Every new look or shader gets a scene with one in Assets/Scenes/LookTests (CLAUDE.md).
 public class LookTestBench : MonoBehaviour
 {
@@ -40,6 +41,9 @@ public class LookTestBench : MonoBehaviour
     [Tooltip("What the player ship is handed at each tap, as from its core: a blast to look at (Blowback). A tap then " +
              "switches nothing.")]
     [SerializeReference, SubclassSelector] private List<Effect> tapEffects = new();
+    [Tooltip("With Tap Effects: each tap also hits the player ship, from a random side (a blocked hit's look, with a " +
+             "trigger that blocks hits among the effects).")]
+    [SerializeField] private bool tapHits;
 
     // How fast a pushed ship flies back, in units per second.
     private const float ReturnSpeed = 2f;
@@ -146,8 +150,16 @@ public class LookTestBench : MonoBehaviour
 
     private void HandOutTapEffects()
     {
-        if (playerShip != null)
-            playerShip.SetEffects(tapEffects, playerShip.GetComponent<Ship>().CoreModule.EmitEffects(tapEffects));
+        if (playerShip == null)
+            return;
+        var ship = playerShip.GetComponent<Ship>();
+        playerShip.SetEffects(tapEffects, ship.CoreModule.EmitEffects(tapEffects));
+        if (!tapHits)
+            return;
+        // What the effects change holds from the recalculation on.
+        playerShip.RecalculateNow();
+        ship.TakeHit(Attack.TrueDamage(1f, null, null,
+            (Vector2)ship.transform.position + Random.insideUnitCircle.normalized));
     }
 
     private Vector2 PlaceOf(int index)

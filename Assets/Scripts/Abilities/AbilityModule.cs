@@ -32,5 +32,10 @@ public abstract class AbilityModule : ModuleBase
     protected void RaiseDurationChanged() => OnDurationChanged?.Invoke(DurationLeft);
     protected void RaiseIconChanged() => OnIconChanged?.Invoke(icon);
     protected void RaiseActivatableChanged() => OnActivatableChanged?.Invoke(IsActivatable);
-    protected void RaiseActivated() => OnActivated?.Invoke();
+    // Each use is also an event the ability counts (AbilityActiveCondition).
+    protected void RaiseActivated()
+    {
+        RecordEvent();
+        OnActivated?.Invoke();
+    }
 }

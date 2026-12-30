@@ -68,6 +68,8 @@ public static class UpgradeValidation
                 problems.Add($"{upgrade.name}: grows no Module bonus; give it or {bound.name} an investment");
             if (!upgrade.IsInfinite && upgrade.MaxStacks < 1)
                 problems.Add($"{upgrade.name}: max stacks below 1");
+            foreach (var banned in upgrade.BannedShips.Where(banned => !shipCores.Contains(banned)))
+                problems.Add($"{upgrade.name}: bans {(banned != null ? banned.name : "nothing")}; list the ships' own cores");
 
             if (upgrade.Role == UpgradeRole.Evolution)
             {

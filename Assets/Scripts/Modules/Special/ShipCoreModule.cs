@@ -128,8 +128,8 @@ public class ShipCoreModule : ModuleBase
     private readonly Vector4[] rippleOrigins = new Vector4[MaxRipples];
     private readonly float[] rippleStartTimes = new float[MaxRipples];
     private int nextRipple;
-    // Game time of the last hit that took shields or hull. Shields wait shieldRegenDelay after it, the hull
-    // hullRepairDelay.
+    // Game time of the last hit that took shields or hull, or of BreakShields. Shields wait shieldRegenDelay after it,
+    // the hull hullRepairDelay.
     private float lastDamageTime = float.NegativeInfinity;
     public event Action OnHPShieldsChanged;
     // Each hit that takes shields or health. Regen never raises it, and neither do hits while invincible.
@@ -161,6 +161,9 @@ public class ShipCoreModule : ModuleBase
     private bool wasInvincible;
     // Purple shields that are up: Ship ignores on-hit effects.
     public bool BlocksControl => hardenedShields && ActiveShields > 0f;
+    // How many times its shields broke: something took the last of them. A count, so that no break is missed when they
+    // come back within the same frame. Shields that go offline are still there, so that isn't a break.
+    public int ShieldBreakCount { get; private set; }
     // Shields per second right now: the trickle always, plus the recharge once the delay has passed.
     public float CurrentShieldRegen
     {
@@ -196,6 +199,18 @@ public class ShipCoreModule : ModuleBase
     {
         health.AddCurrent(hullPercent / 100f * health.MaxValue);
         shields.AddCurrent(shieldsPercent / 100f * shields.MaxValue);
+        OnHPShieldsChanged?.Invoke();
+    }
+
+    // Breaks its shields without a hit: they recharge after the same delay. Does nothing while none are up.
+    public void BreakShields()
+    {
+        if (ActiveShields <= 0f)
+            return;
+        shields.SetFraction(0f);
+        ShieldBreakCount++;
+        lastDamageTime = Time.time;
+        HideShield();
         OnHPShieldsChanged?.Invoke();
     }
 
@@ -287,7 +302,9 @@ public class ShipCoreModule : ModuleBase
         // The shields flash when they took the whole hit. A tick of lingering damage isn't a hit (user, 2026-12-27): its
         // shorter flash never cuts off one that's running, and the recharge and repair delays don't restart, so damage
         // over time doesn't hold shields down.
-        bool shieldsGone = shields.CurrentValue <= 0f;
+        bool shieldsGone = shields.CurrentValue <= 0f, shieldsBroken = hadShields && shieldsGone;
+        if (shieldsBroken)
+            ShieldBreakCount++;
         if (shieldsGone)
             HideShield();
         else if (toHull <= 0f && trueToHull <= 0f && !(attack.Lingering && shieldRenderer.enabled))
@@ -297,7 +314,7 @@ public class ShipCoreModule : ModuleBase
         }
 
         var taken = new DamageTaken(attack.Source, attack.Attacker, shieldsBefore - shields.CurrentValue,
-            hullTaken, hadShields && shieldsGone,
+            hullTaken, shieldsBroken,
             healthBefore > 0f && health.CurrentValue <= 0f, attack.Lingering);
         if (taken.Shields > 0f || taken.Hull > 0f)
         {

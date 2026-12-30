@@ -21,7 +21,7 @@ public class EffectManager : MonoBehaviour
     private readonly List<Effect> updating = new List<Effect>();
 
     // How many kinds of debuff attackers have put on it (a slow, a stun; not marks): one of each kind at most.
-    public int DebuffKinds => hitEffects.Count(e => e.Kind != null && e.Kind.IsDebuff);
+    public int DebuffKinds => hitEffects.Count(e => e.IsDebuff);
 
     // The effect of this kind attackers have put on it; null for none.
     public Effect HitEffectOf(EffectKind kind) => hitEffects.Find(e => e.Kind == kind);

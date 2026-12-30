@@ -38,6 +38,9 @@ public class UpgradeDefinition : ScriptableObject
              "its slot and stacks. It has more max stacks or a twist to the effect.")]
     [SerializeField] private UpgradeDefinition evolvedForm;
     [SerializeField] private List<UpgradeDefinition> mutuallyExclusiveWith = new List<UpgradeDefinition>();
+    [Tooltip("Optional: ships it's never offered on, by their own cores (evolved ships keep them): Shield Bomb on " +
+             "Yamato, which has no ability to use.")]
+    [SerializeField] private List<ModuleDefinition> bannedShips = new List<ModuleDefinition>();
     [Tooltip("Optional: what each pick of this upgrade grows (its Module bonus) instead of its module's, for core " +
              "upgrades about another stat.")]
     [SerializeField] private InvestmentDefinition investment;
@@ -67,6 +70,10 @@ public class UpgradeDefinition : ScriptableObject
 
         return mutuallyExclusiveWith.Contains(other);
     }
+
+    public IReadOnlyList<ModuleDefinition> BannedShips => bannedShips;
+
+    public bool IsBannedOn(Ship ship) => bannedShips.Contains(ship.CoreModule.ModuleDefinition);
 
     public bool IsMaxStacks(int currentCount)
     {

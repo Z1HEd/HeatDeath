@@ -2,18 +2,36 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Shields absorb hits: some are left, and they aren't offline (Disrupted).
+// Shields absorb hits: some are left, and they aren't offline (Disrupted). Each time broken shields come back is an
+// event (Jump Start).
 [Serializable]
-public class ShieldsUpCondition : ShipCondition
+public class ShieldsUpCondition : EventCondition
 {
     public override bool Holds(Ship ship) => ship.CoreModule.ActiveShields > 0f;
+
+    // They came back after every break, except the last one while none are left.
+    public override int Count(Ship ship)
+    {
+        int breaks = ship.CoreModule.ShieldBreakCount;
+        return ship.CoreModule.CurrentShields > 0f ? breaks : Mathf.Max(breaks - 1, 0);
+    }
 }
 
-// No shields absorb hits: none are left, they're offline, or the ship has none (Bulwark).
+// No shields absorb hits: none are left, they're offline, or the ship has none (Bulwark). Each break is an event, and
+// what "when your shields break" needs: a trigger that only watches for it to start would miss shields that a trickle
+// or a repair brings back within the same frame, and fires for shields that merely go offline.
 [Serializable]
-public class ShieldsDownCondition : ShipCondition
+public class ShieldsDownCondition : EventCondition
 {
     public override bool Holds(Ship ship) => ship.CoreModule.ActiveShields <= 0f;
+    public override int Count(Ship ship) => ship.CoreModule.ShieldBreakCount;
+}
+
+// Shields are up and full (Full Block).
+[Serializable]
+public class ShieldsFullCondition : ShipCondition
+{
+    public override bool Holds(Ship ship) => ship.MaxShields > 0f && ship.Shields >= ship.MaxShields;
 }
 
 [Serializable]
@@ -25,11 +43,17 @@ public class HullBelowCondition : ShipCondition
     public override bool Holds(Ship ship) => ship.CoreModule.HealthFraction < share;
 }
 
-// The player's ability is running (Overdrive, invincibility, Ghost). Enemies have none.
+// The player's ability is running (Overdrive, invincibility, Ghost). Enemies have none. Each use is an event, for
+// triggers on abilities that act at once too (Thunder's EMP, over within a frame).
 [Serializable]
-public class AbilityActiveCondition : ShipCondition
+public class AbilityActiveCondition : EventCondition
 {
-    public override bool Holds(Ship ship) => ship is Player player && player.Ability != null && player.Ability.IsActive;
+    public override bool Holds(Ship ship) => AbilityOf(ship) is AbilityModule ability && ability.IsActive;
+    public override int Count(Ship ship) =>
+        AbilityOf(ship) is AbilityModule ability ? ability.EventCount(ModuleEvent.Own) : 0;
+
+    private static AbilityModule AbilityOf(Ship ship) =>
+        ship is Player player && player.Ability != null ? player.Ability : null;
 }
 
 // The ship killed something within the last few seconds: any hit it dealt, damage over time included. Each kill is
@@ -169,7 +193,7 @@ public enum DamagedPart
 }
 
 // The ship took damage to this part within the last moment. Each such hit is an event, for triggers on every hit.
-// Shields broken is ShieldsDownCondition starting to hold.
+// Shields breaking is an event of ShieldsDownCondition.
 [Serializable]
 public class DamagedCondition : EventCondition
 {

@@ -2,7 +2,8 @@
 // alpha is the silhouette: its edge gets a bright rim, its inside a faint fill with soft rings
 // rippling out from the hit point (or a hex grid, for comparison: raise _HexStrength). Light is added, so the
 // hull stays visible. Purple shields set _Cover to 1, so their dark fill also covers the hull, while rim and
-// rings are still added light. SpriteRenderer alpha fades the whole thing.
+// rings are still added light. SpriteRenderer alpha fades the whole thing. BlockedHitLook draws only a piece of it,
+// around the hit it shows (_PieceAt, _PieceReach).
 Shader "Custom/ShipShield"
 {
     Properties
@@ -26,6 +27,9 @@ Shader "Custom/ShipShield"
         _RippleHeadStart ("Ripple Head Start (seconds)", Float) = 0.17
         // 0 = everything is added light; 1 = the fill also covers what's below (purple shields).
         [HideInInspector] _Cover ("Fill Covers Hull", Float) = 0
+        // Only the part this near to a point, strongest at the point. 0 = the whole shield.
+        [HideInInspector] _PieceReach ("Piece Reach (texels)", Float) = 0
+        [HideInInspector] _PieceAt ("Piece Middle (texels)", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -80,6 +84,8 @@ Shader "Custom/ShipShield"
             float _HexLineWidth;
             float _HexStrength;
             float _Cover;
+            float _PieceReach;
+            float4 _PieceAt;
             float _RippleStrength;
             float _RippleCount;
             float _RippleFalloff;
@@ -183,13 +189,14 @@ Shader "Custom/ShipShield"
                 float2 texel = floor(IN.texcoord * _MainTex_TexelSize.zw) + 0.5;
                 float hex = _HexStrength > 0 ? hexLines(texel) : 0;
                 float ripple = _RippleStrength > 0 ? rippleRings(texel) : 0;
+                float piece = _PieceReach > 0 ? 1 - smoothstep(0.3, 1, length(texel - _PieceAt.xy) / _PieceReach) : 1;
 
                 // The diagonal band only lights the hex lines, so it doesn't fight the rings.
                 float fill = _FillColor.a + hex * _HexStrength * (1 + band * _BandStrength);
                 float rings = saturate(ripple * _RippleStrength);
 
                 fixed3 rgb = lerp(_FillColor.rgb, _RimColor.rgb, max(max(rim, hex), rings));
-                float intensity = saturate(max(rim * _RimColor.a, fill));
+                float intensity = saturate(max(rim * _RimColor.a, fill)) * piece;
 
                 // Rings hold full brightness until the flash is half faded, so they stay readable.
                 float fade = IN.color.a;
@@ -197,7 +204,7 @@ Shader "Custom/ShipShield"
 
                 // Added light, exactly what the old additive blend added. Covering shields also hide
                 // the hull under their fill; rim and rings stay light only, so they read as transparent.
-                float covered = _Cover * saturate(fill * fade) * alpha;
+                float covered = _Cover * saturate(fill * fade) * piece * alpha;
                 return fixed4(rgb * IN.color.rgb * shown * alpha, covered);
             }
             ENDCG

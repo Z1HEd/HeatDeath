@@ -71,7 +71,7 @@ public class UpgradeManager : MonoBehaviour
     // Whether the upgrade can be taken now. The single rule for what drafts may offer.
     public bool CanTake(UpgradeDefinition upgrade)
     {
-        if (upgrade == null)
+        if (upgrade == null || upgrade.IsBannedOn(ship))
             return false;
 
         ModuleDefinition group = GroupOf(upgrade);
