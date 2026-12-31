@@ -14,10 +14,10 @@ public class ShipAppearance
     private readonly Dictionary<SpriteRenderer, Color> baseColors = new Dictionary<SpriteRenderer, Color>();
 
     private bool isGhost;
-    // The prefabs the active effects show, each with the effect that shows it longest, and the looks on the ship: each
-    // prefab and its instance. Both oldest first.
-    private readonly List<(StatusVisual prefab, Effect shownBy)> wantedVisuals =
-        new List<(StatusVisual prefab, Effect shownBy)>();
+    // The prefabs the active effects show, each with the effect that shows it longest and how many show it, and the
+    // looks on the ship: each prefab and its instance. Both oldest first.
+    private readonly List<(StatusVisual prefab, Effect shownBy, int times)> wantedVisuals =
+        new List<(StatusVisual prefab, Effect shownBy, int times)>();
     private readonly List<(StatusVisual prefab, StatusVisual instance)> shownVisuals =
         new List<(StatusVisual prefab, StatusVisual instance)>();
     // The looks' tints, from when each look appears until it has faded out.
@@ -57,9 +57,12 @@ public class ShipAppearance
             return;
         int index = wantedVisuals.FindIndex(wanted => wanted.prefab == prefab);
         if (index < 0)
-            wantedVisuals.Add((prefab, shownBy));
-        else if (shownBy.TimeLeft > wantedVisuals[index].shownBy.TimeLeft)
-            wantedVisuals[index] = (prefab, shownBy);
+        {
+            wantedVisuals.Add((prefab, shownBy, 1));
+            return;
+        }
+        (_, Effect longest, int times) = wantedVisuals[index];
+        wantedVisuals[index] = (prefab, shownBy.TimeLeft > longest.TimeLeft ? shownBy : longest, times + 1);
     }
 
     public void AddTint(HullTint look)
@@ -174,13 +177,15 @@ public class ShipAppearance
             shownVisuals.RemoveAt(i);
         }
 
-        foreach (var (prefab, shownBy) in wantedVisuals)
+        foreach (var (prefab, shownBy, times) in wantedVisuals)
         {
             if (!shownVisuals.Exists(shown => shown.prefab == prefab))
                 shownVisuals.Add((prefab, Object.Instantiate(prefab, ship.transform)));
             StatusVisual instance = shownVisuals.Find(shown => shown.prefab == prefab).instance;
-            if (instance != null)
-                instance.ShownBy = shownBy;
+            if (instance == null)
+                continue;
+            instance.ShownBy = shownBy;
+            instance.Times = times;
         }
     }
 

@@ -31,6 +31,19 @@ public sealed class HitEffects
         this.granted = granted;
     }
 
+    // How long the longest of the module's own lasts, which every hit lands: a blast's look can stay that long.
+    public float LongestDuration
+    {
+        get
+        {
+            float longest = 0f;
+            foreach (var effect in own)
+                if (effect != null && !float.IsPositiveInfinity(effect.Duration))
+                    longest = Math.Max(longest, effect.Duration);
+            return longest;
+        }
+    }
+
     // One hit's effects on its target: the own ones, and each granted set whose condition holds and that passes its
     // roll. The target copies each one.
     public IEnumerable<Effect> Roll(Attack attack, IHittable target) =>

@@ -62,7 +62,7 @@ MonoBehaviour:
         isStackable: 0
         maxStacks: 5
         stacksFadeOneByOne: 0
-        blastPrefab: {fileID: 1896761588125625597, guid: a644cb29c3fc496d86777922e75ecf1c, type: 3}
+        blastPrefab: {fileID: 8326835702921058435, guid: d1e71eef9652459cbccd070a2af5daa3, type: 3}
         diameter: 40
         hitterStats:
           damage:

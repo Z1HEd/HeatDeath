@@ -17,12 +17,16 @@ public class Explosion : MonoBehaviour
     // was fired, and the blasts of one mine count their hits apart.
     private Attack attack;
 
-    // The blast grows for this long and hits what it reaches meanwhile, then fades.
-    private const float ExpansionDuration = 0.2f;
+    [Tooltip("The blast grows for this long and hits what it reaches meanwhile, then fades. Shaders without _Grows " +
+             "have 0.2 written in.")]
+    [SerializeField, Min(0.01f)] private float expansionDuration = 0.2f;
     [Tooltip("Knockback falls from full at the centre to this share at the edge of the blast. 1: every target alike " +
              "(Shock Field's push and pull).")]
     [SerializeField, Range(0f, 1f)] private float edgePush = 0.5f;
     [SerializeField] private float fadeDuration = 0.3f;
+    [Tooltip("Its look stays for as long as the longest effect it puts on what it hits, instead of Fade Duration: Cease " +
+             "Fire's static, while the guns are jammed.")]
+    [SerializeField] private bool lastsWithEffects;
 
     private float timer;
     private float targetScale;
@@ -33,9 +37,11 @@ public class Explosion : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private CircleCollider2D circleCollider;
     // For looks that are more than a fading picture (Explosion.shader): how far the blast has grown and faded, a seed,
-    // so no two blasts look alike, and whether it pulls (negative knockback) instead of pushing (VacuumPull.shader).
+    // so no two blasts look alike, whether it pulls (negative knockback) instead of pushing (VacuumPull.shader), and the
+    // seconds it grows and fades (Interference.shader).
     private static readonly int GrownId = Shader.PropertyToID("_Grown"), FadedId = Shader.PropertyToID("_Faded"),
-        SeedId = Shader.PropertyToID("_Seed"), PullsId = Shader.PropertyToID("_Pulls");
+        SeedId = Shader.PropertyToID("_Seed"), PullsId = Shader.PropertyToID("_Pulls"),
+        GrowsId = Shader.PropertyToID("_Grows"), FadesId = Shader.PropertyToID("_Fades");
     private MaterialPropertyBlock look;
 
     private readonly HashSet<IHittable> struck = new();
@@ -54,6 +60,10 @@ public class Explosion : MonoBehaviour
         spriteRenderer.GetPropertyBlock(look);
         look.SetFloat(SeedId, UnityEngine.Random.value);
         look.SetFloat(PullsId, attack.Stats.Knockback < 0f ? 1f : 0f);
+        if (lastsWithEffects && attack.Effects.LongestDuration > 0f)
+            fadeDuration = attack.Effects.LongestDuration;
+        look.SetFloat(GrowsId, expansionDuration);
+        look.SetFloat(FadesId, fadeDuration);
 
         targetScale = scale;
         // The ships its layer detects, and with Flak their shots.
@@ -82,7 +92,7 @@ public class Explosion : MonoBehaviour
 
         if (expanding)
         {
-            float t = Mathf.Clamp01(timer / ExpansionDuration);
+            float t = Mathf.Clamp01(timer / expansionDuration);
 
             transform.localScale = Vector3.one * Mathf.Lerp(0f, targetScale, t);
             ShowLook(t, 0f);

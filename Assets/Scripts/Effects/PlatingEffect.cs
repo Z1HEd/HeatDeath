@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Kills build plates, and each plate blocks one hit whole (Scrap Plating). Kills while it holds all the plates it can
@@ -8,6 +10,8 @@ public class PlatingEffect : Effect
 {
     [SerializeField, Min(1)] private int killsPerPlate = 8;
     [SerializeField, Min(1)] private int maxPlates = 1;
+    [Tooltip("What the ship has for each plate it holds, once per plate: its look.")]
+    [SerializeReference, SubclassSelector] private List<Effect> plateEffects = new();
 
     [NonSerialized] private Ship ship;
     [NonSerialized] private int plates;
@@ -21,20 +25,34 @@ public class PlatingEffect : Effect
         ship.OnHitLanding += BlockHit;
     }
 
-    public override void RemoveFromShip(Ship target) => target.OnHitLanding -= BlockHit;
+    public override void RemoveFromShip(Ship target)
+    {
+        target.OnHitLanding -= BlockHit;
+        target.EffectManager.ClearEffects(this);
+    }
 
     public override void TakeOverFrom(Effect old)
     {
         var before = (PlatingEffect)old;
-        plates = before.plates;
+        SetPlates(before.plates);
         countedFrom = before.countedFrom;
+    }
+
+    // One set of the plates' effects for each. SetEffects keeps the sets that stay, and adds or removes the rest.
+    private void SetPlates(int count)
+    {
+        plates = count;
+        var held = new List<Effect>();
+        for (int i = 0; i < plates; i++)
+            held.AddRange(plateEffects.Select(effect => effect.Copy()));
+        ship.EffectManager.SetEffects(this, held);
     }
 
     public override bool Update(float delta)
     {
         while (plates < maxPlates && ship.KillCount - countedFrom >= killsPerPlate)
         {
-            plates++;
+            SetPlates(plates + 1);
             countedFrom += killsPerPlate;
         }
         if (plates == maxPlates)
@@ -46,7 +64,7 @@ public class PlatingEffect : Effect
     {
         if (plates == 0 || hit.Blocked)
             return;
-        plates--;
+        SetPlates(plates - 1);
         hit.Block();
     }
 

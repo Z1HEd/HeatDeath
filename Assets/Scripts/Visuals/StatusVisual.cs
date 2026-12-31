@@ -46,8 +46,18 @@ public class StatusVisual : MonoBehaviour
     public float Shown => shown;
     // The effect that shows it, the longest one if several do. Set by ShipAppearance.
     public Effect ShownBy { private get; set; }
+    // How many effects show it now, for a look with a part for each (PlatesVisual); 0 once it's ending. Set by
+    // ShipAppearance.
+    public int Times { get; set; }
 
-    public void End() => ending = true;
+    // Particles on the prefab stop appearing, and those already there have Fade Time left to finish.
+    public void End()
+    {
+        ending = true;
+        Times = 0;
+        foreach (var particles in GetComponentsInChildren<ParticleSystem>())
+            particles.Stop();
+    }
 
     private void Start()
     {

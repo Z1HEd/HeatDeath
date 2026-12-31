@@ -161,7 +161,13 @@
     margin-bottom: 4px;
     white-space: normal;
     min-height: 48px;
-    color: rgb(220, 220, 220);
+    /* Dark, or Unity's own light grey button shows behind the light text. */
+    background-color: rgb(44, 47, 53);
+    color: rgb(240, 240, 240);
+}
+
+.upgrade-option:hover {
+    background-color: rgb(64, 68, 76);
 }
 
 .upgrade-option-common {
