@@ -982,7 +982,7 @@ What an on-hit effect of each kind does at strength 1 (Slow 50 is 50 times that:
 
 | Kind | Does | Immune afterwards | Counts as a debuff |
 |---|---|---|---|
-| Ambush | [Weapon] Damage +1% | no | no |
+| Ambush | [Weapon] Damage +1%; look ShadowVisual; look ShadowGunsVisual | no | no |
 | CannonMark | [ShipCore] DamageTakenMultiplier +1% on hits from [Cannon] | no | no |
 | Chained | [Movement] Thrust -100%; [Movement] Anchored +1; look ChainVisual | no | yes |
 | Corroded | [ShipCore] DamageTakenMultiplier +1% from damage over time and hazard zones | no | no |

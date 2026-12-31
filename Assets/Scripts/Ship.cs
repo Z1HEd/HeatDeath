@@ -40,6 +40,9 @@ public class Ship : MonoBehaviour, IHittable
     // The running damage flash: a new hit restarts it rather than running a second one alongside.
     private Coroutine flashRoutine;
     private static readonly WaitForSeconds FlashWhiteTime = new WaitForSeconds(0.03f);
+    // The damage flash now: its colour, and as alpha how much of it covers the hull and guns. For looks that draw the
+    // hull again (StatusVisual).
+    public Color Flash { get; private set; } = Color.clear;
 
     // Set by F4 on the player.
     public bool IgnoresKnockback { get; set; }
@@ -390,6 +393,7 @@ public class Ship : MonoBehaviour, IHittable
 
     private void SetFlash(Color color, float amount)
     {
+        Flash = new Color(color.r, color.g, color.b, amount);
         foreach (var material in flashMaterials)
         {
             material.SetColor(FlashColorID, color);

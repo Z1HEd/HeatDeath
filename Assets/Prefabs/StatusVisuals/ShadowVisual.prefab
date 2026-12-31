@@ -50,6 +50,7 @@ MonoBehaviour:
   placement: 0
   hullScale: 1
   fadeTime: 0.15
+  particlesEndEarly: 0.5
   sortingOffset: 5
 --- !u!114 &6110000000000000004
 MonoBehaviour:
@@ -175,7 +176,7 @@ ParticleSystem:
   ringBufferMode: 0
   ringBufferLoopRange: {x: 0, y: 1}
   emitterVelocityMode: 0
-  looping: 0
+  looping: 1
   prewarm: 0
   playOnAwake: 1
   useUnscaledTime: 0

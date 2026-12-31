@@ -302,7 +302,8 @@ public class ShipCoreModule : ModuleBase
         if (healthBefore > 0f && health.CurrentValue <= 0f && ship.EffectManager.TrySaveFromDeath())
             health.AddCurrent(1f);
 
-        // The shields flash when they took the whole hit. A tick of lingering damage isn't a hit (user, 2026-12-27): its
+        // The shields flash when they took the whole hit, but not for one without damage (Nanite Cloud's and Phase
+        // Walker's zones touch a ship 5 times a second). A tick of lingering damage isn't a hit (user, 2026-12-27): its
         // shorter flash never cuts off one that's running, and the recharge and repair delays don't restart, so damage
         // over time doesn't hold shields down.
         bool shieldsGone = shields.CurrentValue <= 0f, shieldsBroken = hadShields && shieldsGone;
@@ -310,7 +311,8 @@ public class ShipCoreModule : ModuleBase
             ShieldBreakCount++;
         if (shieldsGone)
             HideShield();
-        else if (toHull <= 0f && trueToHull <= 0f && !(attack.Lingering && shieldRenderer.enabled))
+        else if (damage + trueDamage > 0f && toHull <= 0f && trueToHull <= 0f
+                 && !(attack.Lingering && shieldRenderer.enabled))
         {
             StopAllCoroutines();
             StartCoroutine(FlashShield(attack));

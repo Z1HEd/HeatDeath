@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EffectKind
   effects:
   - rid: 1000
+  - rid: 1001
+  - rid: 1002
   immunity: 0
   isDebuff: 0
   references:
@@ -41,3 +43,29 @@ MonoBehaviour:
         targetTags:
         - {fileID: 11400000, guid: 4563716c07c7ae24ab6f01d7b284ff5b, type: 2}
         trueDamage: 0
+    - rid: 1001
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        prefab: {fileID: 6110000000000000003, guid: ac2757513ecc42e0bab86d2cc8b2d97e, type: 3}
+    - rid: 1002
+      type: {class: VisualEffect, ns: , asm: Assembly-CSharp}
+      data:
+        duration:
+          currentValue: Infinity
+          baseValue: Infinity
+          minValue: 0
+        stacking: 0
+        fixedDuration: 0
+        isStackable: 0
+        maxStacks: 5
+        stacksFadeOneByOne: 0
+        prefab: {fileID: 6110000000000000003, guid: f3ce264f45624a79b3d4e9d2eecc669f, type: 3}

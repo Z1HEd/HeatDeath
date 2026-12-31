@@ -3,7 +3,8 @@
 // differently. As the look fades out, the halves close again.
 // The hull's prefab draws the sprite _Margin times as large, for the moved halves: Unity draws a sprite on a mesh that
 // hugs its outline, so this has to be more than they need. The user picked the look (2026-12-31).
-// Premultiplied. The sprite alpha (the look's fade) fades the line and moves the halves.
+// Premultiplied. The sprite alpha (the look's fade) fades the line and moves the halves. StatusVisual passes how the
+// hull looks now (_SpriteColor, _Flash), since the halves cover it.
 Shader "Custom/StatusCut"
 {
     Properties
@@ -16,6 +17,8 @@ Shader "Custom/StatusCut"
         _Apart ("How Far Each Half Moves (pixels)", Float) = 3
         _Glints ("Glints Per Second", Float) = 0.7
         [PerRendererData] _Seed ("Seed", Float) = 0
+        [PerRendererData] _SpriteColor ("The Hull's Colour", Color) = (1, 1, 1, 1)
+        [PerRendererData] _Flash ("The Damage Flash (alpha: how strong)", Color) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -47,6 +50,8 @@ Shader "Custom/StatusCut"
             float _Apart;
             float _Glints;
             float _Seed;
+            fixed4 _SpriteColor;
+            fixed4 _Flash;
 
             v2f vert(appdata_t IN)
             {
@@ -92,8 +97,12 @@ Shader "Custom/StatusCut"
                 float strength = abs(off) < 0.75 ? 0.78 + 0.5 * glint : abs(off) < 1.75 ? 0.3 + 0.25 * glint : 0;
                 strength *= hull * shown;
 
+                // The halves are drawn as the hull under them looks now: tinted, see-through as a ghost, lit by a hit.
+                float3 halves = lerp(part.rgb * 0.92 * _SpriteColor.rgb, _Flash.rgb, _Flash.a);
+                float cover = moved * _SpriteColor.a;
+
                 float light = saturate(1.4 * strength);
-                return fixed4(lerp(part.rgb * 0.92 * moved, Glow(saturate(strength)), light), max(moved, light));
+                return fixed4(lerp(halves * cover, Glow(saturate(strength)), light), max(cover, light));
             }
             ENDCG
         }

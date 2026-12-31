@@ -4,18 +4,20 @@ using UnityEngine;
 // A look shown on a ship while a VisualEffect with this prefab is on it: a stun's sparks, a slow's streaks.
 // ShipAppearance keeps one instance per prefab as a child of the ship and calls End once no effect shows it. It draws
 // its material on sprites placed where the look belongs, fades in, and after End fades out and removes itself. Its
-// shader gets the fade as the sprite's alpha, the ship's velocity as _Velocity, the seconds until the look ends as
-// _TimeLeft, and the shares of the ship's hull and shields left as _HullShare and _ShieldShare. Other components on the
-// prefab (ThrusterCut, HullTint, ThrusterColor) act while it's there.
+// shader gets the fade as the sprite's alpha, the seconds until the look ends as _TimeLeft, and the shares of the ship's
+// hull and shields left as _HullShare and _ShieldShare. A shader that draws the hull again (StatusCut) also gets how the
+// covered sprite looks now: its colour, tints and a ghost's see-through hull included, as _SpriteColor, and the damage
+// flash as _Flash. Other components on the prefab (ThrusterCut, HullTint, ThrusterColor) act while it's there.
 public class StatusVisual : MonoBehaviour
 {
     public enum Placement { Hull = 0, Weapons = 1, HullAndWeapons = 2 }
 
-    private static readonly int VelocityId = Shader.PropertyToID("_Velocity");
     private static readonly int SeedId = Shader.PropertyToID("_Seed");
     private static readonly int TimeLeftId = Shader.PropertyToID("_TimeLeft");
     private static readonly int HullShareId = Shader.PropertyToID("_HullShare");
     private static readonly int ShieldShareId = Shader.PropertyToID("_ShieldShare");
+    private static readonly int SpriteColorId = Shader.PropertyToID("_SpriteColor");
+    private static readonly int FlashId = Shader.PropertyToID("_Flash");
     // What a look without an end gets as its time left.
     private const float Endless = 1000f;
 
@@ -27,12 +29,15 @@ public class StatusVisual : MonoBehaviour
     [Tooltip("Hull: the copy's size relative to the ship's sprite (the shield is drawn at 1.12).")]
     [SerializeField] private float hullScale = 1f;
     [SerializeField] private float fadeTime = 0.15f;
+    [Tooltip("Particles on the prefab stop appearing this many seconds before the look ends, so the last ones finish " +
+             "with it (Ambush's smoke). They come back if the look is lengthened. 0: they stop as it ends.")]
+    [SerializeField, Min(0f)] private float particlesEndEarly;
     [Tooltip("Sorting order above the sprite it covers.")]
     [SerializeField] private int sortingOffset = 5;
 
     private Ship ship;
-    private Rigidbody2D body;
-    private readonly List<SpriteRenderer> parts = new List<SpriteRenderer>();
+    // The sprites it draws, each with the sprite it covers.
+    private readonly List<(SpriteRenderer part, SpriteRenderer covered)> parts = new();
     private readonly HashSet<WeaponModule> coveredWeapons = new HashSet<WeaponModule>();
     private MaterialPropertyBlock block;
     // A random number for the look's shader (_Seed), so two ships with one look don't look alike (Burning's patches).
@@ -41,6 +46,8 @@ public class StatusVisual : MonoBehaviour
     private bool ending;
     // Seconds until it ends; below 0 while it fades out, so an animation that follows it never stops (the rage's beat).
     private float timeLeft = Endless;
+    // Whether the prefab's particles appear now.
+    private bool emitting = true;
 
     // How far it has faded in, from 0 (hidden) to 1.
     public float Shown => shown;
@@ -55,8 +62,19 @@ public class StatusVisual : MonoBehaviour
     {
         ending = true;
         Times = 0;
+        EmitParticles(false);
+    }
+
+    private void EmitParticles(bool emit)
+    {
+        if (emit == emitting)
+            return;
+        emitting = emit;
         foreach (var particles in GetComponentsInChildren<ParticleSystem>())
-            particles.Stop();
+            if (emit)
+                particles.Play();
+            else
+                particles.Stop();
     }
 
     private void Start()
@@ -69,7 +87,6 @@ public class StatusVisual : MonoBehaviour
             return;
         }
 
-        body = ship.GetComponent<Rigidbody2D>();
         block = new MaterialPropertyBlock();
         seed = Random.Range(0f, 100f);
         if (material != null && placement != Placement.Weapons)
@@ -90,21 +107,23 @@ public class StatusVisual : MonoBehaviour
         if (placement != Placement.Hull && material != null)
             CoverNewWeapons();
         timeLeft = ending || ShownBy == null ? timeLeft - Time.deltaTime : Mathf.Min(ShownBy.TimeLeft, Endless);
+        if (!ending)
+            EmitParticles(timeLeft > particlesEndEarly);
 
-        Vector2 velocity = body != null ? body.linearVelocity : Vector2.zero;
         ShipCoreModule core = ship.CoreModule;
         // A ship without shields isn't missing any.
         float shieldShare = core.MaxShields > 0f ? core.ShieldFraction : 1f;
-        foreach (var part in parts)
+        foreach (var (part, covered) in parts)
         {
             if (part == null)
                 continue;
             part.color = new Color(1f, 1f, 1f, shown);
             part.GetPropertyBlock(block);
-            block.SetVector(VelocityId, velocity);
             block.SetFloat(TimeLeftId, timeLeft);
             block.SetFloat(HullShareId, core.HealthFraction);
             block.SetFloat(ShieldShareId, shieldShare);
+            block.SetColor(SpriteColorId, covered.color);
+            block.SetColor(FlashId, ship.Flash);
             part.SetPropertyBlock(block);
         }
     }
@@ -134,14 +153,14 @@ public class StatusVisual : MonoBehaviour
         part.GetPropertyBlock(block);
         block.SetFloat(SeedId, seed);
         part.SetPropertyBlock(block);
-        parts.Add(part);
+        parts.Add((part, source));
         return part;
     }
 
     // Weapon copies sit on the weapons, not under this object.
     private void OnDestroy()
     {
-        foreach (var part in parts)
+        foreach (var (part, _) in parts)
             if (part != null && part.transform.parent != transform)
                 Destroy(part.gameObject);
     }
